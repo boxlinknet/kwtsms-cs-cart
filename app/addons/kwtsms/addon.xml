@@ -46,7 +46,8 @@ DEPENDS:   func.php (fn_kwtsms_install, fn_kwtsms_uninstall, fn_kwtsms_settings_
         <core_version>
             <!-- 2026-10-21 16:05 +03: min raised from 4.18.1 to 4.20.1 (R43: a customer runs 4.20.1; the 4.18 claim was never verified), Task 1.17, task 596 -->
             <min>4.20.1</min>
-            <max>4.21.2</max>
+            <!-- 2026-11-26 20:47 +03: max raised from 4.21.2 to 4.22.1; CS-Cart refuses an add-on above its max, 4.22.1 was released 2026-11-17 and the 4.22.1 compatibility run passed, task 596 -->
+            <max>4.22.1</max>
         </core_version>
         <php_extensions>
             <curl>
