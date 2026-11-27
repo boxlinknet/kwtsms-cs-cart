@@ -2,7 +2,7 @@
 
 /*
  * FILE:      upgrades/1.4.1/scripts/post.php
- * CREATED:   2026-11-27 05:48 +03
+ * CREATED:   2026-11-27 05:43 +03
  * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Post-upgrade script of the kwtSMS 1.4.1 upgrade packages (1.4.0 -> 1.4.1 and the chained 1.3.0 / 1.2.0 /
@@ -36,7 +36,7 @@ $kwtsms_140_ok = false;
 if (!isset($kwtsms_130_ok) || $kwtsms_130_ok !== false) {
     $kwtsms_140_ok = \Tygh\Addons\Kwtsms\Upgrade\PostUpgrade140::runReported($kwtsms_from);
 }
-// 2026-11-27 05:48 +03: task 596. 1.4.1: the version, only after the 1.4.0 step succeeded.
+// 2026-11-27 05:43 +03: task 596. 1.4.1: the version, only after the 1.4.0 step succeeded.
 if ($kwtsms_140_ok === true) {
     if (function_exists('fn_update_addon_version')) {
         fn_update_addon_version('kwtsms', '1.4.1');

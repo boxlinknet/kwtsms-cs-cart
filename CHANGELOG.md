@@ -18,7 +18,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 <!-- 2026-11-17 15:01 +03: M3.15, task 596. The [Unreleased] entries became the 1.4.0 section; the date stays <date> until the publish day -->
 ## [Unreleased]
 
-<!-- 2026-11-27 05:50 +03: 1.4.1 entry, date TBD until the publish day, task 596 -->
+<!-- 2026-11-27 05:43 +03: 1.4.1 entry, date TBD until the publish day, task 596 -->
 ## [1.4.1] - date TBD
 
 Supports CS-Cart and Multi-Vendor 4.22.1.
