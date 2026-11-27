@@ -2,7 +2,7 @@
 
 /*
  * FILE:      upgrades/1.4.1/migrations/20261127054800_kwtsms_1_4_1.php
- * CREATED:   2026-11-27 05:48 +03
+ * CREATED:   2026-11-27 05:43 +03
  * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Phinx migration of the kwtSMS 1.4.1 upgrade packages. It changes nothing: 1.4.1 has no schema change.

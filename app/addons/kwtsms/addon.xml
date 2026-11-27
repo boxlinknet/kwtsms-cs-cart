@@ -35,7 +35,7 @@ DEPENDS:   func.php (fn_kwtsms_install, fn_kwtsms_uninstall, fn_kwtsms_settings_
     <!-- 2026-11-04 18:18 +03: 1.3.0 (Milestone 2: schema of sign-in and security, two tables, 11 settings), Task M2.0, task 596 -->
     <!-- 2026-11-12 02:02 +03: 1.4.0 (Milestone 3: schema of the add-on events, two tables, 4 settings; 5 were planned, phone_kw_mobile_only was dropped in M3.20), task 596 M3.0 -->
     <!-- 2026-11-17 15:10 +03: the line above said 5 settings; the release adds 4 (the header comment lists them), review M1, task 596 -->
-    <!-- 2026-11-27 05:45 +03: 1.4.1 (CS-Cart and Multi-Vendor 4.22.1 support; core_version max is 4.22.1; no schema change), task 596 -->
+    <!-- 2026-11-27 05:43 +03: 1.4.1 (CS-Cart and Multi-Vendor 4.22.1 support; core_version max is 4.22.1; no schema change), task 596 -->
     <version>1.4.1</version>
     <priority>4000</priority>
     <status>active</status>

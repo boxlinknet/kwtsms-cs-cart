@@ -292,7 +292,7 @@ class PostUpgrade140
         }
 
         // (6) Last.
-        // 2026-11-27 05:47 +03: task 596 (1.4.1). Never write a version below the stored one: the self-heal repairing a
+        // 2026-11-27 05:43 +03: task 596 (1.4.1). Never write a version below the stored one: the self-heal repairing a
         // missing template on a 1.4.1 store must not put 1.4.0 back.
         if (version_compare(self::storedVersion(), self::VERSION, '<')) {
             self::writeVersion(self::VERSION);
