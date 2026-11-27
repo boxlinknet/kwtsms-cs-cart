@@ -20,7 +20,7 @@ CHANGED:   2026-10-21 23:15 +03: restructured to the layout of the kwtSMS WHMCS 
 [![CI](https://github.com/boxlinknet/kwtsms-cs-cart/actions/workflows/ci.yml/badge.svg)](https://github.com/boxlinknet/kwtsms-cs-cart/actions/workflows/ci.yml)
 [![Latest Release](https://img.shields.io/github/v/release/boxlinknet/kwtsms-cs-cart?include_prereleases)](https://github.com/boxlinknet/kwtsms-cs-cart/releases)
 [![PHP 7.4 to 8.3](https://img.shields.io/badge/PHP-7.4%20to%208.3-777BB4?logo=php&logoColor=white)](https://php.net)
-[![CS-Cart 4.20.1 to 4.21.2](https://img.shields.io/badge/CS--Cart-4.20.1%20to%204.21.2-4a9ed6)](https://www.cs-cart.com)
+[![CS-Cart 4.20.1 to 4.22.1](https://img.shields.io/badge/CS--Cart-4.20.1%20to%204.22.1-4a9ed6)](https://www.cs-cart.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![kwtSMS API](https://img.shields.io/badge/kwtSMS-API%20v4.1-FFA200?logo=data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHRleHQgeD0iNCIgeT0iMTgiIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IndoaXRlIj5TTVk8L3RleHQ+PC9zdmc+)](https://www.kwtsms.com)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/boxlinknet/kwtsms-cs-cart/pulls)
@@ -41,9 +41,10 @@ Send automated SMS notifications to your CS-Cart and Multi-Vendor customers and 
 <!-- 2026-10-29 18:29 +03: status for 1.2.0 release candidate, Task M1.13b, task 596 -->
 <!-- 2026-11-17 15:01 +03: status for 1.4.0, Task M3.15, task 596 -->
 <!-- 2026-11-26 16:23 +03: status for the published 1.4.0, task 596 -->
-> **Status:** version 1.4.0. The installable zip is on
+<!-- 2026-11-27 05:50 +03: status for 1.4.1 (CS-Cart 4.22.1 support), task 596 -->
+> **Status:** version 1.4.1. The installable zip is on
 > [GitHub Releases](https://github.com/boxlinknet/kwtsms-cs-cart/releases/latest). The new add-on events (returns, call requests,
-> back in stock, gift certificates, reviews, discussion, vendor messages, vendor plans) are tested on CS-Cart 4.21.2;
+> back in stock, gift certificates, reviews, discussion, vendor messages, vendor plans) are tested on CS-Cart 4.21.2 and 4.22.1;
 > 4.20.1 support for them is not yet verified.
 
 ## Features
@@ -96,7 +97,7 @@ Planned for later releases: abandoned cart reminders, bulk SMS (sending to group
 
 ## Requirements
 
-- CS-Cart or CS-Cart Multi-Vendor **4.20.1 to 4.21.2** (`addon.xml` declares this range). **Verified on 4.21.2**, both
+- CS-Cart or CS-Cart Multi-Vendor **4.20.1 to 4.22.1** (`addon.xml` declares this range). **Verified on 4.21.2 and 4.22.1**, both
   CS-Cart (Ultimate) and Multi-Vendor. 4.20.1 is the lowest version the add-on allows; a merchant tested the release
   candidate on CS-Cart Multi-Vendor Plus 4.20.1 (Arabic and English) with no issues. The add-on does not claim any version
   below 4.20.1.
@@ -109,7 +110,8 @@ Planned for later releases: abandoned cart reminders, bulk SMS (sending to group
 <!-- 2026-10-23 14:11 +03: zip name 1.1.0, Task A15, task 596 -->
 <!-- 2026-10-29 18:30 +03: zip name 1.2.0, Task M1.13b, task 596 -->
 <!-- 2026-11-17 15:01 +03: zip name 1.4.0, Task M3.15, task 596 -->
-1. Download `kwtsms-1.4.0.zip` from [GitHub Releases](https://github.com/boxlinknet/kwtsms-cs-cart/releases).
+<!-- 2026-11-27 05:50 +03: zip name 1.4.1, task 596 -->
+1. Download `kwtsms-1.4.1.zip` from [GitHub Releases](https://github.com/boxlinknet/kwtsms-cs-cart/releases).
 2. Manual installation: Administration > Add-ons > Manage add-ons > the gear icon > Manual installation > Local > pick the zip > Upload & install.
 
 Uninstalling (Add-ons > kwtSMS > Uninstall) removes the add-on's tables, settings, language variables, privileges and
