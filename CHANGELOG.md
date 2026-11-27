@@ -18,6 +18,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 <!-- 2026-11-17 15:01 +03: M3.15, task 596. The [Unreleased] entries became the 1.4.0 section; the date stays <date> until the publish day -->
 ## [Unreleased]
 
+<!-- 2026-11-27 05:50 +03: 1.4.1 entry, date TBD until the publish day, task 596 -->
+## [1.4.1] - date TBD
+
+Supports CS-Cart and Multi-Vendor 4.22.1.
+
+Upgrading from 1.4.0, 1.3.0, 1.2.0, 1.1.0 or 1.0.0: download `kwtsms-upgrade-1.4.0-1.4.1.zip` (or the one named for your
+installed version), rename it to `kwtsms.zip`, and upload it in Administration > Upgrade Center > Upload upgrade package.
+A fresh install uses `kwtsms-1.4.1.zip`. Nothing else changes: no new feature, setting or table.
+
+### Changed
+
+- The add-on now declares CS-Cart 4.20.1 to 4.22.1 (was 4.20.1 to 4.21.2); 4.22.1 refused the 1.4.0 package only because of
+  that upper limit.
+- The 1.4.0 upgrade step no longer writes a version below the stored one.
+
 <!-- 2026-11-26 16:23 +03: release date set to the publish day (Boss 2026-11-26: publish 1.4.0 now, SafatMall did not reply); CHANGELOG is not in the package, task 596 -->
 ## [1.4.0] - 2026-11-26
 
