@@ -33,6 +33,12 @@ A fresh install uses `kwtsms-1.4.1.zip`. Nothing else changes: no new feature, s
   that upper limit.
 - The 1.4.0 upgrade step no longer writes a version below the stored one.
 
+<!-- 2026-11-28 21:18 +03: Fixed entry for commit 80b9d78 (Arabic checkbox layout), task 596 -->
+### Fixed
+
+- Arabic (right-to-left) admin pages: checkboxes on the kwtSMS pages sat outside their label, over the field name on wide
+  screens and off the screen on phones. They now sit inside the label in both languages.
+
 <!-- 2026-11-26 16:23 +03: release date set to the publish day (Boss 2026-11-26: publish 1.4.0 now, SafatMall did not reply); CHANGELOG is not in the package, task 596 -->
 ## [1.4.0] - 2026-11-26
 
