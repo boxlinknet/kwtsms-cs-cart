@@ -644,6 +644,22 @@ DEPENDS:   Nothing at build time.
     }
 }
 
+/* 2026-11-29 01:56 +03: 1.4.2 defects (a) and (b), task 596. On a phone a row with a storefront switch form or a long note
+   (class kwtsms-row--stack, set in templates.tpl) is one column: label, receiver, switch cell, text, actions. In the two-column
+   card the auto switch column was wider than the card, so it overlapped the names (375 px, EN and AR). */
+@media (max-width: 599px) {
+    .kwtsms-page.kwtsms-templates {
+        .kwtsms-matrix tr.kwtsms-row.kwtsms-row--stack {
+            grid-template-columns: minmax(0, 1fr);
+            grid-template-areas: "label" "receiver" "switch" "text" "actions";
+            .kwtsms-row__switch {
+                align-self: start;
+                margin-block-start: 4px;
+            }
+        }
+    }
+}
+
 /* 2026-10-21 03:42 +03: below 980 px (768 with the admin menu open) a row is a small card instead of a five-column table row: the
    text column had about 150 px and broke every word onto its own line. Task 1.12, task 596. */
 @media (max-width: 979px) {
