@@ -373,5 +373,19 @@ DEPENDS:   styles.less (shared classes).
         .kwtsms-step {
             grid-template-columns: 28px minmax(0, 1fr);
         }
+        /* 2026-11-29 01:58 +03: 1.4.2 defect (e), task 596. The counters table (7 columns) was 403 px wide in a 343 px column, so
+           "30 days" and the whole Test block needed a sideways scroll at 375 px. Tighter cells and smaller figures make it fit;
+           the wrapper keeps overflow-x as the safety net for longer translations. */
+        .kwtsms-table {
+            th,
+            td {
+                padding: 6px 4px;
+                font-size: 12px;
+            }
+            th:first-child {
+                padding-inline-start: 0;
+                overflow-wrap: anywhere;
+            }
+        }
     }
 }
