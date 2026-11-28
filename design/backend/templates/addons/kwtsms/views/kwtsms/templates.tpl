@@ -156,7 +156,10 @@ DEPENDS:   components/navigation.tpl, templates.less, js/addons/kwtsms/{counter,
             {else}{$row_label = $row.status_name}{/if}
             {* 2026-10-22 22:24 +03: Task A8 (carry P2-R10b), task 596. A vendor row has its own label, not "Customer". *}
             {if $row.receiver == "A"}{$receiver_label = __("kwtsms.templates.admin")}{elseif $row.receiver == "V"}{$receiver_label = __("kwtsms.templates.vendor")}{else}{$receiver_label = __("kwtsms.templates.customer")}{/if}
-            <tr class="kwtsms-row{if $row.editing} is-editing{/if}" id="{$row.dom_id}" data-kwtsms-key="{$row.key}">
+            {* 2026-11-29 01:56 +03: 1.4.2 defects (a) and (b), task 596. A row whose switch cell holds a form with a select (the storefront
+               tab) or a long note ("No switch here...") gets kwtsms-row--stack: on a phone its switch cell goes under the names instead
+               of into a second grid column, where it overlapped the event and receiver names. Toggle rows keep the two columns. *}
+            <tr class="kwtsms-row{if $row.editing} is-editing{/if}{if ($row.switch && $t.storefront_id) || (!$row.switch && ($row.switch_note == "generic" || $row.switch_note == "generic_vendor" || $row.switch_note == "none" || $row.switch_note == ""))} kwtsms-row--stack{/if}" id="{$row.dom_id}" data-kwtsms-key="{$row.key}">
                 <td class="kwtsms-row__label">
                     <span class="kwtsms-row__name">{$row_label}</span>
                     {if $row.kind == "status"}<bdi class="kwtsms-id" dir="ltr">{$row.status}</bdi>{/if}
