@@ -42,7 +42,8 @@ Send automated SMS notifications to your CS-Cart and Multi-Vendor customers and 
 <!-- 2026-11-17 15:01 +03: status for 1.4.0, Task M3.15, task 596 -->
 <!-- 2026-11-26 16:23 +03: status for the published 1.4.0, task 596 -->
 <!-- 2026-11-27 05:43 +03: status for 1.4.1 (CS-Cart 4.22.1 support), task 596 -->
-> **Status:** version 1.4.1. The installable zip is on
+<!-- 2026-11-29 01:58 +03: status for 1.4.2 (admin layout fixes), task 596 -->
+> **Status:** version 1.4.2. The installable zip is on
 > [GitHub Releases](https://github.com/boxlinknet/kwtsms-cs-cart/releases/latest). The new add-on events (returns, call requests,
 > back in stock, gift certificates, reviews, discussion, vendor messages, vendor plans) are tested on CS-Cart 4.21.2 and 4.22.1;
 > 4.20.1 support for them is not yet verified.
@@ -111,7 +112,8 @@ Planned for later releases: abandoned cart reminders, bulk SMS (sending to group
 <!-- 2026-10-29 18:30 +03: zip name 1.2.0, Task M1.13b, task 596 -->
 <!-- 2026-11-17 15:01 +03: zip name 1.4.0, Task M3.15, task 596 -->
 <!-- 2026-11-27 05:43 +03: zip name 1.4.1, task 596 -->
-1. Download `kwtsms-1.4.1.zip` from [GitHub Releases](https://github.com/boxlinknet/kwtsms-cs-cart/releases).
+<!-- 2026-11-29 01:58 +03: zip name 1.4.2, task 596 -->
+1. Download `kwtsms-1.4.2.zip` from [GitHub Releases](https://github.com/boxlinknet/kwtsms-cs-cart/releases).
 2. Manual installation: Administration > Add-ons > Manage add-ons > the gear icon > Manual installation > Local > pick the zip > Upload & install.
 
 Uninstalling (Add-ons > kwtSMS > Uninstall) removes the add-on's tables, settings, language variables, privileges and
