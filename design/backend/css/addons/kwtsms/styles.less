@@ -293,6 +293,22 @@ only, so the page reads right in RTL without the core's CSS flip. Usable at 1280
             margin: 0;
         }
     }
+    /* 2026-11-28 15:53 +03: task 596 (1.4.1 re-seal, Arabic layout). The core "label.checkbox" pads its START side with a physical
+       padding-left (28 px on 4.22.1) while the checkbox floats to the inline start with a physical negative margin; in RTL the padding
+       stayed on the left and the box hung 28 px outside the right edge of the label, over the control label at 1280 and out of the
+       375 px viewport. One flex row with a gap replaces the float and the hanging margin: same look in LTR, correct in RTL. */
+    label.checkbox {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 0;
+        input[type="checkbox"],
+        input[type="radio"] {
+            float: none;
+            flex: none;
+            margin: 3px 0 0;
+        }
+    }
     .kwtsms-checklist {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
