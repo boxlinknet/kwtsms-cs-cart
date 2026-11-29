@@ -19,30 +19,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [Unreleased]
 
 <!-- 2026-11-29 01:58 +03: 1.4.2 entry, date TBD until the publish day, task 596 -->
+<!-- 2026-11-29 11:00 +03: 1.4.1 was never published; its entries are merged into 1.4.2 (Boss 2026-11-29: publish 1.4.2, skip 1.4.1), task 596 -->
 ## [1.4.2] - date TBD
 
-Admin layout fixes for phones. Nothing else changes: no new feature, setting or table.
+Supports CS-Cart and Multi-Vendor 4.22.1, and fixes the admin layout in Arabic and on phones. No new feature, setting or
+table.
 
 Upgrading from 1.4.0, 1.3.0, 1.2.0, 1.1.0 or 1.0.0: download `kwtsms-upgrade-1.4.0-1.4.2.zip` (or the one named for your
 installed version), rename it to `kwtsms.zip`, and upload it in Administration > Upgrade Center > Upload upgrade package.
 A fresh install uses `kwtsms-1.4.2.zip`.
-
-### Fixed
-
-- Templates page on a phone, storefront tab (Multi-Vendor and Ultimate with several storefronts): the switch and the "This
-  storefront" list no longer sit on top of the event and receiver names. They now appear under them.
-- Templates page on a phone: the "Any status change (generic)" row no longer overlaps its "No switch here" note.
-- Dashboard on a phone: the Messages counters table fits the screen, so "30 days" and the Test columns can be read without
-  scrolling sideways.
-
-<!-- 2026-11-27 05:43 +03: 1.4.1 entry, date TBD until the publish day, task 596 -->
-## [1.4.1] - date TBD
-
-Supports CS-Cart and Multi-Vendor 4.22.1.
-
-Upgrading from 1.4.0, 1.3.0, 1.2.0, 1.1.0 or 1.0.0: download `kwtsms-upgrade-1.4.0-1.4.1.zip` (or the one named for your
-installed version), rename it to `kwtsms.zip`, and upload it in Administration > Upgrade Center > Upload upgrade package.
-A fresh install uses `kwtsms-1.4.1.zip`. Nothing else changes: no new feature, setting or table.
 
 ### Changed
 
@@ -50,11 +35,15 @@ A fresh install uses `kwtsms-1.4.1.zip`. Nothing else changes: no new feature, s
   that upper limit.
 - The 1.4.0 upgrade step no longer writes a version below the stored one.
 
-<!-- 2026-11-28 21:18 +03: Fixed entry for commit 80b9d78 (Arabic checkbox layout), task 596 -->
 ### Fixed
 
 - Arabic (right-to-left) admin pages: checkboxes on the kwtSMS pages sat outside their label, over the field name on wide
   screens and off the screen on phones. They now sit inside the label in both languages.
+- Templates page on a phone, storefront tab (Multi-Vendor and Ultimate with several storefronts): the switch and the "This
+  storefront" list no longer sit on top of the event and receiver names. They now appear under them.
+- Templates page on a phone: the "Any status change (generic)" row no longer overlaps its "No switch here" note.
+- Dashboard on a phone: the Messages counters table fits the screen, so "30 days" and the Test columns can be read without
+  scrolling sideways.
 
 <!-- 2026-11-26 16:23 +03: release date set to the publish day (Boss 2026-11-26: publish 1.4.0 now, SafatMall did not reply); CHANGELOG is not in the package, task 596 -->
 ## [1.4.0] - 2026-11-26
