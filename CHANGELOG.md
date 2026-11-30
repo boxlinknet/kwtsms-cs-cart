@@ -20,7 +20,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 <!-- 2026-11-29 01:58 +03: 1.4.2 entry, date TBD until the publish day, task 596 -->
 <!-- 2026-11-29 11:00 +03: 1.4.1 was never published; its entries are merged into 1.4.2 (Boss 2026-11-29: publish 1.4.2, skip 1.4.1), task 596 -->
-## [1.4.2] - date TBD
+<!-- 2026-11-30 23:36 +03: release date set to the publish day (Boss 2026-11-30: release now), task 596 -->
+## [1.4.2] - 2026-11-30
 
 Supports CS-Cart and Multi-Vendor 4.22.1, and fixes the admin layout in Arabic and on phones. No new feature, setting or
 table.
