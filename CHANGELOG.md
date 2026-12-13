@@ -18,6 +18,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 <!-- 2026-11-17 15:01 +03: M3.15, task 596. The [Unreleased] entries became the 1.4.0 section; the date stays <date> until the publish day -->
 ## [Unreleased]
 
+### Changed
+- Help page: the FAQ link opens the public kwtSMS FAQ page.
+
 <!-- 2026-11-29 01:58 +03: 1.4.2 entry, date TBD until the publish day, task 596 -->
 <!-- 2026-11-29 11:00 +03: 1.4.1 was never published; its entries are merged into 1.4.2 (Boss 2026-11-29: publish 1.4.2, skip 1.4.1), task 596 -->
 <!-- 2026-11-30 23:36 +03: release date set to the publish day (Boss 2026-11-30: release now), task 596 -->

@@ -48,7 +48,7 @@ class HelpPage
         'home' => 'https://www.kwtsms.com',
         'support' => 'https://www.kwtsms.com/support.html',
         'sender_id' => 'https://www.kwtsms.com/sender-id-help.html',
-        'faq' => 'https://www.kwtsms.com/faq_all.php',
+        'faq' => 'https://www.kwtsms.com/faq/',
         'api_docs' => 'https://www.kwtsms.com/api-documentation.html',
         'integrations' => 'https://www.kwtsms.com/integrations.html',
         'developers' => 'https://www.kwtsms.com/developers.html',
