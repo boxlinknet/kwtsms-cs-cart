@@ -37,7 +37,7 @@ reporter, unless you ask to stay anonymous.
 | 1.x            | Yes       |
 
 Only the latest release receives security fixes. Supported platforms are CS-Cart and CS-Cart Multi-Vendor
-4.20.1 to 4.21.2.
+4.20.1 to 4.22.1.
 
 ## Scope
 

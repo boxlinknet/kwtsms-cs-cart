@@ -25,7 +25,7 @@ Send automated SMS notifications to your CS-Cart and Multi-Vendor customers and 
 
 [Sign up for a kwtSMS account](https://www.kwtsms.com/signup/) to get started. SMS credits are bought from kwtSMS.
 
-> **Status:** version 1.4.2. The installable zip is on
+> **Status:** version 1.4.3. The installable zip is on
 > [GitHub Releases](https://github.com/boxlinknet/kwtsms-cs-cart/releases/latest). The new add-on events (returns, call requests,
 > back in stock, gift certificates, reviews, discussion, vendor messages, vendor plans) are tested on CS-Cart 4.21.2 and 4.22.1;
 > 4.20.1 support for them is not yet verified.
@@ -79,7 +79,7 @@ Planned for later releases: abandoned cart reminders, bulk SMS (sending to group
 
 ## Installation
 
-1. Download `kwtsms-1.4.2.zip` from [GitHub Releases](https://github.com/boxlinknet/kwtsms-cs-cart/releases).
+1. Download `kwtsms-1.4.3.zip` from [GitHub Releases](https://github.com/boxlinknet/kwtsms-cs-cart/releases).
 2. Manual installation: Administration > Add-ons > Manage add-ons > the gear icon > Manual installation > Local > pick the zip > Upload & install.
 
 Uninstalling (Add-ons > kwtSMS > Uninstall) removes the add-on's tables, settings, language variables, privileges and
