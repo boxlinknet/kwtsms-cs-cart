@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/schemas/notifications/events.post.php
- * CREATED:   2026-10-21 01:52 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Declares the add-on's own notification event kwtsms.order_placed ("New order placed") in group orders for
  *            the customer (C) and the admin (A), without any transport.
@@ -30,13 +28,13 @@ $schema['kwtsms.order_placed'] = [
         'A' => [],
     ],
 ];
-// 2026-10-22 22:23 +03: Task A8 (SafatMall F4, R9), task 596. The vendor of a child order (Multi-Vendor only) is a
+// The vendor of a child order (Multi-Vendor only) is a
 // receiver too.
 if (fn_allowed_for('MULTIVENDOR')) {
     $schema['kwtsms.order_placed']['receivers']['V'] = [];
 }
 
-// 2026-10-22 19:08 +03: Task A6 (SafatMall F5 part, P2-7), task 596. The administrator's registration alert: a
+// The administrator's registration alert: a
 // customer registered on
 // the storefront or at checkout. Group profile, receiver A, no transport here (EventsSchemaExtender attaches the SMS
 // one
@@ -52,7 +50,7 @@ $schema['kwtsms.customer_registered'] = [
     ],
 ];
 
-// 2026-10-22 21:28 +03: Task A7 (SafatMall F5 part, P2-10), task 596. The low-stock SMS: a product crossed the
+// The low-stock SMS: a product crossed the
 // low-stock threshold. Group products, receiver A, and V in Multi-Vendor; no transport here (EventsSchemaExtender
 // attaches the SMS one from schemas/kwtsms/events.php). Dispatched by Orders\LowStockCollector.
 $schema['kwtsms.low_stock'] = [
@@ -69,7 +67,7 @@ if (fn_allowed_for('MULTIVENDOR')) {
     $schema['kwtsms.low_stock']['receivers']['V'] = [];
 }
 
-// 2026-10-23 00:14 +03: Task A9 (SafatMall F5 part), task 596. The low kwtSMS balance SMS: the balance crossed the
+// The low kwtSMS balance SMS: the balance crossed the
 // low-balance threshold. Group kwtsms.events_group (heading "kwtSMS"), receiver A, no transport here
 // (EventsSchemaExtender attaches the SMS one from schemas/kwtsms/events.php). Dispatched by Alerts\LowBalanceSms.
 $schema['kwtsms.low_balance'] = [
@@ -83,7 +81,7 @@ $schema['kwtsms.low_balance'] = [
     ],
 ];
 
-// 2026-11-06 22:07 +03: Task M2.11 (P3-41, P3-57), task 596. The send-failure spike SMS: more sends failed within 15
+// The send-failure spike SMS: more sends failed within 15
 // minutes than fail_spike_threshold. Group kwtsms.events_group, receiver A, no transport here (EventsSchemaExtender
 // attaches the SMS one from schemas/kwtsms/events.php). Dispatched by Alerts\FailSpike. Default OFF.
 $schema['kwtsms.send_fail_spike'] = [

@@ -2,16 +2,14 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Orders/CheckoutCode.php
- * CREATED:   2026-11-05 20:52 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
- * WHAT:      The SMS code before an order is placed (SafatMall B6, P3-54): mode all, guest or cod (checkout_code).
+ * WHAT:      The SMS code before an order is placed: mode all, guest or cod (checkout_code).
  *            refusal() is the one decision used by the pre_place_order hook: null = place the order, a text = do not
  *            (the cart is untouched, core answers "order was not placed"). consume() uses the verified code up in the
  *            place_order hook for the parent order only and remembers, for the session, which phone was verified for
  *            which order (kwtsms_checkout_verified), which is what lets checkout.create_profile of THAT order pass the
  *            registration code check afterwards.
- * WHY:       Task M2.4. Orders with a phone nobody proved cost shops money (cash on delivery that is never collected,
+ * WHY: Orders with a phone nobody proved cost shops money (cash on delivery that is never collected,
  *            guest spam). The code is bound to the phone the order is placed with and to the session, so a code for
  *            phone A never places an order with phone B, and one code places one order. This is a money path: a
  *            refusal happens before the order row exists (nothing is lost), the admin order editor, the payment
@@ -26,7 +24,7 @@
  *            $session_get fn(): array / $session_set fn(array): void, the session map kwtsms_checkout_verified;
  *            $skip_until fn(string $phone): int, the "continue" bypass; $clock fn(): int; $account_phone
  *            fn(int $user_id): string, the canonical account phone; $proof fn(int $user_id, string $phone): void, tells
- *            the phone index that a customer proved the unchanged account phone (P3-49); $exempt fn(): bool, true in a
+ *            the phone index that a customer proved the unchanged account phone; $exempt fn(): bool, true in a
  *            request that must never be asked (admin order editor, payment return, API).
  * DEPENDS:   Settings\ConfigInterface, Codes\{OtpService,OtpResult,CodeRequest}, Phones\{AccountPhone,PhoneIndex},
  *            Log\DebugLog (optional), __().
@@ -164,7 +162,7 @@ class CheckoutCode
     }
 
     /**
-     * 2026-11-06 03:28 +03: Task M2.4 fix 1 (security review M2), task 596. What satisfies the check, in the order
+     * What satisfies the check, in the order
      * satisfied() lists it: 'index', 'order', 'code' (a verified code that refusal() must still use up), 'bypass',
      * or '' for nothing. Reads only; nothing is used up here.
      *
@@ -191,7 +189,7 @@ class CheckoutCode
         return $this->bypassed($phone) ? 'bypass' : '';
     }
 
-    /** @var array<string,bool> 2026-11-06 03:28 +03: M2.4 fix 1 (M2). Phones whose code this request used up. */
+    /** @var array<string,bool> M2.4 fix 1. Phones whose code this request used up. */
     private $claimed = [];
 
     /**
@@ -213,7 +211,7 @@ class CheckoutCode
             return $required;
         }
         $user_id = (int) ($auth['user_id'] ?? 0);
-        // 2026-11-06 03:28 +03: Task M2.4 fix 1 (security review M2), task 596. A verified code is USED UP here, in the
+        // A verified code is USED UP here, in the
         // check, by one atomic UPDATE that succeeds once: two parallel placements with one code cannot both pass (the
         // loser is refused with the ordinary text). place_order (consume()) only remembers the phone for the order.
         $basis = $this->basis($cart, $auth, $session_hash);
@@ -262,7 +260,7 @@ class CheckoutCode
                 return;
             }
             $user_id = (int) ($auth['user_id'] ?? 0);
-            // 2026-11-06 03:28 +03: Task M2.4 fix 1 (M2), task 596. The code was used up by refusal() of this request.
+            // The code was used up by refusal() of this request.
             $used = isset($this->claimed[$phone]);
             unset($this->claimed[$phone]);
             if ($used) {
@@ -280,7 +278,7 @@ class CheckoutCode
     }
 
     /**
-     * 2026-11-06 03:28 +03: Task M2.4 fix 1 (M2), task 596. Uses the verified code up (one atomic UPDATE, true once)
+     * Uses the verified code up (one atomic UPDATE, true once)
      * and remembers, for this request, that the order being placed holds it.
      */
     private function claim(string $phone, int $user_id, string $session_hash): bool
@@ -334,7 +332,7 @@ class CheckoutCode
         $cc = (string) call_user_func($this->default_cc);
         $phone = AccountPhone::canonicalOf($user_data, [], $cc);
 
-        // 2026-11-06 03:22 +03: Task M2.4 fix 1 (security review M1), task 596. Mode cod: the number the courier calls
+        // Mode cod: the number the courier calls
         // is the shipping phone, so when one is entered (and is a valid mobile) the code is bound to IT, not to the
         // account phone. A shipping phone that is not a valid mobile cannot be verified and leaves the account phone.
         if ($this->config->checkoutCode() === 'cod') {
@@ -352,7 +350,7 @@ class CheckoutCode
     }
 
     /**
-     * 2026-11-06 02:54 +03: Task M2.4 fix 1 (security review C1), task 596. The cart-shaped view of an order that is
+     * The cart-shaped view of an order that is
      * being paid again (orders.repay switches its payment without fn_place_order): the order id (so a phone verified
      * for this very order in this session counts), the payment it is switched to, and the phone fields of the order, so
      * applies(), satisfied() and refusal() judge a repay exactly as they judge a checkout.
@@ -372,14 +370,14 @@ class CheckoutCode
     }
 
     /**
-     * 2026-11-05 21:10 +03: Task M2.4 (P3-54), task 596. The requests that are never asked for a code: the admin order
+     * The requests that are never asked for a code: the admin order
      * editor (ORDER_MANAGEMENT), the API, the console, any area but the storefront, and a payment provider returning to
      * the store (controller payment_notification: the customer already paid, refusing there would lose the order).
      * Also used by the hook handler when the service itself cannot be built.
      */
     public static function requestExempt(array $cart = []): bool
     {
-        // 2026-11-06 03:03 +03: Task M2.4 fix 1 (security reviews I1, I2), task 596. The decision moved to
+        // fix 1 (security reviews I1, I2). The decision moved to
         // CheckoutRequest::exempt(): a payment return is exempt only for the processor of the cart's own payment (and
         // never for a listed cash-on-delivery one), and an API call only for an administrator or a vendor; a customer's
         // API order and a shopper-made "payment return" run the normal check. An error reads as "not exempt".
@@ -398,7 +396,7 @@ class CheckoutCode
     }
 
     /**
-     * 2026-11-06 03:03 +03: Task M2.4 fix 1 (I1), task 596. The cart goes to the exempt callable: a payment return is
+     * The cart goes to the exempt callable: a payment return is
      * exempt only for the processor of the cart's own payment.
      *
      * @param array<string,mixed> $cart

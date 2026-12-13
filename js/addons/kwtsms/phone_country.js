@@ -1,14 +1,12 @@
 /*
 FILE:      js/addons/kwtsms/phone_country.js
-CREATED:   2026-11-06 07:37 +03
-TASK:      596
 AUTHOR:    kwtSMS
 WHAT:      The storefront phone country selector (C2). In the core mode "phone number with country selection" it
            filters the core country list to the allowed countries and preselects the default country on an empty field.
            In "international format" and "any digits" (and on plain phone inputs such as the code sign-in form) it adds a
            compact select of the allowed countries before the input, named kwtsms_cc[<field>] (the calling code). The
            code field script (code.js) sends the same value with a code request.
-WHY:       Task M2.5 (SafatMall C2, P3-55). Customers pick one of the countries the store really sends to. The browser
+WHY: Customers pick one of the countries the store really sends to. The browser
            only helps: the server reads kwtsms_cc[<field>] as the first country hint when it is allowed, then checks
            the number (C3) and saves the canonical form; a value forced into the DOM is refused there.
 USAGE:     Loaded by hooks/index/scripts.post.tpl while the switch and the country check are ON, after the JSON block
@@ -23,7 +21,7 @@ DEPENDS:   Tygh and jQuery of the storefront (ce.commoninit), the core phone mas
     } else if (root.Tygh && root.Tygh.$) {
         api.boot(root.Tygh, root.Tygh.$, root.document);
     }
-// 2026-11-06 07:45 +03: Task M2.5, task 596. window, not this: the storefront script bundle does not run files at top level.
+// window, not this: the storefront script bundle does not run files at top level.
 }(typeof window !== 'undefined' ? window : this, function () {
     'use strict';
 
@@ -93,7 +91,7 @@ DEPENDS:   Tygh and jQuery of the storefront (ce.commoninit), the core phone mas
 
     // ---- browser part ------------------------------------------------------------------------------
     function boot(_, $, doc) {
-        // 2026-11-06 07:44 +03: Task M2.5, task 596. The data block is read when the page is ready, not when this script
+        // The data block is read when the page is ready, not when this script
         // runs: the script bundle can run before the block (printed in the head hook) is parsed.
         var data = null;
         var label = '';
@@ -111,7 +109,7 @@ DEPENDS:   Tygh and jQuery of the storefront (ce.commoninit), the core phone mas
             }
             loaded = true;
             try {
-                // 2026-11-06 09:31 +03: Task M2.5, task 596. The JSON is the content attribute of a meta element.
+                // The JSON is the content attribute of a meta element.
                 data = JSON.parse(el.getAttribute('content') || '');
             } catch (e) {
                 data = null;
@@ -187,7 +185,7 @@ DEPENDS:   Tygh and jQuery of the storefront (ce.commoninit), the core phone mas
                 .attr('name', ccName(field))
                 .attr('aria-label', label)
                 .attr('data-kwtsms-cc-for', field);
-            // 2026-11-07 02:32 +03: Task M2.7 (M2.5 review minor), task 596. The select points at the phone input it belongs to.
+            // The select points at the phone input it belongs to.
             if ($input.attr('id')) {
                 $sel.attr('aria-describedby', $input.attr('id'));
             }
@@ -211,10 +209,10 @@ DEPENDS:   Tygh and jQuery of the storefront (ce.commoninit), the core phone mas
             var $sel = buildSelect(field, $input);
             $input.data('kwtsmsCc', 1);
             var $box = $input.closest('.cm-field-container');
-            // 2026-11-06 09:59 +03: Task M2.5, task 596. The lite checkout field draws its floating label over the first
+            // The lite checkout field draws its floating label over the first
             // row of its box (the screenshot showed the select under the label text): there the select goes after the
             // input, inside the same box; everywhere else it goes before the input.
-            // 2026-11-06 11:28 +03: the test is on the input's ancestors (the inner box is not the litecheckout__field).
+            // the test is on the input's ancestors (the inner box is not the litecheckout__field).
             if ($input.closest('.litecheckout__field').length) {
                 $input.after($sel);
                 $sel.css('margin', '.4em 0 0');

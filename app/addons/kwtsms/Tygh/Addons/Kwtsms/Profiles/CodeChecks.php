@@ -2,13 +2,11 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Profiles/CodeChecks.php
- * CREATED:   2026-10-28 11:06 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
- * WHAT:      The composite of the enabled SMS code checks (registration B1 now, phone change B5 in Task M1.10b).
+ * WHAT:      The composite of the enabled SMS code checks.
  *            check() asks each check in order and returns the first refusal; afterSave() returns the first phone
  *            a check verified.
- * WHY:       Task M1.10a. ProfileHooks holds ONE CodeCheckInterface; B1 and B5 both live behind it.
+ * WHY: ProfileHooks holds ONE CodeCheckInterface; B1 and B5 both live behind it.
  * USAGE:     new CodeChecks([$registration_code, ...]); active() is true while at least one check is switched ON, so
  *            ProfileHooks reads the stored account only when a check has work to do.
  * DEPENDS:   Profiles\CodeCheckInterface; checks that also have enabled(): bool (RegistrationCode).
@@ -42,7 +40,7 @@ final class CodeChecks implements CodeCheckInterface
     }
 
     /**
-     * 2026-10-28 18:50 +03: Task M1.10a fix round 1 (review I3), task 596. Frees what the checks hold (phone locks).
+     * Frees what the checks hold (phone locks).
      */
     public function release(): void
     {
@@ -54,7 +52,7 @@ final class CodeChecks implements CodeCheckInterface
     }
 
     /**
-     * 2026-10-28 20:25 +03: Task M1.10b (B5), task 596. The refusal of the checkout profile editor (no code field
+     * The refusal of the checkout profile editor (no code field
      * there): the first check that has one and refuses.
      *
      * @param array<string,mixed> $ctx

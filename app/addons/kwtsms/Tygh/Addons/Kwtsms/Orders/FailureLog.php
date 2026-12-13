@@ -2,13 +2,11 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Orders/FailureLog.php
- * CREATED:   2026-10-21 04:18 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      One line for an error the order SMS code caught and replaced by a safe fallback: class, message and
  *            file:line (no trace), at error level in the add-on's debug log when one is wired, and always in the
  *            PHP error log (which still works when the database behind the debug log is the thing that failed).
- * WHY:       Task 1.9 fix round 1, item 2: DispatchKeys::exists(), OrderSource::actor() and the storefront
+ * WHY:, item 2: DispatchKeys::exists(), OrderSource::actor() and the storefront
  *            language of OrderSmsData returned their fallback with no trace. The message is cut at 300 characters
  *            and runs of seven or more digits become "[n]", so a phone number in a database error never reaches
  *            a log (PRD 10).

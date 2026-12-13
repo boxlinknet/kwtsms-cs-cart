@@ -2,16 +2,14 @@
 
 /*
  * FILE:      upgrades/1.2.0/migrations/20261023150000_kwtsms_1_2_0.php
- * CREATED:   2026-10-23 17:32 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Phinx migration that takes a 1.1.0 install of the kwtSMS add-on to 1.2.0 (the phone and SMS-code
  *            release): creates kwtsms_otp_codes, kwtsms_rate_limits and kwtsms_phone_index and adds
- *            kwtsms_outbox.has_secret with its index (2026-10-24 16:21 +03, M1.5 fix round 1, task 596). DDL only.
- * WHY:       Phase 3 Milestone 1 (PRD 8 amended by Task M1.1a). The Upgrade Center runs migrations BEFORE it copies
+ *            kwtsms_outbox.has_secret with its index. DDL only.
+ * WHY:       Phase 3 Milestone 1. The Upgrade Center runs migrations BEFORE it copies
  *            the package files (P2-R6), so this file must not need any 1.2.0 add-on code: the settings, the
  *            language variables and the version are set by scripts/post.php (PostUpgrade::run()), which runs after
- *            the copy. The migration creates no row, turns no feature on and starts no phone processing (P3-31).
+ *            the copy. The migration creates no row, turns no feature on and starts no phone processing.
  *            The DDL is identical to app/addons/kwtsms/addon.xml; a test compares SHOW CREATE TABLE of an upgraded
  *            database with a fresh install. The class is Kwtsms120 because Phinx derives it from the file name
  *            (Util::mapFileNameToClassName).
@@ -102,8 +100,8 @@ class Kwtsms120 extends AbstractMigration
     }
 
     /**
-     * 2026-10-24 16:21 +03: Task M1.5 fix round 1 (M-B), task 596. kwtsms_outbox.has_secret and its index, identical to
-     * addon.xml. DDL only: no existing row is read or changed (P3-31), so a pending 1.1.0 row that holds a
+     * (M-B). kwtsms_outbox.has_secret and its index, identical to
+     * addon.xml. DDL only: no existing row is read or changed, so a pending 1.1.0 row that holds a
      * recovery link has flag 0 and is masked when a drain finishes it, as before.
      * Idempotent: each part is added only when missing.
      */

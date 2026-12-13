@@ -2,13 +2,11 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Antibot/ImageVerificationTemplate.php
- * CREATED:   2026-10-24 21:13 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Pure helper for the template map of core's add-on template overrides (fn_addon_template_overrides()): it
  *            points the override of the reCAPTCHA add-on for common/image_verification.tpl at the add-on's own
  *            template instead. Nothing else in the map changes.
- * WHY:       Task M1.7b (ruling P3-R7). The reCAPTCHA add-on is active on every stock install without keys, and its
+ * WHY: The reCAPTCHA add-on is active on every stock install without keys, and its
  *            whole-file override renders a native image CAPTCHA (and never reaches the hook common:image_verification)
  *            for any driver that is not its own. Core takes the first override in add-on priority order (recaptcha
  *            1500, kwtSMS 4000), so ours cannot win by the normal route. While Turnstile is the active driver, the
@@ -68,7 +66,7 @@ class ImageVerificationTemplate
     }
 
     /**
-     * 2026-10-24 22:56 +03: Task M1.7b fix round 1 (review I1), task 596. True while any entry of the map still points
+     * True while any entry of the map still points
      * at the reCAPTCHA add-on's override, that is, while a swap that was meant to happen did not.
      *
      * @param array<string,mixed> $map

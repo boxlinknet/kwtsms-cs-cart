@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Admin/LogFilters.php
- * CREATED:   2026-10-21 05:47 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The fixed key map of the Logs page: turns the request ($_REQUEST) into the tab, the Log\Schema filters
  *            with
@@ -13,9 +11,9 @@
  *            ignored, every value is checked against its own rule (canonical outcome codes, digits, Y/N, a pattern), so
  *            nothing the request holds can reach SQL other than as a typed placeholder value in DbLogStore. The page
  *            size is clamped to 10-200, the sort is created_at only (db_sort with a one-entry whitelist), the offset is
- * 2026-11-18 11:59 +03: the example phone number in this comment is 50000000 (was another number), task 596.
+ * the example phone number in this comment is 50000000 (was another number).
  *            capped (MAX_OFFSET), the phone is normalized (50000000 finds 96550000000) and the text filter needs at
- *            least 3 characters and a date range of at most 31 days. The Dashboard's problem links (Task 1.11: tab,
+ *            least 3 characters and a date range of at most 31 days. The Dashboard's problem links (: tab,
  *            outcome and outcome[], api_code, created_from) are part of the map.
  * USAGE:     $f = LogFilters::parse($_REQUEST, $config->defaultCountryCode(), time());
  *            $f['tab'] (messages|attempts|debug), $f['table'] (Log\Schema name), $f['filters'] (Schema keys),

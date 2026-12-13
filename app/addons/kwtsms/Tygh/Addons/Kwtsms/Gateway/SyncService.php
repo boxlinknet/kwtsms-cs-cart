@@ -2,13 +2,11 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Gateway/SyncService.php
- * CREATED:   2026-10-21 01:08 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Everything between the add-on and the kwtSMS account that is not a send: login (PRD 6.1), logout, the
  *            sync of balance, Sender IDs and coverage, when a sync is due, the retry of a suspended gateway, and
  *            the coverage resync that ERR026 asks for.
- * WHY:       Task 1.7. The Settings page (1.10) and the dashboard (1.11) call login(), logout(), sync(),
+ * WHY: The Settings page (1.10) and the dashboard (1.11) call login(), logout(), sync(),
  *            syncIfStale(), refreshBalanceIfAllowed() and retrySuspension(); the cron (kwtsms_cron.run) calls
  *            isSyncDue(), sync(), resyncCoverage() and retrySuspension(). One class holds the rules so they are
  *            written once: a login saves nothing unless /balance/ is OK, a failed sync keeps the cache and retries
@@ -32,7 +30,7 @@
  *            delegates to them and has no second implementation. Its own /balance/ call is the login's, made with
  *            the candidate credentials before anything is saved.
  *            Timeout context of the calls: cli in a CLI process, otherwise admin (an administrator is waiting).
- *            2026-10-21 01:59 +03, Task 1.7 fix round 1, task 596: a failed sync says why (the code of the last
+ *            a failed sync says why (the code of the last
  *            /balance/ comes from SmsService::lastBalanceError()); Change account also clears the selected Sender ID;
  *            an unreachable suspended gateway is tried once per cadence, not on every cron run; every public
  *            method logs its entry and exit at debug (sync.enter/exit, sync.stale.*, sync.due.*, sync.coverage.*,
@@ -67,8 +65,6 @@ class SyncService
 
     /**
      * Local failures that mean "kwtSMS could not be reached" (the text of kwtsms.login.unreachable).
-     * 2026-10-21 01:59 +03: added, Task 1.7 fix round 1 items 2 and 8, task 596.
-     * 2026-10-21 08:35 +03: this stamp added, cleanup item 6.
      */
     private const UNREACHABLE = [
         'LOCAL_CONNECT', 'LOCAL_DNS', 'LOCAL_TLS', 'LOCAL_TIMEOUT', 'LOCAL_BREAKER', 'LOCAL_DEFERRED', 'LOCAL_BUSY',
@@ -77,8 +73,6 @@ class SyncService
 
     /**
      * Local failures that mean "kwtSMS answered, but not with a usable reply" (kwtsms.login.bad_reply).
-     * 2026-10-21 01:59 +03: added, Task 1.7 fix round 1 items 2 and 8, task 596.
-     * 2026-10-21 08:35 +03: this stamp added, cleanup item 6.
      */
     private const BAD_REPLY = ['LOCAL_BAD_JSON', 'LOCAL_HTTP'];
 
@@ -145,7 +139,7 @@ class SyncService
         #[\SensitiveParameter]
         string $password
     ): array {
-        // The candidate pair is registered, raw and trimmed, before the first log line (Task 1.5 carry).
+        // The candidate pair is registered, raw and trimmed, before the first log line.
         foreach ([$username, trim($username), $password, trim($password)] as $secret) {
             $this->log->addSecret($secret);
         }
@@ -183,14 +177,14 @@ class SyncService
                 $started
             );
         }
-        // 2026-10-21 02:29 +03: Change account (Task 1.5 carry): the old account's balance, senders, coverage and
-        // flags must not survive next to the new login, task 596.
+        // Change account: the old account's balance, senders, coverage and
+        // flags must not survive next to the new login.
         $changed = $previous !== $username;
         if ($changed) {
             $this->state->clear();
-            // 2026-10-21 02:29 +03: the selected Sender ID belongs to the old account; clearing it keeps the sync
+            // the selected Sender ID belongs to the old account; clearing it keeps the sync
             // below from raising a false "Sender ID removed" for it, and the administrator picks one from the new
-            // list, Task 1.7 fix round 1 item 4, task 596.
+            // list.
             $unselected = $this->config->save('logout', ['sender_id' => '']);
             if ($unselected !== []) {
                 $this->note('warning', 'sync.sender_not_cleared', 'the old Sender ID stays selected', [
@@ -252,8 +246,7 @@ class SyncService
      */
     public function sync(string $timeout_context = ''): array
     {
-        // 2026-10-21 02:29 +03: entry and exit rows at debug (PRD 11); the body moved to runSync(), Task 1.7 fix
-        // round 1 item 9, task 596.
+        // entry and exit rows at debug (PRD 11); the body moved to runSync() fix
         $started = $this->enter('sync', 'sync()');
         $r = $this->runSync($timeout_context);
         $this->leave('sync', $started, $r['ok'] ? 'ok' : (string) ($r['skipped'] ?? $r['code'] ?? 'failed'), [
@@ -278,8 +271,8 @@ class SyncService
 
         // Ruling R25: the /balance/ call, and the suspension on an account-level code, are SmsService's.
         if ($this->sms->refreshBalance($context) === null) {
-            // 2026-10-21 02:29 +03: why it failed is the code of that call; the suspension code is the same for an
-            // account-level answer, Task 1.7 fix round 1 item 2, task 596.
+            // why it failed is the code of that call; the suspension code is the same for an
+            // account-level answer.
             $code = $this->sms->lastBalanceError() ?? $this->state->suspendedCode();
             $this->note('warning', 'sync.balance_failed', (string) $code, ['code' => $code]);
 
@@ -305,9 +298,9 @@ class SyncService
      * The dashboard fallback (PRD 6.11): syncs when the last complete sync is older than $max_age, or when a failed
      * sync's retry time has come. Does nothing while a retry is scheduled in the future.
      *
-     * 2026-10-21 06:20 +03: $timeout_context is handed to sync(), so a caller that must not wait long (the Dashboard
+     * $timeout_context is handed to sync(), so a caller that must not wait long (the Dashboard
      * passes 'web': 3 s to connect, 8 s in all) gets those timeouts for every call of the sync; it was always the admin
-     * set (5 s and 20 s) before. Task 1.11 fix round 2 item 1, task 596.
+     * set (5 s and 20 s) before.
      *
      * @param int    $max_age         Seconds after which the last complete sync counts as stale
      * @param string $timeout_context web, admin or cli; '' = cli in a CLI process, else admin
@@ -316,10 +309,9 @@ class SyncService
      */
     public function syncIfStale(int $max_age = self::DAY_SECONDS, string $timeout_context = ''): bool
     {
-        // 2026-10-21 02:29 +03: entry and exit rows at debug, body in runStaleSync(), fix round 1 item 9, task 596.
+        // entry and exit rows at debug, body in runStaleSync().
         $started = $this->enter('sync.stale', 'syncIfStale()', ['max_age' => $max_age]);
-        // 2026-10-21 06:20 +03: the timeout context goes along (Task 1.11 fix round 2 item 1, task 596). Comment added
-        // 2026-10-21 08:35 +03, cleanup item 7.
+        // the timeout context goes along. Comment added
         $ok = $this->runStaleSync($max_age, $timeout_context);
         $this->leave('sync.stale', $started, $ok ? 'synced' : 'not run or failed', ['ok' => $ok]);
 
@@ -327,8 +319,8 @@ class SyncService
     }
 
     /**
-     * The body of syncIfStale(). 2026-10-21 02:29 +03: split out, Task 1.7 fix round 1 item 9; 06:20: takes
-     * $timeout_context, Task 1.11 fix round 2 item 1, task 596. Docblock added 2026-10-21 08:35 +03, cleanup item 7.
+     * The body of syncIfStale(). split out; 06:20: takes
+     * $timeout_context. Docblock added.
      */
     private function runStaleSync(int $max_age, string $timeout_context): bool
     {
@@ -347,7 +339,7 @@ class SyncService
             }
         }
 
-        // 2026-10-21 06:20 +03: the caller's timeout context goes along (Task 1.11 fix round 2 item 1, task 596).
+        // the caller's timeout context goes along.
         return $this->sync($timeout_context)['ok'];
     }
 
@@ -357,7 +349,7 @@ class SyncService
      */
     public function isSyncDue(): bool
     {
-        // 2026-10-21 02:29 +03: entry and exit rows at debug, body in computeSyncDue(), fix round 1 item 9, task 596.
+        // entry and exit rows at debug, body in computeSyncDue().
         $started = $this->enter('sync.due', 'isSyncDue()');
         $due = $this->computeSyncDue();
         $this->leave('sync.due', $started, $due ? 'due' : 'not due', ['due' => $due]);
@@ -401,8 +393,7 @@ class SyncService
      */
     public function resyncCoverage(string $timeout_context = ''): array
     {
-        // 2026-10-21 02:29 +03: entry and exit rows at debug, body in runCoverageResync(), fix round 1 item 9, task
-        // 596.
+        // entry and exit rows at debug, body in runCoverageResync().
         $started = $this->enter('sync.coverage', 'resyncCoverage()');
         $r = $this->runCoverageResync($timeout_context);
         $this->leave('sync.coverage', $started, $r['ok'] ? 'ok' : (string) ($r['code'] ?? 'failed'), $r);
@@ -446,7 +437,7 @@ class SyncService
      */
     public function retrySuspension(bool $now = false, string $timeout_context = ''): array
     {
-        // 2026-10-21 02:29 +03: entry and exit rows at debug, body in runRetry(), fix round 1 item 9, task 596.
+        // entry and exit rows at debug, body in runRetry().
         $started = $this->enter('sync.retry', 'retrySuspension()', ['now' => $now]);
         $r = $this->runRetry($now, $timeout_context);
         $this->leave('sync.retry', $started, $r['state'], ['state' => $r['state'], 'code' => $r['code']]);
@@ -465,9 +456,8 @@ class SyncService
         }
         $interval = $code === 'ERR005' ? self::RETRY_SECONDS_BLOCKED : self::RETRY_SECONDS;
         $probe = $this->state->lastProbe();
-        // 2026-10-21 02:29 +03: the attempt stamp is what keeps an UNREACHABLE gateway to one try per cadence: the
+        // the attempt stamp is what keeps an UNREACHABLE gateway to one try per cadence: the
         // probe verdict and the balance stamp record answers (and the refresh), the attempt stamp records every try,
-        // Task 1.7 fix round 1 item 1, task 596.
         $since = max(
             (int) $this->state->suspendedAt(),
             $probe === null ? 0 : $probe['at'],
@@ -509,7 +499,7 @@ class SyncService
      */
     public function refreshBalanceIfAllowed(bool $force = false, string $timeout_context = ''): ?float
     {
-        // 2026-10-21 02:29 +03: entry and exit rows at debug, body in runRefresh(), fix round 1 item 9, task 596.
+        // entry and exit rows at debug, body in runRefresh().
         $started = $this->enter('sync.refresh', 'refreshBalanceIfAllowed()', ['force' => $force]);
         $balance = $this->runRefresh($force, $timeout_context);
         $this->leave('sync.refresh', $started, $balance === null ? 'not refreshed' : 'refreshed', [
@@ -539,7 +529,7 @@ class SyncService
      */
     public function probe(string $timeout_context = ''): array
     {
-        // 2026-10-21 02:29 +03: entry and exit rows at debug (PRD 11), fix round 1 item 9, task 596.
+        // entry and exit rows at debug (PRD 11).
         $started = $this->enter('sync.probe', 'probe()');
         if ($this->config->credentialsState() !== ConfigInterface::CREDENTIALS_OK) {
             $r = ['verdict' => 'failed', 'ok' => false];
@@ -746,8 +736,8 @@ class SyncService
      * PRD 6.1: a gateway code gets its own text (Appendix A); a failure that never reached kwtSMS says so in one
      * sentence; an answer that is not a usable reply (LOCAL_BAD_JSON, LOCAL_HTTP) says that instead, because
      * "could not reach kwtSMS" would send the administrator to check the server's firewall.
-     * 2026-10-21 01:59 +03: renamed from loginMessage() (the sync uses it too) and LOCAL_BAD_JSON / LOCAL_HTTP get
-     * their own text, Task 1.7 fix round 1 items 2 and 8, task 596.
+     * renamed from loginMessage() (the sync uses it too) and LOCAL_BAD_JSON / LOCAL_HTTP get
+     * their own text.
      */
     private function codeMessage(string $code): string
     {
@@ -762,8 +752,6 @@ class SyncService
 
     /**
      * Entry line of a public method at debug (PRD 11); returns the start time for leave().
-     * 2026-10-21 01:59 +03: added, Task 1.7 fix round 1 item 9, task 596.
-     * 2026-10-21 08:35 +03: this stamp added, cleanup item 6.
      *
      * @param array<mixed> $context
      */
@@ -776,8 +764,6 @@ class SyncService
 
     /**
      * Exit line of a public method at debug, with its duration.
-     * 2026-10-21 01:59 +03: added, Task 1.7 fix round 1 item 9, task 596.
-     * 2026-10-21 08:35 +03: this stamp added, cleanup item 6.
      *
      * @param array<mixed> $context
      */
@@ -786,7 +772,7 @@ class SyncService
         $this->note('debug', $action . '.exit', $result, $context, $this->msSince($started));
     }
 
-    /** Milliseconds since $started. 2026-10-21 01:59 +03: added with enter() and leave(), task 596 (2026-10-21 08:35 +03, cleanup item 6). */
+    /** Milliseconds since $started. added with enter() and leave(). */
     private function msSince(float $started): int
     {
         return (int) round((microtime(true) - $started) * 1000);
@@ -800,8 +786,8 @@ class SyncService
         #[\SensitiveParameter]
         string $password
     ): array {
-        // 2026-10-21 16:20 +03: #[\SensitiveParameter] on the password (hidden from traces on PHP 8.2+;
-        // a plain comment on 7.4), required by the Task 1.17 gate in tools/build-package.sh, task 596.
+        // #[\SensitiveParameter] on the password (hidden from traces on PHP 8.2+;
+        // a plain comment on 7.4), required by the gate in tools/build-package.sh.
         $warnings = [];
         if (strlen($username) > 15) {
             $warnings[] = (string) __('kwtsms.login.warn_username_long');

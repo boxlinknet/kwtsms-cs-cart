@@ -2,13 +2,11 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Vendors/VendorPhones.php
- * CREATED:   2026-10-22 22:16 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The approved SMS numbers of Multi-Vendor vendors (receiver V): a root administrator approves the vendor's
  *            companies.phone on the Vendor SMS page; the approved number is the only one a vendor SMS goes to, and only
  *            while the vendor's phone still normalizes to it.
- * WHY:       Phase 2 Task A8 (SafatMall F4, ruling P2-5). A vendor types its phone into its own profile; an SMS to a
+ * WHY:       Phase 2 A vendor types its phone into its own profile; an SMS to a
  *            number nobody checked would cost credits and could reach a stranger. So the number is approved by a root
  *            administrator, and a vendor who changes its phone (or leaves status A) loses the approval until it is
  *            approved again. SMS code verification by the vendor arrives with the Phase 3 OTP suite.
@@ -63,7 +61,7 @@ class VendorPhones implements VendorPhoneSourceInterface
             return '';
         }
         $company = $this->companyRow($company_id);
-        // 2026-10-23 13:17 +03: final review A, Minor 2, task 596. A vendor that is not active has no approved number,
+        // A vendor that is not active has no approved number,
         // whether or not
         // the change_company_status_pre hook ran (it is verified on 4.21.2 only).
         if ($company === null || (string) ($company['status'] ?? 'A') !== 'A') {
@@ -79,7 +77,7 @@ class VendorPhones implements VendorPhoneSourceInterface
      *
      * @return array{ok:bool,reason:string,phone:string}
      */
-    // 2026-11-06 23:49 +03: M2.6-fix I1, task 596. $expected_phone (normalized digits) is the number a code was proved
+    // M2.6-fix I1. $expected_phone (normalized digits) is the number a code was proved
     // for: when the company's current phone is another one by now, nothing is approved (reason 'changed'). '' = no
     // expectation (the root approval of the Vendor SMS page).
     public function approve(int $company_id, int $admin_id, string $expected_phone = ''): array
@@ -88,7 +86,7 @@ class VendorPhones implements VendorPhoneSourceInterface
         if ($company === null) {
             return ['ok' => false, 'reason' => 'no_company', 'phone' => ''];
         }
-        // 2026-10-22 22:25 +03: Task A8, task 596. Only an active vendor gets a number approved (a disabled vendor
+        // Only an active vendor gets a number approved (a disabled vendor
         // has no orders to
         // text about and onCompanyStatusChange() would drop the approval anyway).
         if ((string) ($company['status'] ?? '') !== self::STATUS_ACTIVE) {
@@ -116,7 +114,7 @@ class VendorPhones implements VendorPhoneSourceInterface
     }
 
     /**
-     * 2026-11-06 18:30 +03: Task M2.6 (P3-56), task 596. The number a vendor can prove by a code: the normalized
+     * The number a vendor can prove by a code: the normalized
      * companies.phone of an ACTIVE company. Read-only; the same rules as approve(), without writing.
      *
      * @return array{ok:bool,reason:string,phone:string} phone is the normalized digits ('96550123401')
@@ -136,7 +134,7 @@ class VendorPhones implements VendorPhoneSourceInterface
     }
 
     /**
-     * 2026-11-06 23:52 +03: M2.6-fix I2, task 596. True when the company ever had a number confirmed (the row keeps
+     * M2.6-fix I2. True when the company ever had a number confirmed (the row keeps
      * the number after a revoke), so the vendor code may count against the shared per-phone cap.
      */
     public function everApproved(int $company_id): bool
@@ -255,7 +253,7 @@ class VendorPhones implements VendorPhoneSourceInterface
             'reason' => $current['ok'] ? '' : $current['reason'],
             'approved_at' => $approved_at,
             'approved_by' => $row === null ? 0 : (int) $row['approved_by'],
-            // 2026-10-23 08:34 +0300: cleanup CA2-4 (A8 copy), task 596. The number that was approved ('' when none).
+            // 00: cleanup CA2-4 (A8 copy). The number that was approved ('' when none).
             'approved_phone' => $approved_at > 0 && $row !== null ? (string) $row['phone'] : '',
         ];
     }

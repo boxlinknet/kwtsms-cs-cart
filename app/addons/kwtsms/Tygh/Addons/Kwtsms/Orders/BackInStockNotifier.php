@@ -2,10 +2,8 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Orders/BackInStockNotifier.php
- * CREATED:   2026-11-14 09:50 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
- * WHAT:      The back-in-stock fan-out (B3, P3-65): one dispatch of core's product.back_in_stock (a product is
+ * WHAT:      The back-in-stock fan-out: one dispatch of core's product.back_in_stock (a product is
  *            available again; payload = subscribers' e-mail list, product, product_id, url, company_id,
  *            storefront_id, lang_code) becomes one SMS per registered subscriber that has a phone, at most
  *            bis_max_recipients (1..500) per dispatch, one API call per text language.
@@ -71,7 +69,7 @@ class BackInStockNotifier
     /** @var callable|null (int $product_id, string $lang, string $fallback): string, the catalog name in a language */
     private $product_name;
 
-    /** @var int 2026-11-17 15:12 +03: FIX-A (security I1), task 596. Accounts left unsent by the cap in the last notify() */
+    /** @var int FIX-A (security I1). Accounts left unsent by the cap in the last notify() */
     private $last_capped = 0;
 
     /**
@@ -104,7 +102,7 @@ class BackInStockNotifier
      * @param array<string,mixed> $payload      The event data of core (kwtsms_ctx already removed by the caller)
      * @param int                 $storefront_id The storefront of this dispatch (OrderNotifier's single resolution)
      * @param callable|null       $send         (array $phones, string $text, array $context): bool
-     * @param int|null            $max          2026-11-17 15:12 +03: FIX-A (security I1), task 596. A lower cap
+     * @param int|null            $max          FIX-A (security I1). A lower cap
      *                                          for this dispatch (the vendor's remaining quota); null = none
      *
      * @return int Numbers handed to the send pipeline (after the cap, the duplicate keys and the text)
@@ -152,7 +150,7 @@ class BackInStockNotifier
             return 0;
         }
 
-        // 2026-11-14 11:40 +03: M3.3 fix round 1 (I1), task 596. The cap counts messages claimed, not accounts seen:
+        // M3.3. The cap counts messages claimed, not accounts seen:
         // the walk below claims each key in order, skips the deduped and unresolved ones, and stops claiming when
         // `claimed` reaches the cap, so an account that already got today's SMS never uses up a slot.
         $cap = $this->config->bisMaxRecipients();
@@ -207,7 +205,7 @@ class BackInStockNotifier
                     time()
                 );
                 if ($key === '') {
-                    // An unresolved key sends nothing to this account (P3-64).
+                    // An unresolved key sends nothing to this account.
                     $stats['unresolved']++;
                     continue;
                 }
@@ -281,7 +279,7 @@ class BackInStockNotifier
     }
 
     /**
-     * 2026-11-17 15:12 +03: FIX-A (security I1), task 596. Eligible accounts the cap left without an SMS in the last
+     * FIX-A (security I1). Eligible accounts the cap left without an SMS in the last
      * notify() (the cap of the dispatch, the vendor's remaining quota included).
      */
     public function lastCapped(): int
@@ -298,7 +296,7 @@ class BackInStockNotifier
     {
         $fallback = isset($payload['product']['name']) && is_scalar($payload['product']['name'])
             ? (string) $payload['product']['name'] : '';
-        // 2026-11-17 15:12 +03: FIX-A (branch review 1.4.0 security I2), task 596. A vendor controls the product name:
+        // A vendor controls the product name:
         // tags and control characters out, cut to 40 characters, as the call request and community texts do
         // (CommunitySmsData::name), for the catalog name and the payload name alike.
         if ($this->product_name === null) {

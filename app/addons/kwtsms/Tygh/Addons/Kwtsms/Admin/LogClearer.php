@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Admin/LogClearer.php
- * CREATED:   2026-10-21 05:51 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      "Clear" of the Logs page, one tab at a time: all rows (TRUNCATE), rows older than N days, or the rows of
  *            the

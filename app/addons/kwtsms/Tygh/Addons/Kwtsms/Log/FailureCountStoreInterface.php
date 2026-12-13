@@ -2,11 +2,9 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Log/FailureCountStoreInterface.php
- * CREATED:   2026-11-06 22:05 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
- * WHAT:      Optional operation of a log store: how many attempts since a time were send failures (P3-57).
- * WHY:       Task M2.11. A failure is outcome failed or rejected, outcome unknown except a cap reservation, or outcome
+ * WHAT:      Optional operation of a log store: how many attempts since a time were send failures.
+ * WHY: A failure is outcome failed or rejected, outcome unknown except a cap reservation, or outcome
  *            deferred with the reason gateway_unreachable or suspended. The reason is not a Logs filter, so the count
  *            is one query of its own (ranges of the index idx_outcome_created_at); a separate interface keeps
  *            LogStoreInterface and its test doubles unchanged (like BulkLogStoreInterface).

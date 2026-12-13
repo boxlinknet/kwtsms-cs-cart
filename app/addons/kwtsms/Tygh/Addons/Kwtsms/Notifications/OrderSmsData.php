@@ -2,12 +2,10 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Notifications/OrderSmsData.php
- * CREATED:   2026-10-21 01:54 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Turns an order (fn_get_order_info() row) into what an order SMS needs: the value of every PRD 6.4
  *            placeholder in one language, the customer phone, the country hint, the customer and admin languages.
- * WHY:       PRD 3, 6.3, 6.4 and the Task 1.9 carries. Built in the transport AFTER the switch check, from the order
+ * WHY:       PRD 3, 6.3, 6.4 and the carries. Built in the transport AFTER the switch check, from the order
  *            data the event already carries (core's OrderDataProvider is too heavy to build at checkout for a switch
  *            that is off). Rules:
  *              phone       order phone > b_phone > s_phone > profile phone (CS-Cart nulls are '')
@@ -31,7 +29,7 @@
  *            $vars = $data->placeholders($parent_info, 'en', ['order_ids' => [101, 102, 103]]);  // a checkout
  *            OrderSmsData::customerPhone($order_info, $profile_phone); OrderSmsData::countryIso($order_info);
  *            $data->customerLang($order_info); $data->adminLang($config->adminAlertLang());
- *            2026-10-21 04:18 +03, Task 1.9 fix round 1 item 2, task 596: a storefront language that cannot be read
+ *            a storefront language that cannot be read
  *            is logged at error level, then the store default is used as before; new OrderSmsData($debug_log).
  *            Seams storefrontSetting() and defaultFrontendLanguage() split storefrontLanguage().
  * DEPENDS:   Templates\{BrandNames,Defaults}; CS-Cart __(), fn_get_simple_statuses(), fn_get_company_name(),
@@ -59,7 +57,7 @@ class OrderSmsData
     /** @var array<string,array<string,string>> lang => code => core status name */
     private $status_names = [];
 
-    /** @var DebugLog|null 2026-10-21 04:18 +03: lookup errors are logged (fix round 1 item 2), task 596 */
+    /** @var DebugLog|null lookup errors are logged */
     private $log;
 
     public function __construct(?DebugLog $log = null)
@@ -276,7 +274,7 @@ class OrderSmsData
         try {
             $lang = $this->storefrontSetting($storefront_id);
         } catch (\Throwable $e) {
-            // 2026-10-21 04:18 +03: logged, no longer silent (fix round 1 item 2), task 596.
+            // logged, no longer silent.
             FailureLog::report($this->log, 'order_sms.storefront_language_failed', $e);
             $lang = '';
         }
@@ -289,7 +287,7 @@ class OrderSmsData
 
     /**
      * The storefront's own default language setting. May throw.
-     * 2026-10-21 04:18 +03: split out of storefrontLanguage() as a test seam, task 596.
+     * split out of storefrontLanguage() as a test seam.
      */
     protected function storefrontSetting(int $storefront_id): string
     {
@@ -299,7 +297,7 @@ class OrderSmsData
 
     /**
      * The store-wide default storefront language.
-     * 2026-10-21 04:18 +03: split out of storefrontLanguage() as a test seam, task 596.
+     * split out of storefrontLanguage() as a test seam.
      */
     protected function defaultFrontendLanguage(): string
     {

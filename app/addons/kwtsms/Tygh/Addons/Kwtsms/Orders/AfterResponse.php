@@ -2,14 +2,12 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Orders/AfterResponse.php
- * CREATED:   2026-10-21 16:51 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Decides when a storefront request sends its order SMS: after the response (PHP-FPM
  *            fastcgi_finish_request or LiteSpeed litespeed_finish_request), by the cron (neither function, and the
  *            cron ran within the last 2 cron intervals), or in the request (neither function, no recent cron).
  *            finish() ends the response with the function the chosen mode names.
- * WHY:       Final review I2 (ruling R52): with only fastcgi_finish_request accepted, a LiteSpeed LSAPI or Apache
+ * WHY:       Final review I2: with only fastcgi_finish_request accepted, a LiteSpeed LSAPI or Apache
  *            mod_php host sent both order SMS inside the checkout request, at or over the PRD 16 budget of +1.5 s
  *            p95. On those hosts the SMS now waits in the outbox for the cron when the cron runs; else it is sent
  *            in the request, where ApiClient caps the slot wait of a web call (ApiGuard::WEB_MAX_WAIT_MS).

@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Antibot/CaptchaDetector.php
- * CREATED:   2026-11-04 12:41 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      One detection of the CAPTCHA provider that protects the SMS code form, from the ACTIVE core antibot
  *            driver (Tygh::$app['antibot']->getDriver()): our TurnstileDriver => 'turnstile'; the core reCAPTCHA
@@ -11,7 +9,7 @@
  *            captcha => 'native'; ANY other driver => 'third_party', named by the add-on that owns its class (the id
  *            in .../app/addons/<id>/...) or else by the class name. Also lists the CAPTCHA-looking add-ons that are
  *            active but did not register as the driver.
- * WHY:       Task RC2 item 3 (1.2.0-rc.2, SafatMall): Settings, Integrations and the Dashboard each had their own idea
+ * WHY:: Settings, Integrations and the Dashboard each had their own idea
  *            of "the provider" (only core recaptcha and Turnstile), so a store using another CAPTCHA add-on that
  *            registers as an antibot driver got a red "no CAPTCHA" warning although the code form was protected. The
  *            code request already validates through whatever driver is active (SuspicionGate::checkScenario(), fail
@@ -50,7 +48,7 @@ final class CaptchaDetector
         if (!is_object($driver)) {
             return ['provider' => self::NONE, 'name' => '', 'class' => '', 'unconfigured' => false];
         }
-        // 2026-11-04 14:41 +03: RC2 fix1 item 3, task 596. An anonymous class is named "<parent>@anonymous\0<file>":
+        // An anonymous class is named "<parent>@anonymous\0<file>":
         // cut at the NUL so the server file path never reaches a page, a log or a report.
         $class = get_class($driver);
         $nul = strpos($class, "\0");
@@ -74,7 +72,7 @@ final class CaptchaDetector
 
         $owner = self::addonOf($driver);
         $name = $owner !== '' ? $owner : $class;
-        // 2026-11-04 14:37 +03: RC2 fix1 item 1, task 596 (review I1, fail-open). Core's
+        // Core's
         // Antibot::isValidationRequiredForScenario() needs the driver's isSetUp(): a third-party driver that is not set
         // up (or throws) validates nothing, so the code form has NO CAPTCHA. It is not a provider ('none'), and the
         // flag `unconfigured` lets Settings and Integrations name the add-on in the warning.
@@ -113,7 +111,7 @@ final class CaptchaDetector
 
     /**
      * True when $driver is a third-party driver that is set up (it protects forms now). Turnstile does not replace it.
-     * A driver that throws from isSetUp() counts as not set up (classify() already says so, 2026-11-04 14:37 +03).
+     * A driver that throws from isSetUp() counts as not set up.
      *
      * @param object|null $driver
      */
@@ -151,7 +149,7 @@ final class CaptchaDetector
     /**
      * Active add-ons whose id contains "captcha" that are not the active driver's owner: they are installed but do
      * not protect the SMS code form. The core reCAPTCHA add-on is left out (it is active on every stock store and is
-     * handled by its own rules, ruling P3-R7); so is this add-on.
+     * handled by its own rules); so is this add-on.
      *
      * @param array<string,mixed> $addons  Registry 'addons' (id => settings with 'status')
      * @param string              $owner_id The add-on id that owns the active driver ('' = none)
@@ -187,7 +185,7 @@ final class CaptchaDetector
 
             return self::inactiveAddons(
                 (array) \Tygh\Registry::get('addons'),
-                // 2026-11-04 14:37 +03: RC2 fix1 item 1, task 596. An unconfigured driver's owner is named by its own
+                // An unconfigured driver's owner is named by its own
                 // warning, so it is not listed again as "inactive".
                 $current['provider'] === self::THIRD_PARTY || $current['unconfigured'] ? $current['name'] : ''
             );

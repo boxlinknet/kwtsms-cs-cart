@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Sms/PhoneNormalizer.php
- * CREATED:   2026-10-20 21:01 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Phone number normalization and local verification: Arabic and Persian digits to ASCII,
  *            the default-country local-number rule (D18), trunk-zero removal, country detection,
@@ -11,10 +9,10 @@
  *            country dropdown options for the Settings page.
  * WHY:       Every SMS recipient (customer, vendor, admin) passes through here before the gateway is
  *            called, so a number the gateway would reject, or a landline that can never receive an
- *            SMS, is refused locally with a stable reason code. D18 (Boss, 2026-10-20 18:10): a number
+ *            SMS, is refused locally with a stable reason code. A number
  *            typed without + or 00 whose digit count equals the local length of the default country
  *            gets that country code, so an 8-digit number that starts like Iran's 98 is Kuwait, not Iran.
- * 2026-11-18 11:59 +03: the example phone number in this comment is 50000000 (was another number), task 596.
+ * the example phone number in this comment is 50000000 (was another number).
  * USAGE:     All methods are static and pure (no state, no CS-Cart calls, no I/O).
  *              PhoneNormalizer::normalize('5000 0000', '965')        -> '96550000000'
  *              PhoneNormalizer::verify('96550000000')                -> [true, null]
@@ -35,7 +33,7 @@
  *            DIGITS_MAP (20 entries), the longest-prefix country detection (3, 2, then 1 digit),
  *            the trunk-zero removal after the country code, and the 7 to 15 digit bounds.
  *
- * DELIBERATE CHANGES FROM UPSTREAM (2026-10-20 21:01 +03, task 596):
+ * DELIBERATE CHANGES FROM UPSTREAM:
  *   1. D18 rule first: normalize() takes a country hint. If the raw input has no + or 00 and its digit
  *      count (leading zeros stripped) equals a local length of the hint country, the hint code is
  *      prefixed and country detection is skipped. Otherwise detection runs as upstream. Upstream has
@@ -299,7 +297,7 @@ class PhoneNormalizer
 
     /**
      * ISO 3166-1 alpha-2 country code to calling code, for every country in PHONE_RULES (CS-Cart order
-     * addresses carry ISO2: KW, SA). US and CA share +1. Added 2026-10-20 21:01 +03 (not upstream), task 596.
+     * addresses carry ISO2: KW, SA). US and CA share +1. Added (not upstream).
      *
      * @var array<string, string>
      */
@@ -401,7 +399,7 @@ class PhoneNormalizer
 
     /**
      * Normalize a raw phone string to digits with the country code in front, or '' when there is no digit.
-     * 2026-10-20 21:01 +03: the hint, the international marker and the D18 step are not upstream, task 596.
+     * the hint, the international marker and the D18 step are not upstream.
      *
      * Order (PRD 6.3, D18):
      *   1. Arabic and Persian digits to ASCII; keep digits only; strip leading zeros. The raw input is
@@ -545,7 +543,7 @@ class PhoneNormalizer
 
     /**
      * Calling code for an ISO 3166-1 alpha-2 country code (case and surrounding blanks ignored).
-     * Added 2026-10-20 21:01 +03 (not upstream): order addresses in CS-Cart carry ISO2, task 596.
+     * Added (not upstream): order addresses in CS-Cart carry ISO2.
      *
      * @param string $iso2 e.g. 'KW', 'sa'
      * @return string|null e.g. '965'; null for a country that is not in PHONE_RULES
@@ -561,7 +559,7 @@ class PhoneNormalizer
     /**
      * Options for the "Default country" dropdown on the Settings page: Kuwait first, then every other
      * country in PHONE_RULES sorted by English name. The Settings page translates the names later.
-     * Added 2026-10-20 21:01 +03 (not upstream): the D18 dropdown, task 596.
+     * Added (not upstream): the D18 dropdown.
      *
      * PHP turns the numeric string key '965' into the int 965; $options['965'] and $options[965] are
      * the same slot, so cast with (string) when comparing against a stored setting.

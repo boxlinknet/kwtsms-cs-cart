@@ -2,15 +2,13 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Codes/BlindCodeRequest.php
- * CREATED:   2026-11-04 19:10 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
- * WHAT:      The blind SMS code request for the purposes login and recover (P3-42, P3-43, P3-44, P3-45): handle()
+ * WHAT:      The blind SMS code request for the purposes login and recover: handle()
  *            answers before any account lookup, and the answer is byte-identical for every valid phone; afterResponse()
  *            then decides whether the phone can receive a code (eligibleOwner()) and only then issues and sends it,
  *            silently. finishInline() is the host without a finish function: the same work in the request, the answer
  *            padded to 3000 ms.
- * WHY:       Task M2.1 (SafatMall B2, review focus: account enumeration by body, status, headers, cookies and timing).
+ * WHY:
  *            A normal code request says "sent" only when it sent; a sign-in request must not tell whether a number has
  *            an account, so nothing before the response may depend on the phone's account.
  * USAGE:     $blind = Tygh::$app['kwtsms.blind_code_request'];
@@ -20,7 +18,7 @@
  *            //   neutral  {ok:true, retry_after:<w>, expires_in:<s>, message}   w = the requester's own session
  *            //            sequence (session key kwtsms_blind_step[<purpose>]: 60, 120, 300 ...), never the phone's
  *            //   wait     {ok:false, error:"wait", retry_after, message}        (IP cap)
- *            //   invalid | country | captcha | unavailable  {ok:false, error, message}   (never bypass, P3-45)
+ *            //   invalid | country | captcha | unavailable  {ok:false, error, message}
  *            $blind->mode();                       // fpm | litespeed | inline (never "cron": code SMS do not wait)
  *            $blind->afterResponse();              // fpm / litespeed: in a shutdown function, after finish()
  *            $blind->finishInline($timing);        // inline: afterResponse() then CodeTiming::pad(FLOOR_MS)
@@ -92,16 +90,16 @@ class BlindCodeRequest
     /** @var callable|null */
     private $clock;
 
-    /** @var callable|null 2026-11-04 21:17 +03: M1 fix, task 596. (bool $on): void, the short gateway timeouts of an inline send */
+    /** @var callable|null M1 fix. (bool $on): void, the short gateway timeouts of an inline send */
     private $gateway_scope;
 
     /** @var array<string,mixed>|null The work after the response; set only by an answer that is the neutral body */
     private $pending;
 
-    /** @var string|null 2026-11-16 23:58 +03: M7 (task M3.22, task 596). The IP part countIp() has just counted. */
+    /** @var string|null M7. The IP part countIp() has just counted. */
     private $ip_counted = null;
 
-    /** @var \Tygh\Addons\Kwtsms\Auth\TwoFactorPolicy|null 2026-11-04 22:40 +03: Task M2.2a (controller ruling 22:31), task 596. */
+    /** @var \Tygh\Addons\Kwtsms\Auth\TwoFactorPolicy|null. */
     private $twofa;
 
     /**
@@ -123,7 +121,7 @@ class BlindCodeRequest
         ?callable $owner_reader = null,
         ?callable $session = null,
         ?callable $clock = null,
-        // 2026-11-04 22:40 +03: Task M2.2a (ruling 2026-11-04 22:31, R8: nullable and last), task 596. The one 2FA
+        // The one 2FA
         // policy.
         ?\Tygh\Addons\Kwtsms\Auth\TwoFactorPolicy $twofa = null
     ) {
@@ -144,7 +142,7 @@ class BlindCodeRequest
     }
 
     /**
-     * 2026-11-16 23:58 +03: M7 (branch review 1.2.0, task M3.22, task 596). The per-IP hour and day buckets (P3-6,
+     * The per-IP hour and day buckets (P3-6,
      * P3-35), hit once per request; called by the controller BEFORE the CAPTCHA scenario check (no siteverify call
      * for a flood), after which handle() skips its own count for the same address. A counter that fails closed is
      * over the limit.
@@ -172,7 +170,7 @@ class BlindCodeRequest
     }
 
     /**
-     * The answer, decided before any account lookup (P3-42). Order: per-IP buckets, phone format and country, the
+     * The answer, decided before any account lookup. Order: per-IP buckets, phone format and country, the
      * CAPTCHA gate, store availability, then the neutral body. Remembers the work for afterResponse().
      *
      * @param array<string,mixed> $request The posted fields (the CAPTCHA token is read from it)
@@ -194,9 +192,9 @@ class BlindCodeRequest
             return $this->failure('unavailable', (string) __('kwtsms.code.unavailable', [], $lang));
         }
 
-        // 1. Per-IP buckets (P3-6, P3-35), the same as CodeRequest: every request counts, a counter that fails closed
+        // 1. Per-IP buckets, the same as CodeRequest: every request counts, a counter that fails closed
         // is over the limit.
-        // 2026-11-16 23:58 +03: M7 (task M3.22, task 596): the controller counts them first through countIp() (before
+        // M7: the controller counts them first through countIp() (before
         // the CAPTCHA siteverify call); the same request is then not counted a second time.
         $counted = $this->ip_counted === ClientIp::bucketKey($ip);
         $this->ip_counted = null;
@@ -207,7 +205,7 @@ class BlindCodeRequest
         }
 
         // 2. The phone, judged after the gate (a bot learns nothing about a number it cannot pass).
-        // 2026-11-06 07:34 +03: Task M2.5 (C2, P3-55), task 596: the selector's kwtsms_cc[phone] is the first hint.
+        // the selector's kwtsms_cc[phone] is the first hint.
         $hint = CodeRequest::countryHint(
             $request,
             '',
@@ -217,7 +215,7 @@ class BlindCodeRequest
         $check = $this->rules->check($raw_phone, $hint);
         $phone = $check['ok'] ? $check['phone'] : '';
 
-        // 2026-11-04 21:16 +03: review fix C1, task 596. The purpose is passed so the subject counter is a bucket
+        // The purpose is passed so the subject counter is a bucket
         // every valid
         // request hits, not the code rows of the phone (those exist only for an account's phone).
         // 3. Suspicion: a CAPTCHA token from the 4th request of an IP, the 3rd code of a phone, the 31st of the store.
@@ -265,7 +263,7 @@ class BlindCodeRequest
     }
 
     /**
-     * 2026-11-04 21:17 +03: review fix M1 of Task M2.1, task 596. The hook that switches the gateway timeouts for an
+     * The hook that switches the gateway timeouts for an
      * inline send:
      * called with true before the work and with false after it (always), so slot wait plus gateway time stay below the
      * 3000 ms floor of the padded answer.
@@ -286,7 +284,7 @@ class BlindCodeRequest
     }
 
     /**
-     * The work after the response (P3-42): eligibility, per-phone cap, issue, send. Never throws, never says anything:
+     * The work after the response: eligibility, per-phone cap, issue, send. Never throws, never says anything:
      * every refusal is a debug row (no phone, no code). Runs once per handle().
      */
     public function afterResponse(): void
@@ -304,7 +302,7 @@ class BlindCodeRequest
 
                 return;
             }
-            // The per-phone hourly cap (P3-34), read only: a code that goes out is counted below.
+            // The per-phone hourly cap, read only: a code that goes out is counted below.
             $stat = $this->limiter->peek('phone_h:' . $p['phone']);
             $window_left = (int) $stat['window_start'] + CodeRequest::HOUR - $this->now();
             if ((int) $stat['hits'] >= $this->config->capPhoneHour() && $window_left > 0) {
@@ -371,13 +369,13 @@ class BlindCodeRequest
     }
 
     /**
-     * Host without a finish function: the work in the request, then the answer padded to the floor (P3-43). A branch
+     * Host without a finish function: the work in the request, then the answer padded to the floor. A branch
      * that overran the floor is logged (no phone).
      */
     public function finishInline(CodeTiming $timing): void
     {
         $purpose = $this->pending['purpose'] ?? '';
-        // 2026-11-04 21:17 +03: review fix M1, task 596. Short gateway timeouts for the inline send, put back
+        // Short gateway timeouts for the inline send, put back
         // whatever happens.
         if ($this->gateway_scope !== null) {
             call_user_func($this->gateway_scope, true);
@@ -396,7 +394,7 @@ class BlindCodeRequest
     }
 
     /**
-     * Who can receive a code for this phone (P3-44): the one account whose VERIFIED number it is, that no other
+     * Who can receive a code for this phone: the one account whose VERIFIED number it is, that no other
      * account indexes, an active customer, of the storefront's company when the store scopes users, and for sign-in
      * without a 2FA requirement. 0 = nobody; the reason is never told (and a failed read is nobody).
      *
@@ -432,7 +430,7 @@ class BlindCodeRequest
     }
 
     /**
-     * 2026-11-04 19:12 +03: Task M2.1, task 596. The company scope of this request (a test seam over
+     * The company scope of this request (a test seam over
      * storefrontCompanyId()).
      */
     public function companyScope(): int
@@ -459,7 +457,7 @@ class BlindCodeRequest
     // ------------------------------------------------------------------ helpers
 
     /**
-     * The wait of the requester's own sequence (P3-42): 60, 120, 300 ... by the number of valid requests of this
+     * The wait of the requester's own sequence: 60, 120, 300 ... by the number of valid requests of this
      * session and purpose; the sequence starts again after an idle hour. Never a function of the phone.
      */
     private function nextWait(string $purpose): int
@@ -527,7 +525,7 @@ class BlindCodeRequest
         if (!is_array($row) || $row === []) {
             return [];
         }
-        // 2026-11-04 22:40 +03: Task M2.2a (controller ruling 2026-11-04 22:31), task 596. The account's second-step
+        // The account's second-step
         // need comes
         // from TwoFactorPolicy (this add-on's row, the switches, the break-glass constant), not from a direct read of
         // kwtsms_twofa: a user who must use 2FA (required, no row yet) is also refused sign-in by code. A policy that

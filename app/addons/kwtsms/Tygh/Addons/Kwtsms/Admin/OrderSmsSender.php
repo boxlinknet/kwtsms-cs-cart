@@ -2,13 +2,11 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Admin/OrderSmsSender.php
- * CREATED:   2026-10-23 02:04 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
- * WHAT:      The manual SMS of the admin order page (Task A11): validates one phone and one text on the server,
+ * WHAT:      The manual SMS of the admin order page: validates one phone and one text on the server,
  *            then sends through SmsService::send() with the order's context, and answers a small result array
  *            for the page.
- * WHY:       Phase 2 Task A11 (Milestone A, 1.1.0). An administrator contacts a customer from the order without
+ * WHY:       Phase 2 (Milestone A, 1.1.0). An administrator contacts a customer from the order without
  *            leaving the order page. The send path is the one pipeline of the add-on, so every gate applies (test
  *            mode, enabled, configured, per-number manual caps 5 an hour and 20 a day, the store daily cap,
  *            countries, coverage, cleaning, 7 pages, balance), and every outcome, including each refusal, is an
@@ -39,8 +37,8 @@ use Tygh\Addons\Kwtsms\Templates\TemplateRepository;
 class OrderSmsSender
 {
     /** Event id of every manual order SMS (the Logs page labels it). */
-    // 2026-10-23 02:30 +03: the id has no kwtsms. prefix: the package gate reads kwtsms.<x> as a language variable, and
-    // like core's own order.* ids it is an event of the order, Task A11, task 596.
+    // the id has no kwtsms. prefix: the package gate reads kwtsms.<x> as a language variable, and
+    // like core's own order.* ids it is an event of the order.
     public const EVENT_ID = 'order.manual_sms';
 
     /** The typed text is cut off for good measure: 7 pages of the smallest page size is 469 characters. */
@@ -110,7 +108,7 @@ class OrderSmsSender
             if ($order === []) {
                 return self::refusal('order_not_found');
             }
-            // 2026-10-23 06:06 +03: Cleanup CA1-10 (A11 minor 3), task 596. No silent fallback: the dialog prefills the
+            // No silent fallback: the dialog prefills the
             // customer's number (dialogData()), so an empty field was emptied on purpose and is an error
             // (phone_required from phoneProblem()), not the customer's number.
             $phone = trim($phone);
@@ -123,7 +121,7 @@ class OrderSmsSender
                 return self::refusal($why);
             }
 
-            // Same stored form as a template body (ruling R18): emoji, hidden characters, entities and tags go.
+            // Same stored form as a template body: emoji, hidden characters, entities and tags go.
             $body = TemplateRepository::storedForm($text);
             $result = $this->sms->send([$phone], $body, [
                 'source' => 'manual',
@@ -161,8 +159,7 @@ class OrderSmsSender
 
     /**
      * The text of the notice shown after a send: the outcome, then the reason when it adds something (an administrator
-     * without the Logs privilege has no other place to read it). 2026-10-23 08:36 +0300: cleanup CA2-6 (A11 minor 4),
-     * task 596.
+     * without the Logs privilege has no other place to read it). 00: cleanup CA2-6,
      */
     public static function noticeText(string $outcome_label, string $reason_text): string
     {
@@ -181,9 +178,9 @@ class OrderSmsSender
         if ($phone === '') {
             return 'phone_required';
         }
-        // 2026-10-23 02:18 +03: only digits (any script), + ( ) - . and spaces: a line break or a comma means
-        // several numbers, and a list is not one number. Task A11, task 596.
-        // 2026-10-23 06:06 +03: Cleanup CA1-10 (A11 minor 1), task 596. "Spaces" are plain spaces and the no-break
+        // only digits (any script), +  - . and spaces: a line break or a comma means
+        // several numbers, and a list is not one number.
+        // "Spaces" are plain spaces and the no-break
         // space U+00A0 (\x{A0} below, common in a pasted number); the pipeline's normalizer strips both.
         $too_long = mb_strlen($phone, 'UTF-8') > self::PHONE_MAX_CHARS;
         if ($too_long || preg_match('/^[\p{Nd}+()\-. \x{A0}]+$/u', $phone) !== 1) {

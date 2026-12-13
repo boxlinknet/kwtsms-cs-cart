@@ -1,7 +1,5 @@
 {*
 FILE:      design/backend/templates/addons/kwtsms/views/kwtsms/admin_alerts.tpl
-CREATED:   2026-10-21 04:06 +03
-TASK:      596
 AUTHOR:    kwtSMS
 WHAT:      The kwtSMS Admin SMS alerts page: the list of administrator numbers (up to 10) with the alert language, the
            result table of the last save or check (each typed number with its local check and the kwtSMS /validate/
@@ -16,8 +14,8 @@ USAGE:     Rendered by kwtsms.admin_alerts (controllers/backend/kwtsms.php) with
            Admin\AlertsPage::viewData() and $kwtsms_nav = Admin\Navigation::sections().
 DEPENDS:   components/navigation.tpl, alerts.less, kwtsms.alerts.* and kwtsms.nav.* language variables.
 *}
-{* 2026-10-23 13:16 +03: final review A, Important 2, task 596. Every value in a __() placeholder array now passes |fn_html_escape (values that never had a modifier too); tests/Unit/TemplateEscapeTest enforces it. *}
-{* 2026-10-23 10:00 +03: Task A14 fix, task 596. The core Smarty runs with escape_html on and DROPS |escape:"html" inside an expression (a __() placeholder
+{* Every value in a __() placeholder array now passes |fn_html_escape (values that never had a modifier too); tests/Unit/TemplateEscapeTest enforces it. *}
+{* The core Smarty runs with escape_html on and DROPS |escape:"html" inside an expression (a __() placeholder
    array, a backtick interpolation): the value stayed raw. A storefront name printed raw in the Settings aria-label and the Templates hint
    (stored XSS, tests/Store/A14XssStoreTest). Every value placed into a __() placeholder now goes through |fn_html_escape, which escapes
    < > & and both quotes (tests/Unit/TemplateEscapeTest keeps the dropped modifier out). *}
@@ -112,7 +110,7 @@ DEPENDS:   components/navigation.tpl, alerts.less, kwtsms.alerts.* and kwtsms.na
                                         <span class="kwtsms-badge kwtsms-badge--ok">{if $r.mode == "check" || !$r.saved_count}{__("kwtsms.alerts.row.valid")}{else}{__("kwtsms.alerts.row.saved")}{/if}</span>
                                     {else}
                                         <span class="kwtsms-badge kwtsms-badge--danger">{if $r.mode == "check"}{__("kwtsms.alerts.row.not_valid")}{else}{__("kwtsms.alerts.row.not_saved")}{/if}</span>
-                                        {* 2026-10-21 07:05 +03: a check saves nothing, so the limit reason doesn't say "wasn't saved" (fix round 1, task 596) *}
+                                        {* a check saves nothing, so the limit reason doesn't say "wasn't saved" *}
                                         {if $r.mode == "check" && $row.reason == "limit"}
                                             <span class="kwtsms-reason">{__("kwtsms.alerts.reason.limit_check", ["[max]" => $a.max|fn_html_escape])}</span>
                                         {else}

@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Storage/StorageDataStore.php
- * CREATED:   2026-10-20 21:18 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      KeyValueStoreInterface on CS-Cart's storage_data table (fn_get_storage_data and
  *            fn_set_storage_data), with a per-object cache that tells null (never written) from ''.
@@ -11,7 +9,7 @@
  *            returns '' for a missing key and its Registry cache is shared by name; this class keeps its
  *            own cache so a missing key is null and so getFresh() can reach the row another process wrote.
  *            The uninstall query of addon.xml removes every key that starts with "kwtsms_".
- * USAGE:     $store = new StorageDataStore();   (see KeyValueStoreInterface; wired in Task 1.6)
+ * USAGE:     $store = new StorageDataStore();
  * DEPENDS:   CS-Cart core: fn_get_storage_data(), fn_set_storage_data(), db_get_row(), db_query().
  */
 

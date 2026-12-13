@@ -2,15 +2,13 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Auth/AdminTwoFactorGuard.php
- * CREATED:   2026-11-05 07:27 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
- * WHAT:      The guard of the one save that can lock every administrator out: twofa_admins = required (P3-52 (1)).
+ * WHAT:      The guard of the one save that can lock every administrator out: twofa_admins = required.
  *            canRequire() accepts the save only when the saver is an active root administrator with a usable mobile,
  *            types the code sent to that mobile (proof of possession) and ticks the box when administrators without a
  *            usable mobile exist; sendProof() sends that code; withoutMobile() is the list the page shows;
  *            lastRootLetIn() is the exception of P3-52 (5).
- * WHY:       Task M2.2b (SafatMall B3). "Required" holds every administrator at sign-in. An administrator whose phone
+ * WHY: "Required" holds every administrator at sign-in. An administrator whose phone
  *            does not work, or one who never added a number, must not be the person who flips the switch without
  *            noticing, and the person who flips it must be able to receive the code themselves.
  * USAGE:     $guard = Tygh::$app['kwtsms.twofa_guard'];
@@ -64,10 +62,10 @@ class AdminTwoFactorGuard
     /** @var callable|null */
     private $admins;
 
-    /** @var BackupCodes|null 2026-11-05 11:30 +03: Task M2.2b fix 1 (review M1), task 596 */
+    /** @var BackupCodes|null fix 1 */
     private $backup;
 
-    /** @var callable|null 2026-11-05 11:35 +03: Task M2.2b fix 1 (review M2), task 596. (): array of vendor administrator rows */
+    /** @var callable|null fix 1. (): array of vendor administrator rows */
     private $vendors;
 
     public function __construct(
@@ -107,7 +105,7 @@ class AdminTwoFactorGuard
     /**
      * Whether the save of twofa_admins = required may go through.
      *
-     * 2026-11-05 11:30 +03: Task M2.2b fix 1 (review M1), task 596. A successful check also names the phone the code
+     * A successful check also names the phone the code
      * proved ('phone', canonical), for enrolSaver().
      *
      * @return array{ok:bool,error:string,without_mobile:array<int,array<string,mixed>>,phone?:string}
@@ -192,7 +190,7 @@ class AdminTwoFactorGuard
     }
 
     /**
-     * 2026-11-05 11:30 +03: Task M2.2b fix 1 (review M1), task 596. The root administrator who just proved the phone
+     * The root administrator who just proved the phone
      * by saving "required" is enrolled on that phone, so the last root administrator always holds backup codes. A
      * saver who is enrolled already keeps the set it has; a new set is made only when none is left. Never throws: a
      * failure here leaves the (already allowed) save as it is and returns no codes.
@@ -276,7 +274,7 @@ class AdminTwoFactorGuard
     }
 
     /**
-     * 2026-11-05 11:35 +03: Task M2.2b fix 1 (review M2), task 596. Active vendor administrators (user_type V) that
+     * Active vendor administrators (user_type V) that
      * could not get a code, with the name of their company: the list shown before "required" for vendors is saved.
      *
      * @return array<int,array{user_id:int,email:string,name:string,company:string}>
@@ -287,7 +285,7 @@ class AdminTwoFactorGuard
     }
 
     /**
-     * 2026-11-05 11:35 +03: Task M2.2b fix 1 (review M2), task 596. Whether the save of twofa_vendors = required may go
+     * Whether the save of twofa_vendors = required may go
      * through: no proof code (a vendor administrator cannot lock the store out; the root administrators sign in on the
      * admin panel), but a tick when vendor administrators without a mobile are listed. Anything unreadable refuses.
      *
@@ -402,7 +400,7 @@ class AdminTwoFactorGuard
     }
 
     /**
-     * 2026-11-05 11:35 +03: Task M2.2b fix 1 (review M2), task 596. Active vendor administrators with their company
+     * Active vendor administrators with their company
      * name (Multi-Vendor; no row exists elsewhere).
      *
      * @return array<int,array<string,mixed>>

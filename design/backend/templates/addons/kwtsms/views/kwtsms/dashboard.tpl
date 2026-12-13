@@ -1,7 +1,5 @@
 {*
 FILE:      design/backend/templates/addons/kwtsms/views/kwtsms/dashboard.tpl
-CREATED:   2026-10-21 03:27 +03
-TASK:      596
 AUTHOR:    kwtSMS
 WHAT:      The kwtSMS Dashboard: warnings, the test-mode card, the status figures (balance first), the setup and go-live
            checklists, the counters for today / 7 / 30 days (live and test), the Problems panel, credits by event and
@@ -10,12 +8,12 @@ WHY:       PRD 6.9. Native backend components under the .kwtsms-page root. Every
            the few {__()} calls with values pass numbers, dates and texts that DashboardPage already made safe. Each
            action button is its own small form (forms never nest) and posts kwtsms_return=dashboard so the controller
            brings the administrator back here. Filtered-log links use the Log\Schema filter names and open the Logs page
-           (Task 1.14); a link is only drawn for an administrator who holds view_kwtsms_logs.
+           a link is only drawn for an administrator who holds view_kwtsms_logs.
 USAGE:     Rendered by kwtsms.dashboard (controllers/backend/kwtsms.php) with $kwtsms = Admin\DashboardPage::viewData()
            and $kwtsms_nav = Admin\Navigation::sections().
 DEPENDS:   components/navigation.tpl, dashboard.less, kwtsms.dash.* and kwtsms.outcome.* language variables.
 *}
-{* 2026-10-23 13:16 +03: final review A, Important 2, task 596. Every value in a __() placeholder array now passes |fn_html_escape (values that never had a modifier too); tests/Unit/TemplateEscapeTest enforces it. *}
+{* Every value in a __() placeholder array now passes |fn_html_escape (values that never had a modifier too); tests/Unit/TemplateEscapeTest enforces it. *}
 {$date_time = "`$settings.Appearance.date_format`, `$settings.Appearance.time_format`"}
 {capture name="mainbox"}
 <div class="kwtsms-page kwtsms-dashboard" id="kwtsms_dashboard_page">
@@ -47,9 +45,9 @@ DEPENDS:   components/navigation.tpl, dashboard.less, kwtsms.dash.* and kwtsms.o
             <p id="kwtsms_test_held">
                 {if $kwtsms.test_card.messages > 0}
                     {$held_date = $kwtsms.test_card.since|date_format:"`$settings.Appearance.date_format`"}
-                    {* 2026-10-21 14:10 +03: the message count picks the singular or plural form (core's plural langvar: the number
+                    {* the message count picks the singular or plural form (core's plural langvar: the number
                        comes first in the params and fills [n]); the credits are their own text, "1 credit" or "3 credits".
-                       Cleanup 2 item 4, task 596. *}
+                       *}
                     {$held_credits = __("kwtsms.dash.credits_n", [$kwtsms.test_card.credits|fn_html_escape])}
                     {__("kwtsms.dash.test.held", [$kwtsms.test_card.messages|fn_html_escape, "[date]" => $held_date|fn_html_escape, "[credits]" => $held_credits|fn_html_escape])}
                 {else}
@@ -69,7 +67,7 @@ DEPENDS:   components/navigation.tpl, dashboard.less, kwtsms.dash.* and kwtsms.o
             <div class="kwtsms-balance-card" id="kwtsms_balance_card">
                 <span class="kwtsms-label">{__("kwtsms.dash.card.balance")}</span>
                 {if $kwtsms.balance}
-                    {* 2026-10-21 14:10 +03: "1 credit available" / "5 credits available": the balance picks the form (cleanup 2 item 4, task 596) *}
+                    {* "1 credit available" / "5 credits available": the balance picks the form *}
                     <p class="kwtsms-balance-card__number"><bdi id="kwtsms_balance_value">{$kwtsms.balance.available}</bdi> <span>{__("kwtsms.dash.balance.available", [$kwtsms.balance.available|fn_html_escape])}</span></p>
                     <p class="muted kwtsms-balance-card__meta">
                         {if $kwtsms.balance.purchased !== ""}{__("kwtsms.dash.balance.purchased", ["[count]" => $kwtsms.balance.purchased|fn_html_escape])}. {/if}{__("kwtsms.settings.checked_at")}: <bdi>{$kwtsms.balance.synced_at|date_format:$date_time}</bdi>
@@ -78,7 +76,7 @@ DEPENDS:   components/navigation.tpl, dashboard.less, kwtsms.dash.* and kwtsms.o
                         {if $kwtsms.days_left === null}{__("kwtsms.dash.balance.days_none")}
                         {elseif $kwtsms.days_left == 0}{__("kwtsms.dash.balance.days_less")}
                         {elseif $kwtsms.days_left > 365}{__("kwtsms.dash.balance.days_year")}
-                        {* 2026-10-21 14:10 +03: "About 1 day" / "About 5 days": plural langvar (cleanup 2 item 4, task 596) *}
+                        {* "About 1 day" / "About 5 days": plural langvar *}
                         {else}{__("kwtsms.dash.balance.days", [$kwtsms.days_left|fn_html_escape])}{/if}
                     </p>
                 {else}
@@ -153,7 +151,7 @@ DEPENDS:   components/navigation.tpl, dashboard.less, kwtsms.dash.* and kwtsms.o
                     <dd>
                         {if $kwtsms.outbox.waiting > 0}
                             <span class="kwtsms-ledger__value">{__("kwtsms.dash.outbox.waiting", ["[count]" => $kwtsms.outbox.waiting|fn_html_escape])}</span>
-                            {* 2026-10-21 14:10 +03: six Arabic forms for the minutes (cleanup 2 item 4, task 596) *}
+                            {* six Arabic forms for the minutes *}
                             <span class="kwtsms-ledger__note">{__("kwtsms.dash.outbox.oldest", [$kwtsms.outbox.oldest_minutes|fn_html_escape])}</span>
                         {else}
                             <span class="kwtsms-ledger__value">{__("kwtsms.dash.outbox.empty")}</span>
@@ -180,7 +178,7 @@ DEPENDS:   components/navigation.tpl, dashboard.less, kwtsms.dash.* and kwtsms.o
                             <span class="kwtsms-step__body">
                                 <span class="kwtsms-step__label">{__("kwtsms.dash.setup.`$step.id`")}</span>
                                 {if $step.value}<bdi class="kwtsms-step__value">{$step.value}</bdi>{/if}
-                                {* 2026-10-21 05:16 +03: ruling R36, Task 1.11 fix round 1 item 3, task 596: only the merchant can
+                                {* only the merchant can
                                    judge these steps, so the merchant marks them done (a POST with the security hash). *}
                                 {if $step.optional && $step.state != "done" && $kwtsms.can.manage}
                                     <form action="{""|fn_url}" method="post" name="kwtsms_mark_{$step.id}_form" class="kwtsms-inline-form kwtsms-step__mark-form">
@@ -258,7 +256,7 @@ DEPENDS:   components/navigation.tpl, dashboard.less, kwtsms.dash.* and kwtsms.o
         <p class="muted kwtsms-section__note">{__("kwtsms.dash.counters.note")}</p>
     </section>
 
-    {* 2026-11-16 23:47 +03: Task M3.19 (G3, P3-76), task 596. SMS codes while a code feature is on: sent in 30 days, percent verified, numbers locked now (masked; the Unlock button posts an opaque token, never the number). *}
+    {* SMS codes while a code feature is on: sent in 30 days, percent verified, numbers locked now (masked; the Unlock button posts an opaque token, never the number). *}
     {if $kwtsms.code_kpis}
         {$k = $kwtsms.code_kpis}
         <section class="kwtsms-section" id="kwtsms_codes_section" aria-labelledby="kwtsms_codes_title">
@@ -275,7 +273,7 @@ DEPENDS:   components/navigation.tpl, dashboard.less, kwtsms.dash.* and kwtsms.o
                             <tr>
                                 <th scope="col">{__("kwtsms.dash.codes.number")}</th>
                                 <th scope="col">{__("kwtsms.dash.codes.until")}</th>
-                                {* 2026-11-17 00:30 +03: Task M3.19 ruling (M6), task 596. No Unlock without the token key. *}
+                                {* No Unlock without the token key. *}
                                 {if $kwtsms.can.gateway && $k.unlock_enabled}<th scope="col"><span class="hidden">{__("kwtsms.dash.codes.unlock")}</span></th>{/if}
                             </tr>
                         </thead>

@@ -2,12 +2,10 @@
 
 /*
  * FILE:      app/addons/kwtsms/controllers/frontend/kwtsms_code.php
- * CREATED:   2026-10-24 23:53 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The storefront controller kwtsms_code, mode send: asks for an SMS code for a phone (purpose register or
  *            phone_change) and answers with the JSON body of Codes\CodeRequest.
- * WHY:       Task M1.8a (SafatMall E1, E2, E3, I3). The endpoint spends credits, so it checks everything it can before
+ * WHY: The endpoint spends credits, so it checks everything it can before
  *            any work: POST only (405 first), our own hash_equals() of the session security hash (403, nothing
  *            counted), the purpose (400), the purpose's feature switch (404), and the core CAPTCHA scenario
  *            kwtsms_sms_code when the admin ticked it (P3-20: no antibot rule, the controller asks itself, because a
@@ -21,10 +19,10 @@
  */
 
 use Tygh\Addons\Kwtsms\Antibot\SuspicionGate;
-use Tygh\Addons\Kwtsms\Codes\BlindCodeRequest; // 2026-11-04 19:13 +03: Task M2.1, task 596
+use Tygh\Addons\Kwtsms\Codes\BlindCodeRequest;
 use Tygh\Addons\Kwtsms\Codes\CodeRequest;
-use Tygh\Addons\Kwtsms\Codes\CodeTiming; // 2026-11-04 19:13 +03: Task M2.1, task 596
-use Tygh\Addons\Kwtsms\Orders\AfterResponse; // 2026-11-04 19:13 +03: Task M2.1, task 596
+use Tygh\Addons\Kwtsms\Codes\CodeTiming;
+use Tygh\Addons\Kwtsms\Orders\AfterResponse;
 use Tygh\Addons\Kwtsms\Security\ClientIp;
 use Tygh\Tygh;
 
@@ -32,7 +30,7 @@ defined('BOOTSTRAP') or die('Access denied');
 
 /** @var string $mode */
 
-// 2026-11-04 19:13 +03: Task M2.1 (P3-43), task 596. The request start for the padding of the sign-in and recovery
+// The request start for the padding of the sign-in and recovery
 // answers (every answer of those purposes lasts at least CodeTiming::FLOOR_MS when the work runs in the request).
 $kwtsms_timing = new CodeTiming();
 $kwtsms_timing->start();
@@ -65,7 +63,7 @@ try {
     $kwtsms_storefront = isset($kwtsms_app['storefront']) ? $kwtsms_app['storefront'] : null;
     $kwtsms_storefront_id = is_object($kwtsms_storefront) && isset($kwtsms_storefront->storefront_id)
         ? (int) $kwtsms_storefront->storefront_id : 0;
-    // 2026-11-04 18:20 +03: Task M2.0 (P3-59), task 596. The switch of the purpose (CodeRequest::FEATURE).
+    // The switch of the purpose (CodeRequest::FEATURE).
     $kwtsms_feature = CodeRequest::featureOn($kwtsms_config, $kwtsms_purpose);
     if (!$kwtsms_feature || $kwtsms_app['kwtsms.code_availability']->state($kwtsms_storefront_id) === 'off') {
         fn_kwtsms_code_json(404, ['ok' => false]);
@@ -78,13 +76,13 @@ try {
         fn_kwtsms_code_json(403, ['ok' => false, 'error' => 'login']);
     }
 
-    // The admin ticked the core scenario: the CAPTCHA comes before the first SMS (P3-8 "always", P3-20).
-    // 2026-10-25 01:22 +03: Task M1.8a fix round 1 (review I1, ruling P3-R10), task 596. Every request is checked by
+    // The admin ticked the core scenario: the CAPTCHA comes before the first SMS.
+    // Every request is checked by
     // the active driver itself, not through fn_image_verification(): core skips that check for a logged-in customer and
     // after one pass (hide_if_logged, hide_after_validation), which would send SMS with no CAPTCHA. The request counts
     // as checked only when a check really ran and passed; otherwise the suspicion gate still runs in handle(). The
     // driver sets no core notice, and no setting is read or changed.
-    // 2026-11-16 23:58 +03: M7 (branch review 1.2.0, task M3.22, task 596). The per-IP buckets (ip_h, ip_d) are hit
+    // The per-IP buckets (ip_h, ip_d) are hit
     // BEFORE the scenario check: under "always" mode a flood without a token no longer makes one outbound siteverify
     // call per request. The handler skips its own count for this request afterwards.
     $kwtsms_is_blind = in_array($kwtsms_purpose, BlindCodeRequest::PURPOSES, true);
@@ -111,7 +109,7 @@ try {
 
     $kwtsms_phone = isset($_POST['phone']) && is_string($_POST['phone']) ? $_POST['phone'] : '';
 
-    // 2026-11-06 02:54 +03: Task M2.4 fix 1 (security review C1), task 596. The code of a repay (an order paid again,
+    // The code of a repay (an order paid again,
     // the page has no cart): the request names the order and the phone is the ORDER's, read here and never taken
     // from the request. The visitor must own the order and the mode must ask for the payment; any other case gets
     // the neutral "unavailable" answer and nothing is sent.
@@ -130,7 +128,7 @@ try {
         }
         $kwtsms_phone = $kwtsms_repay_phone;
     } elseif ($kwtsms_purpose === CodeRequest::PURPOSE_CHECKOUT && !fn_kwtsms_checkout_request_allowed($kwtsms_auth)) {
-        // 2026-11-06 03:32 +03: Task M2.4 fix 1 (security review M3), task 596. A checkout code costs an SMS: it is
+        // A checkout code costs an SMS: it is
         // sent only for a non-empty session cart that the mode asks (guest mode: not for a signed-in customer; cod
         // mode: only with a listed payment). The same neutral answer as above, and nothing is sent.
         fn_kwtsms_code_json(200, [
@@ -140,7 +138,7 @@ try {
         ]);
     }
 
-    // 2026-11-04 19:13 +03: Task M2.1 (P3-42, P3-43, P3-45), task 596. The purposes login and recover are answered by
+    // The purposes login and recover are answered by
     // the blind request: the body is decided before any account lookup and is the same for every valid phone; the work
     // for a phone that has an eligible account (issue and send) runs after the response (fpm, litespeed) or in the
     // request with every answer padded to 3000 ms (no finish function). Never a bypass.
@@ -168,7 +166,7 @@ try {
         fn_kwtsms_code_json(200, $kwtsms_body);
     }
 
-    // 2026-11-17 02:10 +03: task M3.22 fix round 1b (C1), task 596. As the blind purposes: on a host with a finish
+    // task M3.22b. As the blind purposes: on a host with a finish
     // function the register and phone change send runs after the response; without one the answer is padded.
     $kwtsms_cr = $kwtsms_app['kwtsms.code_request'];
     $kwtsms_cr_mode = $kwtsms_app['kwtsms.blind_code_request']->mode();

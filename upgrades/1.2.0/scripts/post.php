@@ -2,8 +2,6 @@
 
 /*
  * FILE:      upgrades/1.2.0/scripts/post.php
- * CREATED:   2026-10-23 17:34 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Post-upgrade script of the kwtSMS 1.2.0 upgrade packages (1.1.0 -> 1.2.0 and the chained 1.0.0 -> 1.2.0):
  *            runs PostUpgrade::run() with the version the store held before (the settings of 1.2.0, missing
@@ -21,10 +19,10 @@
 defined('BOOTSTRAP') or die('Access denied');
 
 $kwtsms_from = (string) fn_get_addon_version('kwtsms');
-// 2026-11-04 14:45 +03: Task RC2-refresh, task 596. A store that already holds 1.2.0 (a release candidate) and takes
+// A store that already holds 1.2.0 (a release candidate) and takes
 // the refresh package (1.2.0 -> 1.2.0) runs PostRefresh, a class of the new files: the Upgrade Center request has
 // the old PostUpgrade loaded, which would tick the SMS code CAPTCHA scenario again and knows none of the new wording.
-// 2026-11-04 17:09 +03: comment re-wrapped to 120 columns for phpcs (no code change), task 596.
+// comment re-wrapped to 120 columns for phpcs (no code change).
 if ($kwtsms_from === '1.2.0') {
     \Tygh\Addons\Kwtsms\Upgrade\PostRefresh::runReported();
 

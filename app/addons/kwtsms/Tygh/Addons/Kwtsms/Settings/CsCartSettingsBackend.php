@@ -2,15 +2,13 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Settings/CsCartSettingsBackend.php
- * CREATED:   2026-10-20 21:44 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      SettingsBackendInterface on CS-Cart's Settings class, always at the root scope.
  * WHY:       The add-on's settings are ROOT settings. Written through the default Settings instance they
  *            fail while a storefront is selected (PRD 4.4: ult Settings.php), so every read and write goes
  *            through Settings::instance(['company_id' => 0, 'storefront_id' => 0]). Values are read once
  *            per object (one query for all 33 settings) and the cache follows this object's own writes.
- * USAGE:     $backend = new CsCartSettingsBackend();   (wired in Task 1.6, under Settings\Config)
+ * USAGE:     $backend = new CsCartSettingsBackend();
  * DEPENDS:   CS-Cart core: Tygh\Settings. The settings section is the add-on id, kwtsms.
  */
 
@@ -26,7 +24,7 @@ class CsCartSettingsBackend implements SettingsBackendInterface
     private const HIDDEN_IN_DUMPS = ['api_username', 'api_password', 'cron_key'];
 
     /**
-     * 2026-11-05 11:15 +03: Task M2.2b fix 1 (review I1), task 596. The three 2FA switches: they change only through
+     * The three 2FA switches: they change only through
      * the guarded save of the Settings page (Admin\SettingsPage -> Config::save -> write()), never through core's
      * add-on settings form or the REST settings entity.
      */
@@ -39,7 +37,7 @@ class CsCartSettingsBackend implements SettingsBackendInterface
     private $values;
 
     /**
-     * 2026-11-05 11:15 +03: Task M2.2b fix 1 (review I1), task 596. Body of the settings_update_value_by_id_pre hook
+     * Body of the settings_update_value_by_id_pre hook
      * (Tygh\Settings::updateValueById, app/Tygh/Settings.php:1179 in CS-Cart 4.21.2: fn_set_hook(
      * 'settings_update_value_by_id_pre', $this, $object_id, $value, $company_id, $execute_functions, $data, $old_data,
      * $table, $storefront_id)). A write of a 2FA switch that did not come through write() keeps the stored value:
@@ -55,7 +53,7 @@ class CsCartSettingsBackend implements SettingsBackendInterface
         if (self::$allow_twofa > 0 || $old_data === []) {
             return false;
         }
-        // 2026-11-05 12:06 +03: Task M2.2b fix 1 (review I1), task 596. A row without a stored value yet is core's own
+        // A row without a stored value yet is core's own
         // install or upgrade code (fn_update_addon_settings() creates the row, then writes the value, a merchant's
         // "required" included): nothing to protect, so it goes through. After that every switch holds a value.
         if (!isset($old_data['value']) || $old_data['value'] === '') {
@@ -74,7 +72,7 @@ class CsCartSettingsBackend implements SettingsBackendInterface
     }
 
     /**
-     * 2026-10-20 22:20 +03: what var_dump() and print_r() show (task 596, Task 1.4 fix round 1). The loaded
+     * what var_dump() and print_r() show. The loaded
      * values with the username, the password ciphertext and the cron key replaced by [redacted]; nothing is
      * loaded for the dump.
      *
@@ -103,7 +101,7 @@ class CsCartSettingsBackend implements SettingsBackendInterface
     }
 
     /**
-     * 2026-10-20 22:15 +03: fails loudly, task 596 (Task 1.4 fix round 1). Settings::updateValue() always
+     * fails loudly. Settings::updateValue() always
      * returns true, even for a setting that does not exist, so the id is resolved here and
      * updateValueById() (false for a missing object or an edition that cannot hold the value) is checked.
      * The message names the key only: a value may be a ciphertext or a secret.
@@ -114,11 +112,11 @@ class CsCartSettingsBackend implements SettingsBackendInterface
     {
         $settings = $this->settings();
         $id = $settings->getId($key, self::SECTION);
-        // 2026-11-05 11:15 +03: Task M2.2b fix 1 (review I1), task 596. This backend is the add-on's own, guarded
+        // This backend is the add-on's own, guarded
         // writer: while it writes a 2FA switch the settings_update_value_by_id_pre hook lets the value through. Core's
         // add-on form and the REST settings entity do not come through here, so the hook restores the stored value.
         $guarded = in_array($key, self::TWOFA_KEYS, true);
-        // 2026-11-07 23:57 +03: M2.10 G1, task 596. A core that cannot hold the second sign-in step never gets a switch
+        // M2.10 G1. A core that cannot hold the second sign-in step never gets a switch
         // that leaves 'off' (defence in depth behind the Settings page refusal): 'off' is stored, the platform record
         // names login_user_pre (the red Settings note), and the caller sees a normal write.
         if ($guarded && $value !== 'off' && !$this->guards()->twofaEnforceable()) {
@@ -142,14 +140,14 @@ class CsCartSettingsBackend implements SettingsBackendInterface
         $this->values[$key] = $value;
     }
 
-    /** 2026-11-07 23:57 +03: M2.10 G1, task 596. The probes of the running core (a test replaces this seam). */
+    /** M2.10 G1. The probes of the running core (a test replaces this seam). */
     protected function guards(): CoreGuards
     {
         return new CoreGuards();
     }
 
     /**
-     * 2026-11-07 23:57 +03: M2.10 G1, task 596. Adds $hook to the kwtsms_platform_missing record that the red Settings
+     * M2.10 G1. Adds $hook to the kwtsms_platform_missing record that the red Settings
      * note reads (same shape as func.php fn_kwtsms_hook_args_missing(): hook => [given, needed, time]). Never throws.
      */
     protected function recordPlatformMissing(string $hook): void

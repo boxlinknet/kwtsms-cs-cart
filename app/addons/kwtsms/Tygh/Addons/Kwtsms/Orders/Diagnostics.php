@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Orders/Diagnostics.php
- * CREATED:   2026-10-21 01:53 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Writes the attempt rows that explain an order SMS that was NOT sent before it reached the send
  *            pipeline: switched_off and not_notified for receivers core never handed to the transport
@@ -13,16 +11,16 @@
  *            Notify customer box was unticked (or the order came from the REST API / admin area, where core sets
  *            every notify rule to false), the order was new so the status SMS was replaced by "order received", the
  *            same status was already sent within 24 h, and so on. One row per receiver (one for all the admin
- *            numbers since 2026-10-21 04:21 +03, see USAGE), the customer row carrying the order's phone.
+ *            numbers since see USAGE), the customer row carrying the order's phone.
  *            The decision "core handed it over" is recomputed exactly as the dispatcher does it: the fail-closed
  *            switch of the event and receiver, then core's Ruleset of the same notify rules.
  * USAGE:     $diag->recordSkipped($order_info, 'order.status_changed.c', $force_notification);        // C and A
  *            $diag->recordSkipped($order_info, 'kwtsms.order_placed', $rules, ['C']);                 // C only
  *            $diag->recordOutcome('duplicate_event', 'status:12:C:C', $order_info, 'order.status_changed.c', 'C');
- *            2026-10-21 04:21 +03, Task 1.9 fix round 1 item 4, task 596: recordSkipped() writes nothing while SMS
+ *            recordSkipped() writes nothing while SMS
  *            is off or the add-on is not set up (the $active callable: enabled and configured); the administrators
  *            get ONE row per outcome, carrying the first admin number, not one row per admin number.
- *            2026-10-21 05:08 +03: recordOutcome() follows the same gate (Task 1.9 fix round 2 item 3), task 596.
+ *            recordOutcome() follows the same gate.
  * DEPENDS:   Log\AttemptLog, Settings\ConfigInterface, Sms\PhoneNormalizer, Notifications\OrderSmsData; the switch
  *            reader and core's notification settings Factory (wired in ServiceProvider).
  */
@@ -39,7 +37,7 @@ class Diagnostics
 {
     public const SWITCHED_OFF = 'switched_off';
 
-    /** 2026-10-21 08:04 +03: SMS on, the add-on not set up (ruling R37), task 596. */
+    /** SMS on, the add-on not set up. */
     public const NOT_CONFIGURED = 'blocked_not_configured';
     public const NOT_NOTIFIED = 'not_notified';
 
@@ -61,10 +59,10 @@ class Diagnostics
     /** @var callable|null (): array{user_id:int,company_id:int} */
     private $actor;
 
-    /** @var callable|null (): bool, SMS on and the add-on set up (2026-10-21 04:21 +03, fix round 1 item 4, task 596) */
+    /** @var callable|null (): bool, SMS on and the add-on set up */
     private $active;
 
-    /** @var callable|null (): string, why the add-on is not set up, '' when it is (2026-10-21 08:04 +03, ruling R37, task 596) */
+    /** @var callable|null (): string, why the add-on is not set up, '' when it is */
     private $not_configured;
 
     /**
@@ -73,9 +71,8 @@ class Diagnostics
      * @param callable|null $profile_phone (int $user_id): string, last link of the phone chain
      * @param callable|null $actor         (): ['user_id' => int, 'company_id' => int], who caused the change
      * @param callable|null $active        (): bool, true while SMS is on and the add-on is set up; null = the global
-     *                                     switch only (2026-10-21 04:21 +03, fix round 1 item 4, task 596)
+     *                                     switch only
      * @param callable|null $not_configured (): string, GatewayState::isConfigured()'s reason, '' when set up
-     *                                     (2026-10-21 08:04 +03, ruling R37, task 596)
      */
     public function __construct(
         AttemptLog $attempts,
@@ -101,7 +98,6 @@ class Diagnostics
      * One blocked_not_configured row for a receiver whose SMS was not even tried because SMS is on but the add-on is
      * not set up (no login, Sender ID not in the list or banned), with the reason, so the admin can see why (PRD
      * goal 5). Written whatever active() says; the caller checks that SMS is on.
-     * 2026-10-21 08:04 +03: added, ruling R37, task 596.
      *
      * @param array<string,mixed> $order_info
      */
@@ -118,7 +114,7 @@ class Diagnostics
     }
 
     /**
-     * 2026-10-22 22:19 +03: Task A8, task 596. True when the SMS switch of the event and receiver is ON (the
+     * True when the SMS switch of the event and receiver is ON (the
      * fail-closed
      * switch the dispatcher reads). A failing read counts as OFF. OrderHooks asks it before it dispatches the vendor
      * receiver of kwtsms.order_placed, so a marketplace that never turned vendor SMS on gets no new row per child
@@ -150,7 +146,7 @@ class Diagnostics
             return;
         }
         try {
-            // 2026-10-21 04:21 +03: no rows while SMS is off or not set up (fix round 1 item 4), task 596.
+            // no rows while SMS is off or not set up.
             if (!$this->active()) {
                 return;
             }
@@ -187,8 +183,8 @@ class Diagnostics
         string $receiver,
         ?array $phones = null
     ): void {
-        // 2026-10-21 05:08 +03: the transport's rows (superseded, duplicate_event, no_phone, no_template) follow the
-        // same gate (fix round 2 item 3), task 596.
+        // the transport's rows (superseded, duplicate_event, no_phone, no_template) follow the
+        // same gate.
         if (!$this->active()) {
             return;
         }
@@ -197,7 +193,7 @@ class Diagnostics
 
     /**
      * The rows of recordOutcome(), without the gate.
-     * 2026-10-21 08:04 +03: split out for recordNotConfigured() (ruling R37), task 596.
+     * split out for recordNotConfigured().
      *
      * @param array<string,mixed> $order_info
      * @param string[]|null       $phones
@@ -216,8 +212,7 @@ class Diagnostics
         if ($phones === null) {
             $phones = $receiver === 'A' ? $this->config->adminPhones() : [$this->customerPhone($order_info)];
         }
-        // 2026-10-21 04:21 +03: one row for the administrators, the first admin number standing for all (fix round 1
-        // item 4), task 596.
+        // one row for the administrators, the first admin number standing for all (
         $phones = $receiver === 'A' ? array_slice(array_values($phones), 0, 1) : $phones;
         if ($phones === []) {
             $phones = [''];
@@ -234,8 +229,7 @@ class Diagnostics
             'actor_user_id' => (int) ($actor['user_id'] ?? 0),
             'outcome' => $outcome,
             'reason' => $reason,
-            // 2026-10-21 03:12 +03: the test flag at the time of the order event (Dashboard counters, PRD 6.9);
-            // Task 1.11, task 596.
+            // the test flag at the time of the order event (Dashboard counters, PRD 6.9);
             'is_test' => $this->config->testMode() ? 'Y' : 'N',
         ];
         foreach ($phones as $raw) {
@@ -249,9 +243,9 @@ class Diagnostics
 
     /**
      * True while SMS is on and the add-on is set up (the $active callable; the global switch alone without one).
-     * 2026-10-21 05:08 +03: added, shared by recordSkipped() and recordOutcome() (fix round 2 item 3), task 596.
-     * 2026-10-21 07:53 +03: public, the one predicate OrderNotifier and OrderHooks also ask before they write
-     * anything (Task 1.9 follow-up of the Task 1.14 review), task 596.
+     * added, shared by recordSkipped() and recordOutcome().
+     * public, the one predicate OrderNotifier and OrderHooks also ask before they write
+     * anything.
      */
     public function active(): bool
     {

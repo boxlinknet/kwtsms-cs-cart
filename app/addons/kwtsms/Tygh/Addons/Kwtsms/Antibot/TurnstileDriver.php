@@ -2,18 +2,16 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Antibot/TurnstileDriver.php
- * CREATED:   2026-10-24 19:42 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The Cloudflare Turnstile driver of the core antibot service (IAntibotDriver, IErrorableAntibotDriver).
  *            isSetUp() needs the Turnstile switch, both keys and no active recaptcha add-on. validateHttpRequest()
  *            reads the token field `cf-turnstile-response`, takes the expected action from the dispatch the server
  *            runs (never from a posted field) and hands both to TurnstileVerifier with the storefront hosts and the
  *            visitor's address from ClientIp.
- *            2026-10-24 21:10 +03: Task M1.7b (P3-R7, P3-R8), task 596. "No active recaptcha" became "no active AND
+ *            "No active recaptcha" became "no active AND
  *            configured recaptcha"; the SMS code request needs exactly its own action, core scenarios take any
  *            allow-listed one.
- * WHY:      Task M1.7a (PRD 6.15): the core antibot service takes one driver; with Turnstile configured it replaces
+ * WHY: (PRD 6.15): the core antibot service takes one driver; with Turnstile configured it replaces
  *            the null driver, so every core scenario (register, login, checkout, ...) and our own `kwtsms_sms_code`
  *            scenario are checked by Cloudflare. init.php installs it only when isSetUp() is true.
  * USAGE:     new TurnstileDriver($config, new HttpTransport([TurnstileVerifier::HOST]));
@@ -42,7 +40,7 @@ class TurnstileDriver implements IAntibotDriver, IErrorableAntibotDriver
     public const ACTIONS = ['register', 'login', 'checkout', 'track_orders', 'recover', 'kwtsms_sms_code', 'core'];
 
     /**
-     * 2026-10-24 20:28 +03: M1.7a fix round 1 (M2), task 596. controller.mode the server is running => the Turnstile
+     * M1.7a. controller.mode the server is running => the Turnstile
      * action the token must carry. Decided on the server: the browser's claim is never read.
      */
     private const ACTION_BY_DISPATCH = [
@@ -54,7 +52,7 @@ class TurnstileDriver implements IAntibotDriver, IErrorableAntibotDriver
         'auth.recover_password' => 'recover',
     ];
 
-    /** @var IAntibotDriver|null 2026-10-24 22:56 +03: M1.7b fix round 1 (I1), task 596. What init.php replaced. */
+    /** @var IAntibotDriver|null M1.7b. What init.php replaced. */
     private static $replaced = null;
 
     /** @var ConfigInterface */
@@ -75,7 +73,7 @@ class TurnstileDriver implements IAntibotDriver, IErrorableAntibotDriver
     /** @var DebugLog|null */
     private $log;
 
-    /** @var callable|null 2026-10-24 20:28 +03: M1.7a fix round 1 (M2), task 596. (): string the expected action */
+    /** @var callable|null M1.7a. (): string the expected action */
     private $action;
 
     public function __construct(
@@ -97,7 +95,7 @@ class TurnstileDriver implements IAntibotDriver, IErrorableAntibotDriver
     }
 
     /**
-     * 2026-10-24 22:56 +03: M1.7b fix round 1 (review I1), task 596. init.php hands over the driver this one replaces,
+     * M1.7b. init.php hands over the driver this one replaces,
      * so the template swap can put it back for a request when the swap fails.
      */
     public static function rememberReplaced(?IAntibotDriver $driver): void
@@ -132,9 +130,9 @@ class TurnstileDriver implements IAntibotDriver, IErrorableAntibotDriver
         if (!is_string($token) || $token === '') {
             return false;
         }
-        // 2026-10-24 20:28 +03: M1.7a fix round 1 (M2), task 596. The action comes from the dispatch the server is
+        // M1.7a. The action comes from the dispatch the server is
         // running, not from a posted field.
-        // 2026-10-24 21:10 +03: Task M1.7b (ruling P3-R8), task 596. The SMS code request (it spends credits) needs
+        // The SMS code request (it spends credits) needs
         // exactly its own action; a core scenario takes any action of the allow-list (a single-use token of 300 s is
         // low risk across core forms); an action outside the list is refused.
         $action = $this->expectedAction();
@@ -162,7 +160,7 @@ class TurnstileDriver implements IAntibotDriver, IErrorableAntibotDriver
     }
 
     /**
-     * 2026-10-29 20:35 +03: Task 596 (4.20.1 hardening item 3, branch review M3). The location of the P3-R9 login
+     * The location of the P3-R9 login
      * redirect as a plain string: the posted redirect_url when it is a local address, else auth.login_form. The schema
      * computes it when it loads (it is built per request and the request is known), so no Closure location depends
      * on core calling it.
@@ -178,7 +176,7 @@ class TurnstileDriver implements IAntibotDriver, IErrorableAntibotDriver
     }
 
     /**
-     * 2026-10-24 23:50 +03: Task M1.8a (M1.7b re-review minor), task 596. True for a local address only: no scheme, not
+     * True for a local address only: no scheme, not
      * protocol-relative ("//host"), no backslash anywhere ("/\host" is "//host" for a browser), and no whitespace or
      * control character anywhere (browsers drop tabs and line breaks inside a URL, so "/<tab>/host" is "//host"). An
      * empty string, invalid UTF-8 and a non-string-safe value are refused. The caller trims the posted value first.
@@ -199,7 +197,7 @@ class TurnstileDriver implements IAntibotDriver, IErrorableAntibotDriver
     }
 
     /**
-     * 2026-10-24 20:28 +03: M1.7a fix round 1 (M2), task 596. The action for a controller and mode ('core' when the
+     * M1.7a. The action for a controller and mode ('core' when the
      * dispatch is not one of the protected forms; every mode of the kwtsms_code controller is the SMS-code request).
      */
     public static function actionForDispatch(string $controller, string $mode): string
@@ -224,7 +222,7 @@ class TurnstileDriver implements IAntibotDriver, IErrorableAntibotDriver
     }
 
     /**
-     * 2026-10-24 21:10 +03: Task M1.7b (ruling P3-R7), task 596. The core reCAPTCHA add-on is active on every stock
+     * The core reCAPTCHA add-on is active on every stock
      * install, with no keys. It only stands in Turnstile's way while it is ACTIVE and has a key pair saved (v2 site key
      * and secret, or v3 site key and secret); an active but unconfigured one is replaced (the add-on's template for
      * common/image_verification.tpl yields to ours, see func.php).
@@ -279,7 +277,7 @@ class TurnstileDriver implements IAntibotDriver, IErrorableAntibotDriver
         try {
             $app = \Tygh\Tygh::$app;
             if (isset($app['storefront.repository'])) {
-                // 2026-10-24 20:30 +03: M1.7a fix round 1 (M5), task 596. No limit: every storefront.
+                // M1.7a. No limit: every storefront.
                 [$storefronts] = $app['storefront.repository']->find([]);
                 foreach ((array) $storefronts as $storefront) {
                     $urls[] = (string) $storefront->url;

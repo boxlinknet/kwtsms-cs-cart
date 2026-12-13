@@ -1,12 +1,10 @@
 {*
 FILE:      design/backend/templates/addons/kwtsms/views/kwtsms/integrations.tpl
-CREATED:   2026-10-21 04:09 +03
-TASK:      596
 AUTHOR:    kwtSMS
 WHAT:      The kwtSMS Integrations page: the phone readiness checks of the store (each with a link to the core setting that
            fixes it), the default country (read-only), the placed status set behind the new-order rule, the Multi-Vendor
-           settings (Multi-Vendor only) with the Vendor SMS note and its link to the Vendor SMS page (2026-10-22 22:29 +03,
-           Task A8, task 596: was the "not included in 1.0, planned for 1.1" note), the CAPTCHA
+           settings (Multi-Vendor only) with the Vendor SMS note and its link to the Vendor SMS page
+           was the "not included in 1.0, planned for 1.1" note), the CAPTCHA
            recommendation, the core SMS notifications (Clickatell) warning, and the add-ons that come in a later version.
 WHY:       PRD 6.3 and 6.7. Native backend components under the .kwtsms-page root. A check is a word and a badge, never only
            a color. Every value is auto-escaped (no nofilter); every value placed into a __() placeholder is escaped here.
@@ -15,10 +13,9 @@ WHY:       PRD 6.3 and 6.7. Native backend components under the .kwtsms-page roo
 USAGE:     Rendered by kwtsms.integrations (controllers/backend/kwtsms.php) with $kwtsms_integrations =
            Admin\IntegrationsPage::viewData() plus can_open_settings and can_open_templates; $kwtsms_nav = Navigation::sections().
 DEPENDS:   components/navigation.tpl, alerts.less, kwtsms.integrations.* and kwtsms.nav.* language variables.
-CHANGED:   2026-10-29 04:23 +03: Task M1.12, task 596. Release 1.2.0: the "Phone rules and SMS codes" section, the CAPTCHA
            provider line and the "Coming in 1.3" list.
 *}
-{* 2026-10-23 10:00 +03: Task A14 fix, task 596. The core Smarty runs with escape_html on and DROPS |escape:"html" inside an expression (a __() placeholder
+{* The core Smarty runs with escape_html on and DROPS |escape:"html" inside an expression (a __() placeholder
    array, a backtick interpolation): the value stayed raw. A storefront name printed raw in the Settings aria-label and the Templates hint
    (stored XSS, tests/Store/A14XssStoreTest). Every value placed into a __() placeholder now goes through |fn_html_escape, which escapes
    < > & and both quotes (tests/Unit/TemplateEscapeTest keeps the dropped modifier out). *}
@@ -84,7 +81,7 @@ CHANGED:   2026-10-29 04:23 +03: Task M1.12, task 596. Release 1.2.0: the "Phone
                                 {elseif $check.id == "validation_mode"}{__("kwtsms.integrations.open.appearance")}
                                 {else}{__("kwtsms.integrations.open.checkout")}{/if}
                             </a>
-                            {* 2026-10-21 07:05 +03: what the checkout fields link opens (fix round 1, Tasks 1.13 and 1.15, task 596) *}
+                            {* what the checkout fields link opens *}
                             {if $check.id == "phone_required" && $check.detail != "no_field"}
                                 <p class="muted description kwtsms-check__note" id="kwtsms_check_link_note_phone_required">{__("kwtsms.integrations.open.checkout_fields_note")}</p>
                             {/if}
@@ -118,7 +115,7 @@ CHANGED:   2026-10-29 04:23 +03: Task M1.12, task 596. Release 1.2.0: the "Phone
         {/if}
     </section>
 
-    {* 2026-10-23 04:21 +03: Task A13, task 596. What sends SMS in 1.1, each row with its live numbers and a link. *}
+    {* What sends SMS in 1.1, each row with its live numbers and a link. *}
     <section class="kwtsms-section" id="kwtsms_areas" aria-labelledby="kwtsms_areas_title">
         <h4 class="subheader" id="kwtsms_areas_title">{__("kwtsms.integrations.area.title")}</h4>
         <p class="muted description">{__("kwtsms.integrations.area.help")}</p>
@@ -135,7 +132,6 @@ CHANGED:   2026-10-29 04:23 +03: Task M1.12, task 596. Release 1.2.0: the "Phone
                     {else}
                         {__("kwtsms.integrations.area.`$area.id`.text", $area.params)}
                     {/if}
-                    {* 2026-10-23 08:41 +0300: cleanup CA2-8 (A13 minor 4), task 596. *}
                     {if !empty($area.plans) && empty($area.quota_off)} {__("kwtsms.integrations.area.vendors.plans")}{/if}
                     </div>
                     <div class="kwtsms-area__action">
@@ -146,7 +142,7 @@ CHANGED:   2026-10-29 04:23 +03: Task M1.12, task 596. Release 1.2.0: the "Phone
         </ul>
     </section>
 
-    {* 2026-10-29 04:19 +03: Task M1.12, task 596. Phone rules and SMS codes of 1.2: C3, C4 and the index progress; B1, B5 and today's numbers.
+    {* Phone rules and SMS codes of 1.2: C3, C4 and the index progress; B1, B5 and today's numbers.
        Every value is a number, an On/Off word or a language variable: nothing from the request or a secret is printed. *}
     {$pr = $i.phone_rules}
     {$cd = $i.codes}
@@ -247,7 +243,7 @@ CHANGED:   2026-10-29 04:23 +03: Task M1.12, task 596. Release 1.2.0: the "Phone
                     </div>
                 </div>
 
-                {* 2026-10-22 22:28 +03: Task A8, task 596. Vendor SMS exists in 1.1: the note says where it is set up, with a link. *}
+                {* Vendor SMS exists in 1.1: the note says where it is set up, with a link. *}
                 <p class="kwtsms-later" id="kwtsms_vendor_sms_note">{__("kwtsms.integrations.mve.vendor_sms")}
                     {if $i.vendor_sms_link}<a class="btn" id="kwtsms_vendor_sms_link" href="{$i.vendor_sms_link|fn_url}">{__("kwtsms.integrations.mve.vendor_sms_open")}</a>{/if}</p>
             </section>
@@ -269,12 +265,12 @@ CHANGED:   2026-10-29 04:23 +03: Task M1.12, task 596. Release 1.2.0: the "Phone
                 <p class="kwtsms-check__text" id="kwtsms_captcha_text">
                     {if $i.captcha.checkout}{__("kwtsms.integrations.captcha.on")}{else}{__("kwtsms.integrations.captcha.off")}{/if}
                 </p>
-                {* 2026-10-29 04:19 +03: Task M1.12, task 596. Which provider protects the SMS code requests. *}
-                {* 2026-11-04 14:41 +03: RC2 fix1 item 6, task 596. The provider text gained [name] (the add-on id of a third-party driver) for the third_party states. *}
+                {* Which provider protects the SMS code requests. *}
+                {* The provider text gained [name] (the add-on id of a third-party driver) for the third_party states. *}
                 <p class="kwtsms-check__text" id="kwtsms_captcha_provider" data-kwtsms-provider="{$i.captcha.provider}">{__("kwtsms.integrations.captcha.provider.`$i.captcha.provider`", ["[name]" => $i.captcha.driver_name|fn_html_escape])}</p>
-                {* 2026-11-04 12:41 +03: Task RC2 item 3, task 596. The active antibot driver class and its add-on, to report; the CAPTCHA add-ons that are active but did not register as the driver. *}
+                {* The active antibot driver class and its add-on, to report; the CAPTCHA add-ons that are active but did not register as the driver. *}
                 {if $i.captcha.driver_class}<p class="muted description" id="kwtsms_captcha_driver">{__("kwtsms.integrations.captcha.driver", ["[class]" => $i.captcha.driver_class|fn_html_escape])}</p>{/if}
-                {* 2026-11-04 14:35 +03: RC2 fix1 item 1, task 596. The active third-party driver is not set up: it protects nothing. *}
+                {* The active third-party driver is not set up: it protects nothing. *}
                 {if $i.captcha.driver_unconfigured}<p class="muted description" id="kwtsms_captcha_unconfigured" role="alert">{__("kwtsms.integrations.captcha.unconfigured", ["[name]" => $i.captcha.driver_name|fn_html_escape])}</p>{/if}
                 {foreach $i.captcha.inactive as $inactive_id}
                     <p class="muted description kwtsms-captcha-inactive" data-kwtsms-addon="{$inactive_id|fn_html_escape}">{__("kwtsms.integrations.captcha.inactive", ["[name]" => $inactive_id|fn_html_escape])}</p>
@@ -302,7 +298,7 @@ CHANGED:   2026-10-29 04:23 +03: Task M1.12, task 596. Release 1.2.0: the "Phone
         {/if}
     </section>
 
-    {* 2026-11-07 02:46 +03: Task M2.7 (1.3.0), task 596. The "Coming in 1.3" list is now the live Sign-in and security rows: switch state, today's number
+    {* (1.3.0). The "Coming in 1.3" list is now the live Sign-in and security rows: switch state, today's number
        or the facts, and a link to the control in Settings. Every value is a number or a language variable (the modes are words, never the request). *}
     <section class="kwtsms-section" id="kwtsms_security" aria-labelledby="kwtsms_security_title">
         <h4 class="subheader" id="kwtsms_security_title">{__("kwtsms.integrations.sec.title")}</h4>
@@ -342,7 +338,7 @@ CHANGED:   2026-10-29 04:23 +03: Task M1.12, task 596. Release 1.2.0: the "Phone
                             <span id="kwtsms_sec_vendor_phone_counts">{__("kwtsms.integrations.sec.vendor_phone.counts", ["[approved]" => $row.approved|fn_html_escape, "[total]" => $row.total|fn_html_escape])}</span>
                         {/if}
                         {if $row.id == "twofa" && $row.admins != "off" && $row.enrolled.A > 0}
-                            {* 2026-11-07 07:10 +03: Task M2.7, task 596. Backup codes left under 3 for any administrator: a warning; otherwise a plain confirmation. Inside the text cell: as its own grid child it overlaid the text (found in the screenshot). *}
+                            {* Backup codes left under 3 for any administrator: a warning; otherwise a plain confirmation. Inside the text cell: as its own grid child it overlaid the text (found in the screenshot). *}
                             {if $row.low_backup > 0}
                                 <div class="alert alert-warning kwtsms-alert" id="kwtsms_sec_twofa_backup_low" role="alert"><p>{__("kwtsms.integrations.sec.twofa.backup_low", ["[count]" => $row.low_backup|fn_html_escape])}</p></div>
                             {else}
@@ -363,7 +359,7 @@ CHANGED:   2026-10-29 04:23 +03: Task M1.12, task 596. Release 1.2.0: the "Phone
         <h4 class="subheader" id="kwtsms_later_title">{__("kwtsms.integrations.later.title")}</h4>
         <p class="muted description">{__("kwtsms.integrations.later.help")}</p>
         <ul class="kwtsms-later-list kwtsms-areas" id="kwtsms_later_list">
-            {* 2026-11-17 07:16 +03: Task M3.13, task 596. Live rows: the state of the owning add-on, the switches ON and
+            {* Live rows: the state of the owning add-on, the switches ON and
                the SMS sent today. Numbers and language variables only. *}
             {foreach $i.later as $row}
                 <li data-kwtsms-addon="{$row.id}" data-kwtsms-addon-state="{$row.state}">

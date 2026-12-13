@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Admin/LogsPage.php
- * CREATED:   2026-10-21 05:50 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The Logs page (kwtsms.logs) and the detail view (kwtsms.log_details): the three tabs (Messages, Attempts,
  *            Debug) with their filters, a page of rows with store time and kwtSMS time (Asia/Kuwait), the TEST badge,
@@ -11,13 +9,13 @@
  *            horizon notice, the clear preview, and the detail of one row: the raw request (redacted again) and reply
  *            with the truncated flag, the attempts of a message, the resend verdict, and the "Copy details for kwtSMS
  *            support" text.
- * WHY:       PRD 6.8, 10, 11 and Task 1.14. The controller stays a thin gate and router; the rules live here. Filters
+ * WHY:       PRD 6.8, 10, 11 and The controller stays a thin gate and router; the rules live here. Filters
  *            come from Admin\LogFilters (fixed key map); a filter set that no index orders by time is answered from
  *            the newest AdminLogStoreInterface::HORIZON_ROWS rows of the period only, and the page says where the
- *            search stopped (every list and count stays under a second on 1M attempts and 2M debug rows, ruling R35).
+ *            search stopped.
  *            Lists never read the raw request and reply (DbLogStore::page()); the detail view reads them and redacts
  *            the saved credentials once more before showing them. The support text never holds the password.
- *            2026-11-16 23:30 +03, Task M3.11 (P3-72), task 596: bulkPreview() and bulkNotices() for the bulk resend.
+ *            bulkPreview() and bulkNotices() for the bulk resend.
  * USAGE:     $page = LogsPage::fromContainer(Tygh::$app);
  *            $data = $page->viewData($_REQUEST, $can_gateway);              // GET kwtsms.logs
  *            $data = $page->details('messages', 15, $can_gateway);          // GET kwtsms.log_details (null: no row)
@@ -57,50 +55,45 @@ class LogsPage
     private const TRUNCATED = '/ \[truncated, (\d+) bytes\]$/D';
 
     /**
-     * Attempt reasons with a plain-language text (kwtsms.logs.reason.<reason>, EN and AR). 2026-10-21 12:56 +03:
-     * added, review M2, task 596.
+     * Attempt reasons with a plain-language text (kwtsms.logs.reason.<reason>, EN and AR).
      */
-    // 2026-10-21 14:10 +03: also the reasons whose outcome text would mislead or says nothing (a deferred row:
+    // also the reasons whose outcome text would mislead or says nothing (a deferred row:
     // "the reason is in the log", which is where the reader is already): the gateway could not be reached, sending
     // is paused, quiet hours, too many calls for one request, the outbox could not take the row. Cleanup 2 item 5,
-    // task 596.
     public const LABELLED_REASONS = [
         SmsService::CAP_RESERVED, 'cap_unavailable', 'gateway_unreachable', 'suspended', 'quiet_hours',
         'request_overflow', 'outbox_unavailable',
-        // 2026-10-22 14:53 +03: a storefront turned the SMS off for itself (P2-1), Task A2, task 596.
+        // a storefront turned the SMS off for itself.
         'storefront_switch',
-        // 2026-10-22 17:13 +03: the vendor receiver has no approved number; a declared data_class is missing (R16),
-        // Task A4, task 596.
+        // the vendor receiver has no approved number; a declared data_class is missing,
         'vendor_not_approved', 'platform_missing',
-        // 2026-10-22 19:10 +03: a password-recovery SMS inside the 10-minute window of the account (R5), Task A6,
-        // task 596.
+        // a password-recovery SMS inside the 10-minute window of the account,
         'recover_throttled',
-        // 2026-10-22 21:29 +03: a product that already alerted in the last 24 h (Task A7), task 596.
+        // a product that already alerted in the last 24 h.
         'low_stock_window',
-        // 2026-10-22 20:27 +03: a registration SMS skipped because the core CAPTCHA for registration is off
-        // (P2-R12), Task A6 fix round 1.
+        // a registration SMS skipped because the core CAPTCHA for registration is off
         'antibot_required',
-        // 2026-10-22 22:47 +03: a vendor SMS over the vendor's monthly quota (P2-6), Task A8, task 596.
+        // a vendor SMS over the vendor's monthly quota.
         'vendor_quota',
-        // 2026-10-23 00:56 +03: a customer who turned off order status SMS in their profile (P2-4), Task A10, task 596.
+        // a customer who turned off order status SMS in their profile.
         'customer_opt_out',
-        // 2026-10-23 19:55 +03: Task M1.2 (P3-26), task 596. The store hourly cap stopped this number.
+        // The store hourly cap stopped this number.
         'cap_store_hour',
-        // 2026-11-12 02:06 +03: task 596 M3.0 (P3-64). A required dedupe key did not resolve: not sent.
+        // M3.0. A required dedupe key did not resolve: not sent.
         'dedupe_unresolved',
-        // 2026-11-14 07:52 +03: task 596 M3.2 review I2. Public-form V SMS over the vendor's daily ceiling or inside
+        // M3.2 review I2. Public-form V SMS over the vendor's daily ceiling or inside
         // the quota reserve; a V SMS of a vendor that is not active.
         'vendor_day_ceiling', 'vendor_quota_reserved', 'vendor_inactive',
-        // 2026-11-17 00:20 +03: task M3.22 P2, task 596. A customer text over the per-customer daily ceiling.
+        // task M3.22 P2. A customer text over the per-customer daily ceiling.
         'customer_day_ceiling',
-        // 2026-11-16 13:45 +03: Task M3.7 (B7, P3-68), task 596. An event condition of the row did not match.
+        // An event condition of the row did not match.
         'condition_min_total', 'condition_payment', 'condition_shipping',
-        // 2026-11-16 18:58 +03: Task M3.8 (B8, P3-69), task 596. A customer SMS that lost to a later one.
+        // A customer SMS that lost to a later one.
         'coalesced',
-        // 2026-11-16 23:54 +03: Task M3.20 (ruling: no Kuwait switch), task 596. A number the phone rules refuse as not
+        // A number the phone rules refuse as not
         // a mobile number (PhoneNormalizer reason not_mobile, every country with a mobile prefix table).
         'not_mobile',
-        // 2026-11-17 07:29 +03: Task M3.13 (parked from M3.7 review), task 596. The Conditions of a row could not be
+        // (parked from M3.7 review). The Conditions of a row could not be
         // read: nothing was sent.
         'conditions_unreadable',
     ];
@@ -108,13 +101,11 @@ class LogsPage
     /**
      * A kwtSMS or add-on code inside a reason: ERR010 of "ERR010: Zero balance", LOCAL_CONNECT of
      * "gateway_unreachable: LOCAL_CONNECT", ERR003 of "ERR003_content"; the first one wins.
-     * 2026-10-21 14:10 +03: added, cleanup 2 item 5, task 596.
      */
     private const REASON_CODE = '/(?<![A-Za-z0-9_])(ERR[0-9]{3}|LOCAL_[A-Z]+(?:_[A-Z]+)*)(?![A-Za-z0-9])/';
 
     /**
      * Reasons of a blocked_not_configured attempt: the texts of the Dashboard connection card (kwtsms.reason.<id>).
-     * 2026-10-21 14:10 +03: added, cleanup 2 item 5, task 596.
      */
     private const NOT_CONFIGURED_REASONS = [
         'no_credentials', 'relogin_required', 'not_logged_in', 'no_sender_ids', 'sender_not_in_list', 'sender_banned',
@@ -262,7 +253,7 @@ class LogsPage
             'options' => $this->options($parsed['tab']),
             'can' => ['gateway' => $can_gateway],
             'clear' => $clear,
-            // 2026-11-16 23:30 +03: Task M3.11 (P3-72), task 596. The most attempts one bulk resend takes.
+            // The most attempts one bulk resend takes.
             'bulk_max' => LogResender::BULK_MAX,
             'retention' => [
                 'messages' => $this->config->retentionMessagesDays(),
@@ -370,8 +361,8 @@ class LogsPage
         if ($tab === 'messages') {
             $data['raw'] = $this->raw($row);
             $attempts = $this->store->select(Schema::ATTEMPTS, ['message_id' => $id], self::DETAIL_ATTEMPTS, 0);
-            // 2026-10-21 08:07 +03: the verdicts of all recipients at once (a fixed number of reads, not three per
-            // recipient), fix round 1 item 7, task 596.
+            // the verdicts of all recipients at once (a fixed number of reads, not three per
+            // recipient).
             $verdicts = $can_gateway && $this->resender !== null && $attempts !== []
                 ? $this->resender->verdicts($attempts)
                 : [];
@@ -551,7 +542,7 @@ class LogsPage
         $tab = (string) __('kwtsms.logs.tab.' . $tab_id);
         $out = [[
             'N',
-            // 2026-10-21 17:28 +03: plural forms, the number first (final review M5), task 596.
+            // plural forms, the number first.
             $this->text('kwtsms.logs.clear.done', [
                 0 => (int) $result['deleted'],
                 '[count]' => number_format((int) $result['deleted']),
@@ -590,7 +581,7 @@ class LogsPage
     }
 
     /**
-     * 2026-11-16 23:30 +03: Task M3.11 (B11, P3-72), task 596. The confirm step of a bulk resend: the count and the
+     * The confirm step of a bulk resend: the count and the
      * credits of the selected attempts that may still be resent, and what is refused. The ids come from the session
      * (the controller), never from this request.
      *
@@ -612,7 +603,7 @@ class LogsPage
     }
 
     /**
-     * 2026-11-16 23:30 +03: Task M3.11, task 596. The notifications after a bulk resend: the summary, then why the
+     * The notifications after a bulk resend: the summary, then why the
      * refused ones were, then that the rest was not tried.
      *
      * @param array{sent:int,queued:int,refused:array<int,string>,not_tried:int[]} $result LogResender::resendMany()
@@ -623,7 +614,7 @@ class LogsPage
     {
         $out = [];
         $out[] = [
-            // 2026-11-17 00:05 +03: fix round 1 (minor 4), task 596: a warning when anything was refused or not tried.
+            // a warning when anything was refused or not tried.
             ($result['sent'] > 0 || $result['queued'] > 0) && $result['refused'] === [] && $result['not_tried'] === []
                 ? 'N'
                 : 'W',
@@ -731,9 +722,8 @@ class LogsPage
                 'lang_code' => (string) $row['lang_code'],
                 'encoding' => (string) $row['encoding'],
                 'pages' => (int) $row['pages'],
-                // 2026-10-21 14:10 +03: "1 page, GSM (English)", "2 pages, Unicode (Arabic)" for the detail view
+                // "1 page, GSM (English)", "2 pages, Unicode (Arabic)" for the detail view
                 // instead of "1 gsm en"; the raw values above stay for the support text and the export. Cleanup 2
-                // item 6, task 596.
                 'pages_text' => $this->pagesText(
                     (int) $row['pages'],
                     (string) $row['encoding'],
@@ -756,11 +746,9 @@ class LogsPage
             'phone' => (string) $row['phone'],
             'phone_raw' => (string) $row['phone_raw'],
             'reason' => (string) $row['reason'],
-            // 2026-10-21 12:56 +03: plain-language text of the reasons that have one ('' = show the raw reason),
-            // review M2, task 596.
-            // 2026-10-21 14:10 +03: every reason gets a text (its code's text, the Dashboard's, or the outcome's)
+            // plain-language text of the reasons that have one ('' = show the raw reason),
+            // every reason gets a text (its code's text, the Dashboard's, or the outcome's)
             // and the code is kept apart to be shown after it: "Your kwtSMS balance is zero. ... (ERR010)".
-            // Cleanup 2 item 5, task 596.
             'reason_label' => $this->reasonLabel((string) $row['reason'], $outcome),
             'reason_code' => $this->reasonCode((string) $row['reason']),
             'message_id' => (int) $row['message_id'],
@@ -804,8 +792,8 @@ class LogsPage
 
     /**
      * Plain-language text of an attempt reason, in the admin's language: never an internal id.
-     * 2026-10-21 12:56 +03: added for the cap reservation and the cap check that could not run, review M2, task 596.
-     * 2026-10-21 14:10 +03: every reason, cleanup 2 item 5, task 596. In this order: the own text of
+     * added for the cap reservation and the cap check that could not run.
+     * every reason, cleanup 2 item 5. In this order: the own text of
      * LABELLED_REASONS; the Dashboard's text of a not-set-up reason (blocked_not_configured); the text of the code
      * the reason carries
      * (ApiErrors::describe, the text the Dashboard Problems list shows beside the code), except ERR003_content, where
@@ -834,7 +822,7 @@ class LogsPage
 
     /**
      * The kwtSMS or add-on code a reason carries (ERR010, LOCAL_CONNECT), '' when it carries none. Shown after the text
-     * of the reason so the admin can quote it to kwtSMS support. Cleanup 2 item 5, task 596.
+     * of the reason so the admin can quote it to kwtSMS support. Cleanup 2 item 5.
      */
     public function reasonCode(string $reason): string
     {
@@ -845,7 +833,6 @@ class LogsPage
      * The pages of a message in words: "1 page, GSM (English)", "2 pages, Unicode (Arabic)" (EN), the same in Arabic
      * with the Arabic plural forms; the language in brackets only when the message has one. An encoding value this page
      * does not know is shown as it is, an empty one is left out.
-     * 2026-10-21 14:10 +03: added, cleanup 2 item 6, task 596.
      */
     public function pagesText(int $pages, string $encoding, string $lang_code): string
     {
@@ -872,8 +859,7 @@ class LogsPage
     /**
      * The name of a message language: English and Arabic have a language variable of their own (so an English page says
      * "Arabic", not the native name), another installed language shows its own name, an unknown code the code.
-     * Added in commit 567084c (cleanup 2 item 6, committed 2026-10-21 14:36 +03); 2026-10-21 17:29 +03: this dated note
-     * added, cleanup 2 review minor 1, task 596.
+     * Added in commit 567084c; this dated note
      */
     private function languageLabel(string $lang_code): string
     {
@@ -890,8 +876,7 @@ class LogsPage
 
     /**
      * The name of an installed language ('' is never returned: the code stands in for an unknown one).
-     * Added in commit 567084c with languageLabel() (cleanup 2 item 6); 2026-10-21 17:29 +03: this dated note added,
-     * cleanup 2 review minor 1, task 596.
+     * Added in commit 567084c with languageLabel(); this dated note added,
      */
     protected function installedLanguageName(string $code): string
     {
@@ -918,7 +903,7 @@ class LogsPage
         if (strpos($event_id, 'kwtsms.order_placed') === 0) {
             return (string) __('kwtsms.dash.event.order_placed');
         }
-        // 2026-10-23 02:09 +03: the manual SMS of the order page, Task A11, task 596.
+        // the manual SMS of the order page.
         if ($event_id === OrderSmsSender::EVENT_ID) {
             return (string) __('kwtsms.dash.event.manual_order_sms');
         }
@@ -967,7 +952,6 @@ class LogsPage
             'kwtsms.order_placed.multi' => (string) __('kwtsms.dash.event.order_placed')
                 . ' (' . (string) __('kwtsms.logs.event_multi') . ')',
             SettingsPage::TEST_SMS_EVENT => (string) __('kwtsms.dash.event.test_sms'),
-            // 2026-10-23 02:09 +03: Task A11, task 596.
             OrderSmsSender::EVENT_ID => (string) __('kwtsms.dash.event.manual_order_sms'),
         ];
         foreach ($this->statusNames() as $code => $name) {

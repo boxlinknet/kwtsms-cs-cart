@@ -1,12 +1,10 @@
 {*
  * FILE:      design/backend/templates/addons/kwtsms/views/kwtsms_vendor/phone.tpl
- * CREATED:   2026-11-06 18:34 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The vendor-panel page "Confirm SMS number": the state of the company's SMS number (confirmed, waiting for
  *            the code, changed, no phone, not a mobile number), a button that sends a code to the company phone and a
  *            form that takes the code.
- * WHY:       Task M2.6 (SafatMall F4, P3-56). Order SMS go to one confirmed number. The number is the company phone of
+ * WHY: Order SMS go to one confirmed number. The number is the company phone of
  *            the vendor (company profile); it is never typed here, so nobody can confirm a number they cannot reach, and
  *            the company is the one of the signed-in vendor administrator.
  * USAGE:     Rendered by controllers/backend/kwtsms_vendor.php (GET phone). Variable kwtsms_vendor_phone: status
@@ -16,12 +14,12 @@
  *}
 {$kwtsms_vp = $kwtsms_vendor_phone}
 {capture name="mainbox"}
-{* 2026-11-06 18:50 +03: Task M2.6 e2e finding (task 596): the page sits under .kwtsms-page and uses the add-on badges, so the AA colours of styles.less apply (the core .label is 2.85:1 and .muted 4.29:1). *}
+{* e2e finding: the page sits under .kwtsms-page and uses the add-on badges, so the AA colours of styles.less apply (the core .label is 2.85:1 and .muted 4.29:1). *}
 <div class="kwtsms-page kwtsms-vendor-phone" id="kwtsms_vendor_phone">
     {if $kwtsms_vp.status == "approved"}
         <p id="kwtsms_vendor_confirmed" role="status"><span class="kwtsms-badge kwtsms-badge--ok">{__("kwtsms.vendorphone.badge_confirmed")|fn_html_escape}</span>
-            {* 2026-11-06 18:59 +03: Task M2.6 e2e finding (task 596): the masked number is its own bdi dir=ltr element, so +965****1234 keeps its order inside an Arabic sentence (the isolate characters of maskLtr() did not survive the placeholder in the Arabic picture). *}
-            {* 2026-11-06 23:55 +03: M2.6-fix M5 (task 596): the masked number is escaped here and in the waiting line below. *}
+            {* e2e finding: the masked number is its own bdi dir=ltr element, so +965****1234 keeps its order inside an Arabic sentence (the isolate characters of maskLtr() did not survive the placeholder in the Arabic picture). *}
+            {* M2.6-fix M5: the masked number is escaped here and in the waiting line below. *}
             {__("kwtsms.vendorphone.state_confirmed")|fn_html_escape} <bdi dir="ltr" class="kwtsms-vendor-phone__number">{$kwtsms_vp.masked|fn_html_escape}</bdi></p>
         <p class="muted">{__("kwtsms.vendorphone.confirmed_hint")|fn_html_escape}</p>
     {elseif $kwtsms_vp.status == "no_phone"}

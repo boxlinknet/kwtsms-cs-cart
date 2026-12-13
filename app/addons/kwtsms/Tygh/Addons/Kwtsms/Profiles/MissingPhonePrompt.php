@@ -2,13 +2,11 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Profiles/MissingPhonePrompt.php
- * CREATED:   2026-11-16 23:55 +03
- * TASK:      596 (M3.21, G9, P3-79)
  * AUTHOR:    kwtSMS
  * WHAT:      Asks a signed-in storefront customer who has no mobile number on the account to add one, once per
  *            session: decides who is asked (shouldPrompt), remembers "asked" and "later" per user in the session, and
  *            saves the number after a verified SMS code (save).
- * WHY:       Task M3.21 (SafatMall G9). A customer without a phone gets no order SMS. The number is added through the
+ * WHY: A customer without a phone gets no order SMS. The number is added through the
  *            same checks as a phone change on the profile page: the existing normaliser (C3), the existing code check
  *            (OtpService, bound to the session and the user id, wrong-attempt counters, per-IP limits), the existing
  *            uniqueness rule (C4, phone index) and the existing writer (fn_update_user, so the update_profile hook
@@ -43,7 +41,7 @@ final class MissingPhonePrompt
     /** The session key of the per-user marks. */
     public const SESSION_KEY = 'kwtsms_phone_prompt';
 
-    /** 2026-11-17 00:20 +03: Task M3.21 fix round 1 (I2), task 596. A customer with a phone is not looked up again for this long. */
+    /** A customer with a phone is not looked up again for this long. */
     public const HAS_PHONE_SECONDS = 3600;
 
     /** "Later" lasts this long (seconds). */
@@ -129,7 +127,7 @@ final class MissingPhonePrompt
         if ($user_id <= 1) {
             return false;
         }
-        // 2026-11-17 00:20 +03: Task M3.21 fix round 1 (I1), task 596. An administrator who used "login as customer"
+        // An administrator who used "login as customer"
         // (core fn_fill_auth: act_as_user) is never prompted and cannot bind a phone to the customer's account.
         if (!empty($auth['act_as_user'])) {
             return false;
@@ -166,7 +164,7 @@ final class MissingPhonePrompt
         if (!empty($mark['shown']) || (int) ($mark['later_until'] ?? 0) > $this->now()) {
             return false;
         }
-        // 2026-11-17 00:20 +03: Task M3.21 fix round 1 (I2), task 596. A customer found WITH a phone is not looked up
+        // A customer found WITH a phone is not looked up
         // again for HAS_PHONE_SECONDS (one cheap read per hour and session, not one per page view).
         if ((int) ($mark['has_phone_until'] ?? 0) > $this->now()) {
             return false;
@@ -180,7 +178,7 @@ final class MissingPhonePrompt
     }
 
     /**
-     * 2026-11-17 00:20 +03: Task M3.21 fix round 1 (I3), task 596. Whether the request is a real top-level page
+     * Whether the request is a real top-level page
      * navigation: Accept names text/html ("*" slash "*" alone is a fetch, an image or curl), Sec-Fetch-Mode and
      * Sec-Fetch-Dest, when the browser sends them, say navigate and document, and it is not a prefetch.
      *
@@ -212,7 +210,7 @@ final class MissingPhonePrompt
     }
 
     /**
-     * 2026-11-17 00:20 +03: Task M3.21 fix round 2 (M2), task 596. The return address kept on the add page: core's
+     * The return address kept on the add page: core's
      * config.current_url ("index.php?dispatch=...", relative to the store root, the same with SEO URLs on or off and
      * under
      * a sub-directory such as /shop/, where fn_url() / fn_redirect() add the path), through ReturnUrl::safe (same host
@@ -289,7 +287,7 @@ final class MissingPhonePrompt
                 return ['status' => 'locked', 'retry_after' => (int) $result->retry_after];
             default:
                 // wrong, malformed, expired, none: one answer, with the tries left when the engine counted them.
-                // 2026-11-17 12:06 +03: tester 4 fix, task 596. NONE (no code requested) and EXPIRED add a
+                // tester 4 fix. NONE (no code requested) and EXPIRED add a
                 // 'reason' so the page says "request a code first" or "expired", not "0 tries left" (none used).
                 $answer = ['status' => 'wrong', 'attempts_left' => (int) $result->attempts_left];
                 if ($result->status === OtpResult::NONE || $result->status === OtpResult::EXPIRED) {

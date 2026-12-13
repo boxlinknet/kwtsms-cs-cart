@@ -2,13 +2,11 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Admin/CronLine.php
- * CREATED:   2026-10-21 07:01 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The one place that builds the shell command of the kwtsms cron job: php <root>/<admin script>
  *            --dispatch=kwtsms_cron.run, with a path that holds an unusual character quoted for the shell, and the
  *            quoting of a URL for the URL-mode line.
- * WHY:       Tasks 1.13 and 1.15 fix round 1. The Settings page and the Help page both show the crontab line of this
+ * WHY:       Tasks 1.13 and 1.15. The Settings page and the Help page both show the crontab line of this
  *            store and built it separately, so a path with a space was quoted on Help and not on Settings. Both pages
  *            now call this helper, so the line is the same on both.
  * USAGE:     CronLine::command('/var/www/shop', 'admin.php')

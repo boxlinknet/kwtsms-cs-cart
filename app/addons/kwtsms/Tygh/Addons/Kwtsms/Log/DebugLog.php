@@ -2,18 +2,16 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Log/DebugLog.php
- * CREATED:   2026-10-20 21:35 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The add-on's debug and diagnostics log (table kwtsms_debug_log): level filter, credential
  *            redaction, JSON context, one request id per request, the acting admin.
  * WHY:       PRD 11: every public method logs entry and exit at debug, main actions at info, errors at error;
  *            with the setting log_level = info the debug rows are dropped. PRD 10: credentials (saved or just
  *            typed) never appear in any log in any form, so message, action and context all pass through
- *            Redactor before the row is built (2026-10-20 21:39 +03: the second pass over the encoded JSON was
- *            removed, a mutation test showed it never changed a result, task 596). A logger must never
+ *            Redactor before the row is built the second pass over the encoded JSON was
+ *            removed, a mutation test showed it never changed a result). A logger must never
  *            break the page it runs on: any failure is swallowed and reported to the PHP error log.
- * USAGE:     $log = new DebugLog($store, $config, $actorIdProvider);   (wired in Task 1.6)
+ * USAGE:     $log = new DebugLog($store, $config, $actorIdProvider);
  *            $log->log('info', 'gateway.login', 'Logged in', ['balance' => 150.0], 312);   // row id or null
  *            $log->log('debug', 'sms.send.enter', 'send()', ['recipients' => 2]);          // dropped at info
  *            if ($log->isEnabled('debug')) { ...build an expensive context... }
@@ -84,7 +82,7 @@ class DebugLog
     }
 
     /**
-     * 2026-10-20 22:20 +03: what var_dump() and print_r() show (task 596, Task 1.4 fix round 1). The candidate
+     * what var_dump() and print_r() show. The candidate
      * secrets, the configuration (credentials) and the store never appear, only how many candidates exist.
      *
      * @return array<string, mixed>

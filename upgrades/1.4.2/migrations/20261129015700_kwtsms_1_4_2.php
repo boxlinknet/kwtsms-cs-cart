@@ -2,8 +2,6 @@
 
 /*
  * FILE:      upgrades/1.4.2/migrations/20261129015700_kwtsms_1_4_2.php
- * CREATED:   2026-11-29 01:57 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Phinx migration of the kwtSMS 1.4.2 upgrade packages. It changes nothing: 1.4.2 has no schema change.
  * WHY:       1.4.2 only fixes the admin layout at phone width (Templates page and Dashboard counters, CSS and one

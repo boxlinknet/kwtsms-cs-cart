@@ -2,14 +2,12 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Codes/OtpService.php
- * CREATED:   2026-10-23 21:27 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The SMS code engine: issue() draws a 6-digit code, stores only its keyed hash and claims the next resend
  *            step; verify() counts the attempt atomically before it compares, locks after too many wrong ones, and
  *            marks the code verified; hasVerified() / consume() let a form use a verified code once; revoke() gives
  *            a code back when its SMS could not be sent; pruneCodes() deletes old code rows (the cron).
- * WHY:       Task M1.3 (SafatMall D1, D2, D3, D4; rulings P3-1 to P3-5, P3-18, P3-19, P3-29). Brute force is stopped by
+ * WHY: Brute force is stopped by
  *            the database, not by PHP: the attempt number comes from one atomic statement (RateLimiter::hit()) and is
  *            taken BEFORE the comparison, so 20 parallel wrong submissions compare exactly 5 times. The wrong count is
  *            per (purpose, phone, IP) so a third party cannot lock a victim out, with a per-phone ceiling across IPs
@@ -42,10 +40,10 @@ use Tygh\Addons\Kwtsms\Settings\ConfigInterface;
 
 class OtpService
 {
-    /** Seconds with no code request after which the resend sequence starts again (P3-19). */
+    /** Seconds with no code request after which the resend sequence starts again. */
     public const SEND_IDLE_SECONDS = 3600;
 
-    /** The window of the per-phone ceiling and of the per-IP verify counter (P3-29). */
+    /** The window of the per-phone ceiling and of the per-IP verify counter. */
     public const HOUR = 3600;
 
     /** @var RateLimiter */
@@ -87,7 +85,7 @@ class OtpService
     }
 
     /**
-     * A new code: 6 ASCII digits from a uniform draw of 0..999999, zero-padded (P3-4).
+     * A new code: 6 ASCII digits from a uniform draw of 0.999999, zero-padded.
      */
     public function newCode(): string
     {
@@ -97,7 +95,7 @@ class OtpService
     }
 
     /**
-     * Draws a code and stores its hash. Does not send. Order (task M1.3): lockout check, resend step claim, cancel
+     * Draws a code and stores its hash. Does not send. Order: lockout check, resend step claim, cancel
      * every active code of this (purpose, subject), insert the new row.
      */
     public function issue(
@@ -133,7 +131,7 @@ class OtpService
         $salt = $this->hasher->newSalt();
         $expiry = $this->config->otpExpirySeconds();
         try {
-            // 2026-11-16 23:51 +03: M5 (branch review 1.2.0, task M3.22, task 596): only this session's own active or
+            // M5: only this session's own active or
             // verified codes are cancelled; a stranger asking for a code for the same phone no longer cancels the
             // victim's verified code (verify and consume are session-bound already). Per-phone caps are unchanged.
             $this->run(
@@ -171,14 +169,14 @@ class OtpService
     }
 
     /**
-     * The SMS of an issued code could not be sent: cancel that row and give the resend step back (P3-13).
+     * The SMS of an issued code could not be sent: cancel that row and give the resend step back.
      */
     public function revoke(OtpResult $issued): void
     {
         if ($issued->status !== OtpResult::ISSUED) {
             return;
         }
-        // 2026-11-17 15:19 +03: FIX-B M4, task 596. X (never sent), not C (cancelled after it was sent): the Dashboard
+        // X (never sent), not C (cancelled after it was sent): the Dashboard
         // code KPI counts only codes that really went out. verify() treats X like C (only an A row can be verified).
         $this->run(
             "UPDATE ?:kwtsms_otp_codes SET status = 'X' WHERE code_id = ?i AND status = 'A'",
@@ -189,7 +187,7 @@ class OtpService
     }
 
     /**
-     * 2026-11-17 15:19 +03: FIX-B M4, task 596. The code row of a number another account holds (the silent answer):
+     * The code row of a number another account holds (the silent answer):
      * nothing is sent, so the row is marked X (never sent) and is not counted by the Dashboard code KPI. The resend
      * step stays taken (the answer is identical to a sent code).
      */
@@ -205,7 +203,7 @@ class OtpService
     }
 
     /**
-     * Checks a typed code. Order (task M1.3): normalize (a malformed entry counts nothing); the per-IP submission
+     * Checks a typed code. Order: normalize (a malformed entry counts nothing); the per-IP submission
      * counter; the lockouts; the newest code row of this (purpose, subject, session, user); expiry; then the two
      * wrong-attempt counters are taken BEFORE the comparison; a count above the maximum is refused without comparing.
      */
@@ -222,7 +220,7 @@ class OtpService
     }
 
     /**
-     * 2026-11-04 19:09 +03: Task M2.1 (P3-46), task 596. The blind check for the purposes login and recover: a wrong
+     * The blind check for the purposes login and recover: a wrong
      * code, an expired, cancelled or used code and a phone without any code row get the same answer and the same
      * counting. The two wrong-attempt counters (otp_fail, otp_failp) are hit exactly as for a wrong code, a dummy HMAC
      * runs when there is nothing to compare, and the answer is "wrong" with the tries left or "locked". The per-IP
@@ -242,9 +240,9 @@ class OtpService
     }
 
     /**
-     * 2026-11-05 07:22 +03: Task M2.2b (P3-52 (3)), task 596. A backup code is checked with the counting of an SMS
+     * A backup code is checked with the counting of an SMS
      * code: the same
-     * per-IP submission counter and the lockouts, taken before the comparison. 2026-11-05 11:18 +03: review I2: the
+     * per-IP submission counter and the lockouts, taken before the comparison. review I2: the
      * caller passes its own purpose (2fa_backup), so the wrong-attempt counter (otp_fail, per address and account)
      * is not the SMS code's, and there is no account-wide otp_failp count for a backup code. $normalized is the
      * entry after BackupCodes::normalize();
@@ -273,7 +271,7 @@ class OtpService
         string $ip,
         ?callable $matcher = null
     ): OtpResult {
-        // 2026-11-05 07:22 +03: Task M2.2b (P3-52 (3)), task 596. With a $matcher the entry is already normalized by
+        // With a $matcher the entry is already normalized by
         // the caller (a backup
         // code, not six digits) and the comparison is the matcher's: no code row is read, everything else (per-IP
         // counter, lockouts, the two wrong-attempt counters BEFORE the comparison, the ceiling) is this method's.
@@ -325,25 +323,25 @@ class OtpService
         $fail_phone = self::failPhoneBucket($purpose, $subject);
         $max = $this->config->otpMaxAttempts();
         $n = $this->limiter->hit($fail_ip, $lockout);
-        // 2026-10-24 05:56 +03: Task M1.3 fix round 1 (I1), task 596. The per-phone count is taken only for an attempt
+        // The per-phone count is taken only for an attempt
         // that is really compared (n <= max): a request refused for its own address's count is not a wrong attempt
         // against the phone, so one address cannot push the phone to the ceiling with a burst of refused requests.
-        // 2026-11-05 11:18 +03: Task M2.2b fix 1 (review I2, ruling), task 596. A backup code ($matcher) has no
+        // A backup code ($matcher) has no
         // account-wide count: its failures stay in the per-address bucket above, so nobody can lock the account's
         // backup path from many addresses (50-bit codes, ten per set).
         $m = ($n > $max || $matcher !== null) ? 0 : $this->limiter->hit($fail_phone, self::HOUR);
         $ceiling = $this->config->otpPhoneFailCeiling();
         if ($n > $max || $m > $ceiling) {
-            // Refused without a comparison. 2026-10-24 05:56 +03: Task M1.3 fix round 1 (I2), task 596: no re-lock
+            // Refused without a comparison.: no re-lock
             // here, the ceiling lock below lasts otp_lockout_seconds and clears the count.
-            // 2026-10-24 06:00 +03: Task M1.3 fix round 1 (review minor 10), task 596. In a burst this request can come
+            // In a burst this request can come
             // before the attempt that writes the lock: no lock yet answers the lockout seconds, not 1.
             $left = $this->lockRemaining($purpose, $subject, $ip_part, $now);
 
             return OtpResult::locked($left > 0 ? $left : $lockout);
         }
 
-        // 2026-11-05 07:22 +03: Task M2.2b, task 596. A backup code is judged by the caller's matcher (after the
+        // A backup code is judged by the caller's matcher (after the
         // counters above).
         if ($matcher !== null) {
             if ((bool) call_user_func($matcher, $code)) {
@@ -354,7 +352,7 @@ class OtpService
             }
             $row = null;
         }
-        // 2026-11-04 19:09 +03: Task M2.1 (P3-46), task 596. A blind check without a usable row is a mismatch.
+        // A blind check without a usable row is a mismatch.
         $match = $row !== null && $this->hasher->matches(
             (string) $row['code_hash'],
             $purpose,
@@ -383,7 +381,7 @@ class OtpService
 
         $ceiling_reached = $m >= $ceiling;
         if ($ceiling_reached) {
-            // 2026-10-24 05:56 +03: Task M1.3 fix round 1 (I2, P3-R4), task 596: the count restarts when the lock ends.
+            // the count restarts when the lock ends.
             $this->limiter->lock($fail_phone, $lockout, true);
         }
         if ($n >= $max) {
@@ -430,11 +428,11 @@ class OtpService
     /**
      * Deletes one chunk of code rows created before $before (any status: a code lives 15 minutes at most). The cron
      * calls it (prune_logs) with $subject = ''; a test passes its own subject so it never touches a foreign row.
-     * 2026-10-23 21:27 +03: moved here from RateLimiter, Task M1.3 (M1.2 review minor 7), task 596.
+     * moved here from RateLimiter.
      *
      * @return int Rows deleted; fewer than $limit means none are left
      */
-    // 2026-10-24 06:00 +03: static since Task M1.3 fix round 1 (review minor 9), task 596: the cron prune needs no code
+    // static since: the cron prune needs no code
     // hasher, so a store with an empty crypt_key still prunes.
     public static function pruneCodes(int $before, int $limit, string $subject = ''): int
     {
@@ -449,7 +447,7 @@ class OtpService
     }
 
     /**
-     * 2026-10-24 17:13 +03: Task M1.6 (P3-31), task 596. Deletes every code row of one account (the delete_user hook,
+     * Deletes every code row of one account (the delete_user hook,
      * while a code feature is ON). Our own table, by the exact user id; user 0 (a guest) is never a key.
      */
     public static function deleteUserCodes(int $user_id): int
@@ -457,8 +455,8 @@ class OtpService
         return $user_id > 0 ? (int) db_query('DELETE FROM ?:kwtsms_otp_codes WHERE user_id = ?i', $user_id) : 0;
     }
 
-    // 2026-10-24 05:47 +03: the parameter $ip_key was renamed $ip_part (the release gate reads "key" in a name as a
-    // secret), Task M1.3, task 596.
+    // the parameter $ip_key was renamed $ip_part (the release gate reads "key" in a name as a
+    // secret).
     public static function sendBucket(string $purpose, string $subject): string
     {
         return 'otp_send:' . $purpose . ':' . $subject;
@@ -475,7 +473,7 @@ class OtpService
     }
 
     /**
-     * 2026-11-16 23:47 +03: Task M3.19 (P3-76), task 596. The numbers whose wrong-code lock (the per-phone bucket
+     * The numbers whose wrong-code lock (the per-phone bucket
      * otp_failp:<purpose>:<subject>) is active now: [subject => locked-until of the longest lock]. A bucket name that
      * holds no subject (a hashed name, "otp_failp:<sha256>") cannot be read back: it only counts in "other".
      * At most 200 locks are read (the newest first).
@@ -509,7 +507,7 @@ class OtpService
     }
 
     /**
-     * 2026-11-16 23:47 +03: Task M3.19 (P3-76), task 596. Lifts the wrong-code lock of one subject: deletes ONLY its
+     * Lifts the wrong-code lock of one subject: deletes ONLY its
      * otp_failp:<purpose>:<subject> and otp_fail:<purpose>:<subject>:<ip> buckets, every purpose and address. The
      * subject is matched whole: the first pattern is end-anchored, the second is closed by the colon after the
      * subject, and a name of a longer subject that ends in or contains this one (a 2FA subject "<user id>:<phone>"
@@ -608,7 +606,7 @@ class OtpService
     }
 
     /**
-     * 2026-11-16 23:47 +03: Task M3.19, task 596. Several rows (a test seam).
+     * Several rows (a test seam).
      *
      * @param array<int,mixed> $args
      *

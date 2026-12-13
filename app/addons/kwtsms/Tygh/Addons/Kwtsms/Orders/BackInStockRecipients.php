@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Orders/BackInStockRecipients.php
- * CREATED:   2026-11-14 09:45 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Turns the e-mail addresses of one back-in-stock dispatch (core's product.back_in_stock carries only
  *            e-mails) into the accounts that may get an SMS: registered (the e-mail is a user's), active

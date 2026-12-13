@@ -2,14 +2,12 @@
 
 /*
  * FILE:      app/addons/kwtsms/controllers/frontend/checkout.pre.php
- * CREATED:   2026-10-25 07:12 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Pre-controller of the storefront checkout: for POST checkout.update_profile (the checkout profile editor)
  *            it runs the phone checks C3 (country) and C4 (one account per phone) before core saves anything. A refused
  *            phone shows the same notice as the profile form and the request is redirected back to the checkout; an
  *            accepted phone is rewritten to its canonical form in the request.
- * WHY:       Task M1.9 fix round 1 (I1). Core saves that editor with fn_update_user_profile(), which has no refusal
+ * WHY:. Core saves that editor with fn_update_user_profile(), which has no refusal
  *            hook (update_user_pre is not fired), so a Saudi phone or a number another account holds went in
  *            unchecked and then reached the order and the phone index. A returned CONTROLLER_STATUS_REDIRECT stops
  *            core's checkout
@@ -39,7 +37,7 @@ if (
         $_REQUEST['user_data'] = $kwtsms_user_data;
     } catch (\Throwable $e) {
         fn_kwtsms_log_hook_error('checkout.update_profile', $e);
-        // 2026-10-29 20:08 +03: Task 596 (branch review M1, ruling P3-R16). Fail closed: while a code feature is ON
+        // Fail closed: while a code feature is ON
         // an error in the
         // check does not let the editor save a changed phone.
         if (fn_kwtsms_code_features_on()) {

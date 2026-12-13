@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Admin/IntegrationsPage.php
- * CREATED:   2026-10-21 04:16 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The Integrations page of the kwtsms admin controller: the phone readiness checks of the core store, the
  *            placed status set behind the new-order rule, the Multi-Vendor settings (Multi-Vendor only), the core
@@ -24,25 +22,16 @@
  * DEPENDS:   Settings\ConfigInterface, Sms\PhoneNormalizer, Orders\NewOrderDetector, Log\DebugLog; CS-Cart
  *            db_get_array(), Registry, fn_get_order_paid_statuses(), fn_get_simple_statuses(), fn_allowed_for(),
  *            fn_set_notification(), __() (through protected methods a test replaces).
- * CHANGED:   2026-10-21 07:02 +03: header tidied; the readiness labels use the core names (fix round 1, Tasks 1.13
- *            and 1.15, task 596).
- *            2026-10-29 04:23 +03: Task M1.12, task 596. Release 1.2.0 rows in viewData(): phone_rules (C3, C4, index
- *            progress), codes (B1, B5, today's codes issued / lockouts / bypasses from the debug log), the CAPTCHA
- *            provider (Turnstile, reCAPTCHA or none) and the "Coming in 1.3" list (SOON).
- *            2026-11-07 02:46 +03: Task M2.7 (1.3.0), task 596. The "Coming in 1.3" list became the live "Sign-in and
- *            security" rows (securityRows(): sign-in by code, two-step, recovery by code, checkout code, country
- *            selector, vendor phone self-verification in Multi-Vendor).
- *            2026-11-17 07:29 +03: Task M3.13 (1.4.0), task 596. The LATER_ADDONS rows are live (addonRow(): state of
  * the
  *            owning add-on, switches ON per event, SMS accepted today); ADDON_EVENTS maps each add-on to its events.
  */
 
 namespace Tygh\Addons\Kwtsms\Admin;
 
-use Tygh\Addons\Kwtsms\Antibot\CaptchaDetector; // 2026-11-04 12:40 +03: Task RC2 item 3, task 596
-use Tygh\Addons\Kwtsms\Auth\TwoFactorStats; // 2026-11-07 02:46 +03: Task M2.7, task 596
+use Tygh\Addons\Kwtsms\Antibot\CaptchaDetector;
+use Tygh\Addons\Kwtsms\Auth\TwoFactorStats;
 use Tygh\Addons\Kwtsms\Log\DebugLog;
-use Tygh\Addons\Kwtsms\Notifications\NotificationSettingsExtender; // 2026-11-17 07:15 +03: Task M3.13, task 596
+use Tygh\Addons\Kwtsms\Notifications\NotificationSettingsExtender;
 use Tygh\Addons\Kwtsms\Orders\NewOrderDetector;
 use Tygh\Addons\Kwtsms\Phones\PhoneIndex;
 use Tygh\Addons\Kwtsms\Phones\PhoneIndexBackfill;
@@ -75,7 +64,7 @@ class IntegrationsPage
      *
      * @var string[]
      */
-    // 2026-10-23 04:21 +03: Task A13, task 596. Back in stock and product reviews listed on their own, the rest of the
+    // Back in stock and product reviews listed on their own, the rest of the
     // list is "Coming in 1.2".
     public const LATER_ADDONS = [
         'rma', 'call_requests', 'back_in_stock', 'gift_certificates', 'product_reviews', 'discussion',
@@ -83,13 +72,13 @@ class IntegrationsPage
     ];
 
     /**
-     * 2026-11-17 15:22 +03: FIX-A (branch review 1.4.0 interplay I2), task 596. Families of LATER_ADDONS that are core
+     * Families of LATER_ADDONS that are core
      * events, not add-ons (product.back_in_stock is dispatched by core itself): always active, never "not installed".
      */
     public const CORE_FAMILIES = ['back_in_stock'];
 
     /**
-     * 2026-11-17 07:15 +03: Task M3.13, task 596. The event ids of each add-on of LATER_ADDONS: a prefix ending in a
+     * The event ids of each add-on of LATER_ADDONS: a prefix ending in a
      * dot matches the whole family, any other entry is one exact event id. The Integrations rows count the switches
      * ON and the SMS sent today over these.
      *
@@ -106,7 +95,7 @@ class IntegrationsPage
     ];
 
     /**
-     * 2026-10-23 04:21 +03: Task A13, task 596. The areas that send SMS in 1.1, in page order; 'vendors' exists in
+     * The areas that send SMS in 1.1, in page order; 'vendors' exists in
      * Multi-Vendor only.
      *
      * @var string[]
@@ -114,16 +103,16 @@ class IntegrationsPage
     public const AREAS = ['orders', 'storefronts', 'profiles', 'low_stock', 'vendors'];
 
     /**
-     * 2026-10-29 04:12 +03: Task M1.12, task 596. The features that come in 1.3 (Milestone 2), shown as
+     * The features that come in 1.3 (Milestone 2), shown as
      * "Coming in 1.3".
      *
      * @var string[]
      */
-    // 2026-11-07 02:46 +03: Task M2.7 (1.3.0), task 596. SOON ("Coming in 1.3") is gone: the five features are live
+    // (1.3.0). SOON ("Coming in 1.3") is gone: the five features are live
     // rows of the "Sign-in and security" section, SECURITY below (vendor_phone exists in Multi-Vendor only).
 
     /**
-     * 2026-11-07 02:46 +03: Task M2.7, task 596. The rows of the "Sign-in and security" section in page order: the
+     * The rows of the "Sign-in and security" section in page order: the
      * switch, today's number or the state, and the Settings anchor of the control.
      *
      * @var string[]
@@ -132,7 +121,7 @@ class IntegrationsPage
         'login_code', 'twofa', 'recover_code', 'checkout_code', 'country_selector', 'vendor_phone',
     ];
 
-    /** Debug-log action of a customer signed in with an SMS code (Auth\LoginByCode). 2026-11-07 02:46 +03: Task M2.7. */
+    /** Debug-log action of a customer signed in with an SMS code (Auth\LoginByCode). */
     private const ACTION_SIGNIN = 'login.code';
 
     /** The debug-log actions behind the numbers of the codes row (OtpService, CodeRequest). */
@@ -146,7 +135,7 @@ class IntegrationsPage
     /** @var DebugLog */
     private $log;
 
-    /** @var PhoneIndexBackfill|null 2026-10-29 04:12 +03: Task M1.12, task 596. The index progress of the phone row. */
+    /** @var PhoneIndexBackfill|null. The index progress of the phone row. */
     private $backfill;
 
     public function __construct(ConfigInterface $config, DebugLog $log, ?PhoneIndexBackfill $backfill = null)
@@ -237,11 +226,11 @@ class IntegrationsPage
             $this->storeDefaultCountry(),
             $hint
         );
-        // 2026-10-21 04:19 +03: in CS-Cart 4.21 the checkout field flags (shown, required) are edited in the block
+        // in CS-Cart 4.21 the checkout field flags (shown, required) are edited in the block
         // manager
         // ("Structure and fields" of the checkout), which needs the core edit_blocks privilege; the profile field
         // page no
-        // longer holds them (Task 1.13, task 596).
+        // longer holds them.
         $may_checkout_fields = call_user_func($has_privilege, 'edit_blocks') === true;
         $may_users = call_user_func($has_privilege, 'view_users') === true;
         $may_settings = call_user_func($has_privilege, 'view_settings') === true;
@@ -264,20 +253,20 @@ class IntegrationsPage
             }
         }
 
-        $driver = $this->captchaDriver(); // 2026-11-04 12:40 +03: Task RC2 item 3, task 596
+        $driver = $this->captchaDriver();
         $is_mve = $this->isMultiVendor();
-        // 2026-11-17 07:15 +03: Task M3.13, task 596. The add-on rows are live: the state of the owning add-on, the
+        // The add-on rows are live: the state of the owning add-on, the
         // kwtsms switches ON over its events and the SMS accepted today (one read of the stored switches, one grouped
         // read of today's messages).
         $later = [];
         $may_templates = call_user_func($has_privilege, 'manage_kwtsms') === true;
         $switch_map = $this->storedSwitches();
-        // 2026-11-17 07:45 +03: Task M3.13 review round 1 (M1), task 596. The states are read once; the SMS-today query
+        // The states are read once; the SMS-today query
         // (one grouped read of kwtsms_messages) runs once per page view and only when an owning add-on is active.
         $active = [];
         $any_active = false;
         foreach (self::LATER_ADDONS as $id) {
-            // 2026-11-17 15:22 +03: FIX-A (interplay I2), task 596. A core family has no owning add-on to look up.
+            // A core family has no owning add-on to look up.
             $active[$id] = in_array($id, self::CORE_FAMILIES, true) || $this->addonActive($id);
             $any_active = $any_active || $active[$id];
         }
@@ -301,21 +290,21 @@ class IntegrationsPage
             'placed_statuses' => $this->placedStatuses(),
             'is_multivendor' => $is_mve,
             'mve' => $is_mve ? $this->mveView() : null,
-            // 2026-10-22 22:28 +03: Task A8, task 596. The Vendor SMS page (Multi-Vendor only) is linked for an
+            // The Vendor SMS page (Multi-Vendor only) is linked for an
             // administrator who may open it.
             'vendor_sms_link' => $is_mve && call_user_func($has_privilege, 'manage_kwtsms') === true
                 ? 'kwtsms.vendors' : '',
-            // 2026-10-23 04:21 +03: Task A13, task 596. What sends SMS in 1.1, with the live numbers.
+            // What sends SMS in 1.1, with the live numbers.
             'areas' => $this->areas($is_mve, $has_privilege),
             'clickatell' => [
                 'active' => $this->addonActive('sms_notifications'),
                 'link' => $may_addons ? 'addons.manage' : '',
             ],
-            // 2026-10-29 04:12 +03: Task M1.12, task 596. The 1.2.0 rows: phone rules (C3, C4, index progress), codes
+            // The 1.2.0 rows: phone rules (C3, C4, index progress), codes
             // (B1, B5, today's numbers), the CAPTCHA provider and what comes in 1.3.
             'phone_rules' => $this->phoneRulesRow(),
             'codes' => $this->codesRow(),
-            // 2026-11-07 02:46 +03: Task M2.7, task 596. The 1.3.0 rows (was 'soon', "Coming in 1.3").
+            // The 1.3.0 rows (was 'soon', "Coming in 1.3").
             'security' => $this->securityRows($is_mve),
             'captcha' => [
                 'provider' => self::captchaProvider(
@@ -324,12 +313,12 @@ class IntegrationsPage
                     $this->recaptchaTicked(),
                     $driver['provider'] === CaptchaDetector::THIRD_PARTY ? $driver['name'] : null
                 ),
-                // 2026-11-04 12:40 +03: Task RC2 item 3, task 596. The active driver class and the add-on that owns
+                // The active driver class and the add-on that owns
                 // it, so a merchant can report them; the CAPTCHA add-ons that are active but not the driver. Raw
                 // text: the template escapes it (fn_html_escape).
                 'driver_name' => $driver['name'],
                 'driver_class' => $driver['class'],
-                // 2026-11-04 14:37 +03: RC2 fix1 item 1, task 596. The active third-party driver is not set up: it
+                // The active third-party driver is not set up: it
                 // protects nothing, so the provider above is 'none' and the template says why.
                 'driver_unconfigured' => !empty($driver['unconfigured']),
                 'inactive' => $this->inactiveCaptchaAddons(),
@@ -342,7 +331,7 @@ class IntegrationsPage
     }
 
     /**
-     * 2026-11-17 07:15 +03: Task M3.13, task 596. One row of the add-on list: state ('active', 'disabled' = installed
+     * One row of the add-on list: state ('active', 'disabled' = installed
      * but
      * off, 'missing'), the number of (event, receiver) switches ON over the add-on's events (0 while the add-on is not
      * active: leftover rows do nothing), the SMS accepted today over the same events and the Templates link (only for
@@ -397,8 +386,8 @@ class IntegrationsPage
     }
 
     /**
-     * Which CAPTCHA provider the code requests use: a configured reCAPTCHA add-on wins (ruling P3-R7), else Turnstile
-     * when it is on with both keys, else none. 2026-10-29 04:12 +03: Task M1.12, task 596.
+     * Which CAPTCHA provider the code requests use: a configured reCAPTCHA add-on wins, else Turnstile
+     * when it is on with both keys, else none.
      */
     public static function captchaProvider(
         bool $turnstile_ready,
@@ -406,13 +395,13 @@ class IntegrationsPage
         bool $recaptcha_ticked = true,
         ?string $third_party = null
     ): string {
-        // 2026-11-04 12:40 +03: Task RC2 item 3, task 596. The ACTIVE antibot driver is the truth: a third-party
+        // The ACTIVE antibot driver is the truth: a third-party
         // driver (its name in $third_party) means neither core reCAPTCHA nor Turnstile is installed. Like
         // reCAPTCHA it protects the code form only with the scenario ticked.
         if ($third_party !== null) {
             return $recaptcha_ticked ? 'third_party' : 'third_party_unticked';
         }
-        // 2026-10-29 05:12 +03: Task M1.12 fix round 1 (I1), task 596. A configured reCAPTCHA protects the code
+        // A configured reCAPTCHA protects the code
         // request only while "SMS code request" is ticked under Image verification; otherwise the request has no
         // CAPTCHA (SuspicionGate asks a token only of Turnstile in the other mode), so it is reported apart and
         // counts as no provider.
@@ -425,7 +414,7 @@ class IntegrationsPage
 
     /**
      * C3, C4 and the phone index: 'off' while no phone feature is on, 'building' while the backfill runs, 'ready' once
-     * it is done. 2026-10-29 04:12 +03: Task M1.12, task 596.
+     * it is done.
      *
      * @return array{country_check:bool,unique:bool,index:array{state:string,indexed:int,total:int}}
      */
@@ -451,7 +440,7 @@ class IntegrationsPage
 
     /**
      * B1, B5 and today's numbers (since local midnight): codes issued, lockouts set, "continue" bypasses. Nothing is
-     * counted while both code features are off. 2026-10-29 04:12 +03: Task M1.12, task 596.
+     * counted while both code features are off.
      *
      * @return array{register:bool,change:bool,issued_today:int,lockouts_today:int,bypasses_today:int}
      */
@@ -475,7 +464,7 @@ class IntegrationsPage
     }
 
     /**
-     * 2026-11-07 02:46 +03: Task M2.7 (1.3.0), task 596. The "Sign-in and security" rows. Each: id, on (the switch is
+     * (1.3.0). The "Sign-in and security" rows. Each: id, on (the switch is
      * not off), anchor (the Settings element that holds the control) and the facts the text shows. Numbers are read
      * only for a switch that is on (no query for a feature that is off); every value is a number or a word.
      *
@@ -554,7 +543,6 @@ class IntegrationsPage
      * core threshold) and, in Multi-Vendor, vendor SMS (approved phones, quota). Each row: id, params for the text,
      * link (page mode, '' when the administrator may not open it).
      *
-     * 2026-10-23 04:21 +03: Task A13, task 596.
      *
      * @return array<int,array<string,mixed>>
      */
@@ -588,7 +576,7 @@ class IntegrationsPage
                     '[quota]' => (string) $quota,
                 ],
                 'quota_off' => $quota <= 0,
-                // 2026-10-23 08:41 +0300: cleanup CA2-8 (A13 minor 4), task 596. Per-plan limits override the quota
+                // Per-plan limits override the quota
                 // while vendor_plans is on.
                 'plans' => $this->addonActive('vendor_plans'),
                 'link' => $may ? 'kwtsms.vendors' : '',
@@ -719,7 +707,7 @@ class IntegrationsPage
     }
 
     /**
-     * Storefronts and how many of them have their own Sender ID. 2026-10-23 04:21 +03: Task A13, task 596.
+     * Storefronts and how many of them have their own Sender ID.
      *
      * @return array{total:int,own:int}
      */
@@ -736,7 +724,7 @@ class IntegrationsPage
     }
 
     /**
-     * Active vendors and those with an approved phone. 2026-10-23 04:21 +03: Task A13, task 596.
+     * Active vendors and those with an approved phone.
      *
      * @return array{approved:int,total:int}
      */
@@ -754,7 +742,7 @@ class IntegrationsPage
     }
 
     /**
-     * The phone index state. 2026-10-29 04:12 +03: Task M1.12, task 596.
+     * The phone index state.
      *
      * @return array{cursor:int,done:int,total:int,indexed:int}
      */
@@ -767,7 +755,7 @@ class IntegrationsPage
 
     /**
      * Codes issued, lockouts set and bypasses since $since: our own rows, by exact action (index idx_action) and the
-     * code table (index idx_created_at). 2026-10-29 04:12 +03: Task M1.12, task 596.
+     * code table (index idx_created_at).
      *
      * @return array{issued:int,lockouts:int,bypasses:int}
      */
@@ -792,7 +780,7 @@ class IntegrationsPage
     }
 
     /**
-     * 2026-11-07 02:46 +03: Task M2.7, task 596. Customers signed in with an SMS code since $since (debug log, index
+     * Customers signed in with an SMS code since $since (debug log, index
      * idx_action on action, created_at). Test seam.
      */
     protected function signInsSince(int $since): int
@@ -805,7 +793,7 @@ class IntegrationsPage
     }
 
     /**
-     * 2026-11-07 02:46 +03: Task M2.7, task 596. Codes issued since $since for the given purposes, by purpose (table
+     * Codes issued since $since for the given purposes, by purpose (table
      * kwtsms_otp_codes, range on idx_created_at). Test seam.
      *
      * @param string[] $purposes
@@ -829,7 +817,7 @@ class IntegrationsPage
     }
 
     /**
-     * 2026-11-07 02:46 +03: Task M2.7, task 596. Test seam over Auth\TwoFactorStats.
+     * Test seam over Auth\TwoFactorStats.
      *
      * @return array{A:int,V:int,C:int}
      */
@@ -838,7 +826,7 @@ class IntegrationsPage
         return TwoFactorStats::enrolledByType();
     }
 
-    /** 2026-11-07 02:46 +03: Task M2.7, task 596. Administrators with fewer than 3 backup codes left. Test seam. */
+    /** Administrators with fewer than 3 backup codes left. Test seam. */
     protected function adminsLowOnBackupCodes(): int
     {
         return TwoFactorStats::adminsLowOnBackupCodes(TwoFactorStats::LOW_BACKUP_CODES);
@@ -849,7 +837,7 @@ class IntegrationsPage
         return time();
     }
 
-    /** Turnstile is on and both keys are saved. 2026-10-29 04:12 +03: Task M1.12, task 596. */
+    /** Turnstile is on and both keys are saved. */
     protected function turnstileReady(): bool
     {
         return $this->config->turnstileEnabled()
@@ -859,8 +847,7 @@ class IntegrationsPage
 
     /**
      * Whether the scenario kwtsms_sms_code ("SMS code request") is ticked in Settings > Image verification for the
-     * store (one storefront) or for every storefront (several). 2026-10-29 05:12 +03: Task M1.12 fix round 1 (I1),
-     * task 596.
+     * store (one storefront) or for every storefront (several).,
      */
     public static function smsCodeScenarioTicked(): bool
     {
@@ -884,7 +871,7 @@ class IntegrationsPage
     }
 
     /**
-     * 2026-11-04 12:40 +03: Task RC2 item 3, task 596. The active antibot driver (CaptchaDetector). Test seam.
+     * The active antibot driver (CaptchaDetector). Test seam.
      *
      * @return array{provider:string,name:string,class:string}
      */
@@ -894,7 +881,7 @@ class IntegrationsPage
     }
 
     /**
-     * 2026-11-04 12:40 +03: Task RC2 item 3, task 596. Active CAPTCHA add-ons that are not the driver. Test seam.
+     * Active CAPTCHA add-ons that are not the driver. Test seam.
      *
      * @return string[]
      */
@@ -908,7 +895,7 @@ class IntegrationsPage
         return self::smsCodeScenarioTicked();
     }
 
-    /** A reCAPTCHA add-on that is active and has a key pair saved (the Turnstile driver's own rule, ruling P3-R7). */
+    /** A reCAPTCHA add-on that is active and has a key pair saved. */
     protected function recaptchaBlocks(): bool
     {
         return \Tygh\Addons\Kwtsms\Antibot\TurnstileDriver::recaptchaBlocks(
@@ -917,7 +904,7 @@ class IntegrationsPage
         );
     }
 
-    /** The core low stock notification threshold (Settings > General). 2026-10-23 04:21 +03: Task A13, task 596. */
+    /** The core low stock notification threshold (Settings > General). */
     protected function lowStockThreshold(): int
     {
         return (int) \Tygh\Registry::get('settings.General.low_stock_threshold');
@@ -933,14 +920,14 @@ class IntegrationsPage
         return (string) \Tygh\Registry::get('addons.' . $id . '.status') === 'A';
     }
 
-    /** Installed (active or disabled). 2026-11-17 07:15 +03: Task M3.13, task 596. Test seam. */
+    /** Installed (active or disabled). Test seam. */
     protected function addonInstalled(string $id): bool
     {
         return (string) \Tygh\Registry::get('addons.' . $id . '.status') !== '';
     }
 
     /**
-     * The stored kwtsms switches (event id => receiver => on). 2026-11-17 07:15 +03: Task M3.13, task 596. Test seam.
+     * The stored kwtsms switches (event id => receiver => on). Test seam.
      *
      * @return array<string,array<string,bool>>
      */
@@ -951,7 +938,7 @@ class IntegrationsPage
 
     /**
      * SMS accepted since $since by event id (live and test sends, the accepted outcomes). One grouped read on
-     * idx_created_at. 2026-11-17 07:15 +03: Task M3.13, task 596. Test seam.
+     * idx_created_at. Test seam.
      *
      * @return array<string,int>
      */

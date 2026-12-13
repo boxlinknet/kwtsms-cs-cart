@@ -2,12 +2,10 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Auth/BackupFailureWatch.php
- * CREATED:   2026-11-05 11:18 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Counts the failed backup-code attempts of one account over an hour and raises the twofa_backup_guessing
  *            alert (bell, once per hour per account) when the count reaches THRESHOLD (10).
- * WHY:       Task M2.2b fix 1 (review I2, ruling: backup codes do not share the account-wide SMS lockout). The backup
+ * WHY: fix 1. The backup
  *            path is limited per address and account (OtpService::verifyWith, purpose 2fa_backup) and never locks the
  *            account; a guesser spread over many addresses is therefore made visible to the administrators instead.
  * USAGE:     $watch->failed($user_id);    // after a wrong or refused backup code; true when the alert was raised now

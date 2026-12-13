@@ -2,18 +2,16 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Orders/OrderSource.php
- * CREATED:   2026-10-21 01:55 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The few core reads the order SMS logic needs: an order, the child orders of a checkout, a profile phone,
  *            and who is doing the current request (area, controller, mode, user, vendor company).
- * WHY:       Task 1.9. Keeping them behind one small class lets the order hooks and the notifier run in unit tests
+ * WHY: Keeping them behind one small class lets the order hooks and the notifier run in unit tests
  *            with an in-memory double, and keeps the core calls (fn_get_order_info, fn_get_suborders_info) in one
  *            place. fn_get_suborders_info() reads only the orders table (no products, no taxes): cheap enough to
  *            call on every child status change of a checkout.
  * USAGE:     $orders = new OrderSource();
  *            $orders->order(12);  $orders->children(90);  $orders->profilePhone(7);  $orders->actor();
- *            2026-10-21 04:18 +03, Task 1.9 fix round 1 item 2, task 596: a session that cannot be read is logged at
+ *            a session that cannot be read is logged at
  *            error level (the actor is then a guest, user 0); new OrderSource($debug_log). Test seams (protected):
  *            sessionUserId(), runtime($key).
  * DEPENDS:   CS-Cart fn_get_order_info(), fn_get_suborders_info(), db_get_field(), Tygh\Registry,
@@ -28,7 +26,7 @@ use Tygh\Tygh;
 
 class OrderSource
 {
-    /** @var DebugLog|null 2026-10-21 04:18 +03: errors are logged (fix round 1 item 2), task 596 */
+    /** @var DebugLog|null errors are logged */
     private $log;
 
     public function __construct(?DebugLog $log = null)
@@ -80,7 +78,7 @@ class OrderSource
      * Who causes the current change: area (C storefront, A admin and API and CLI), dispatch controller and mode,
      * the session user, and the runtime vendor company (Multi-Vendor vendor panel; 0 otherwise).
      *
-     * 2026-11-15 18:12 +03: task 596 M3.6 fix round 1 (I1). auth_company_id is the signed-in user's OWN company (the
+     * M3.6. auth_company_id is the signed-in user's OWN company (the
      * session auth), 0 for a root administrator whatever vendor the company picker has selected, and for a guest, the
      * cron and the CLI. company_id stays the runtime (selected) company.
      *
@@ -92,7 +90,7 @@ class OrderSource
         try {
             $user_id = $this->sessionUserId();
         } catch (\Throwable $e) {
-            // 2026-10-21 04:18 +03: logged, no longer silent (fix round 1 item 2), task 596.
+            // logged, no longer silent.
             FailureLog::report($this->log, 'order_sms.actor_failed', $e);
         }
 
@@ -108,7 +106,7 @@ class OrderSource
 
     /**
      * The signed-in user's own company id (session auth), 0 when there is none or it cannot be read.
-     * 2026-11-15 18:12 +03: added as a test seam, task 596 M3.6 fix round 1 (I1).
+     * added as a test seam M3.6.
      */
     protected function authCompanyId(): int
     {
@@ -117,7 +115,7 @@ class OrderSource
 
             return isset($auth['company_id']) ? (int) $auth['company_id'] : 0;
         } catch (\Throwable $e) {
-            // 2026-11-15 18:16 +03: task 596 M3.6 fix round 1 (I1). Not logged again: the same session failure is
+            // M3.6. Not logged again: the same session failure is
             // already logged by sessionUserId() in actor(). 0 = never self_triggered, so the vendor is still texted.
             return 0;
         }
@@ -125,7 +123,7 @@ class OrderSource
 
     /**
      * The session auth array (user_id, company_id, ...), [] when there is no session. May throw.
-     * 2026-11-15 18:12 +03: the one session read of authCompanyId(), test seam, task 596 M3.6 fix round 1 (I1).
+     * the one session read of authCompanyId(), test seam M3.6.
      *
      * @return array<string,mixed>
      */
@@ -138,7 +136,7 @@ class OrderSource
 
     /**
      * The user id of the session, 0 for a guest, the cron and the CLI. May throw (a session store that is down).
-     * 2026-10-21 04:18 +03: split out of actor() as a test seam, task 596.
+     * split out of actor() as a test seam.
      */
     protected function sessionUserId(): int
     {
@@ -151,7 +149,7 @@ class OrderSource
 
     /**
      * A runtime value of the current request (controller, mode, company_id).
-     * 2026-10-21 04:18 +03: split out of actor() as a test seam, task 596.
+     * split out of actor() as a test seam.
      *
      * @return mixed
      */

@@ -2,12 +2,10 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Storefronts/SenderResolver.php
- * CREATED:   2026-10-22 14:53 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The Sender ID of a send: the storefront's own Sender ID when it has a usable one, else the global
  *            Sender ID of the Settings page.
- * WHY:       Phase 2 ruling P2-2 (SafatMall A2): a storefront can send under its own Sender ID. One that is no longer
+ * WHY:       Phase 2 ruling P2-2: a storefront can send under its own Sender ID. One that is no longer
  *            in the synced Sender ID list, or that kwtSMS banned (ERR008), falls back to the global Sender ID and
  *            raises the admin alert storefront_sender_invalid (bell and e-mail, once per storefront per 24 h), so a
  *            removed Sender ID never stops the shop's SMS.
@@ -80,7 +78,6 @@ class SenderResolver
 
     /**
      * Drops the per-request cache so the next forStorefront() resolves again (a Sender ID was banned mid-request).
-     * 2026-10-23 05:49 +03: added, Cleanup CA1-4 (A2 M1), task 596.
      */
     public function forget(): void
     {
@@ -115,7 +112,7 @@ class SenderResolver
     /**
      * The Sender ID stored for a storefront as it is ('' = none, use the global one), whether it is still usable or
      * not.
-     * 2026-10-22 16:12 +03: added for the Settings page (stale values are shown, not hidden), Task A3, task 596.
+     * added for the Settings page (stale values are shown, not hidden).
      */
     public function storedSender(int $storefront_id): string
     {

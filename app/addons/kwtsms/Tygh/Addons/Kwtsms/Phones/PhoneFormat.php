@@ -2,13 +2,11 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Phones/PhoneFormat.php
- * CREATED:   2026-10-24 15:29 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The one stored form of a customer phone: '+' and the digits of PhoneNormalizer::validateInput()
  *            (+96550123401). canonical() adds the plus to digits that are already known good; fromRaw() takes any
  *            typing and answers the canonical form, or '' when the input is not a mobile number.
- * WHY:       Task M1.5 (P3-27). The saved profile value (C3), the phone index, the code subject, ownerOf(), the
+ * WHY: The saved profile value, the phone index, the code subject, ownerOf(), the
  *            bypass session key and every rate-limit bucket must compare equal for "50123402", "+965 5012-3402" and
  *            the same number typed with Arabic digits, so they all go through this class.
  * USAGE:     PhoneFormat::canonical('96550123401');  PhoneFormat::fromRaw('5012 3402', '965');

@@ -1,7 +1,5 @@
 /*
 FILE:      js/addons/kwtsms/logs.js
-CREATED:   2026-10-21 06:00 +03
-TASK:      596
 AUTHOR:    kwtSMS
 WHAT:      Script of the kwtSMS Logs pages: the "Copy details for kwtSMS support" button (copies the read-only text box,
            says "Copied") and the rows-per-page select that applies the filter form at once.

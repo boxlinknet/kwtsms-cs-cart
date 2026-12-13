@@ -1,13 +1,11 @@
 /*
 FILE:      js/addons/kwtsms/turnstile.js
-CREATED:   2026-10-24 21:15 +03
-TASK:      596
 AUTHOR:    kwtSMS
 WHAT:      Renders the Cloudflare Turnstile widgets of the storefront: every .kwtsms-turnstile container (class
            cf-turnstile, attributes data-sitekey, data-action, data-language, data-theme) is rendered once with
            turnstile.render(), on page load and on every content that CS-Cart inserts later (AJAX popups, the login
            dialog, a checkout step). Cloudflare adds the hidden field cf-turnstile-response inside the form.
-WHY:       Task M1.7b (PRD 6.15). api.js is loaded with render=explicit, so nothing is rendered by Cloudflare's own scan
+WHY: (PRD 6.15). api.js is loaded with render=explicit, so nothing is rendered by Cloudflare's own scan
            and a widget in an AJAX-loaded form is not missed. The script may arrive after the page, so a short wait
            (at most 10 s) polls for window.turnstile; if it never arrives the form is refused by the server with the
            security-check message and no customer is let through.
@@ -40,7 +38,7 @@ DEPENDS:   Tygh and jQuery of the storefront (ce.commoninit), https://challenges
                 language: $el.attr('data-language') || 'en',
                 theme: $el.attr('data-theme') || 'auto'
             };
-            // 2026-10-25 03:10 +03: Task M1.8b fix round 1 (review item 2), task 596. Only the widget of the SMS code
+            // Only the widget of the SMS code
             // field sets a field name (data-response-field-name); every other widget keeps cf-turnstile-response.
             if ($el.attr('data-response-field-name')) {
                 options['response-field-name'] = $el.attr('data-response-field-name');

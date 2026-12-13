@@ -2,14 +2,12 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Security/RateLimiter.php
- * CREATED:   2026-10-23 19:51 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Atomic counters ("buckets") in ?:kwtsms_rate_limits (InnoDB): hit() counts in a fixed window with one
- *            statement that returns its own post-increment value (P3-18); claimStep() claims the next step of a
- *            sliding resend sequence with a compare-and-set (P3-19); undoStep() puts a claimed step back; lock(),
+ *            statement that returns its own post-increment value; claimStep() claims the next step of a
+ *            sliding resend sequence with a compare-and-set; undoStep() puts a claimed step back; lock(),
  *            lockedUntil(), reset() and prune() complete the set.
- * WHY:       Task M1.2 (SafatMall E1, rulings P3-18 and P3-19). A read-modify-write counter lets 20 parallel wrong-code
+ * WHY: A read-modify-write counter lets 20 parallel wrong-code
  *            submissions all pass the limit, and a "last sent" check lets two parallel requests both pass the resend
  *            wait. Here the database decides: the returned value of hit() is the caller's own, and exactly one of
  *            several parallel claimStep() calls wins.
@@ -19,7 +17,7 @@
  *            $claim = $limiter->claimStep('resend:register:+965XXXXXXXX', [60, 120, 300], 3600);
  *            //   ['ok' => bool, 'retry_after' => seconds, 'prev_hits' => int, 'prev_last_at' => int,
  *            //    'claimed_at' => int]
- *            // 2026-10-23 21:27 +03: Task M1.3 (M1.2 review), task 596. The undo passes claimed_at as the 4th
+ *            //. The undo passes claimed_at as the 4th
  *            // argument, so it never erases the claim of another request (3 arguments match the hit count only):
  *            $limiter->undoStep($bucket, $claim['prev_hits'], $claim['prev_last_at'], $claim['claimed_at']);
  *            //   e.g. the SMS was not sent
@@ -41,7 +39,7 @@ class RateLimiter
     public const MAX_BUCKET = 128;
 
     /**
-     * The atomic count of hit() (P3-18): the first hit inserts hits = 1; a later one adds 1, or restarts at 1 when the
+     * The atomic count of hit(): the first hit inserts hits = 1; a later one adds 1, or restarts at 1 when the
      * window passed (window_start <= now - window). LAST_INSERT_ID(expr) makes the new value readable on the same
      * connection with SELECT LAST_INSERT_ID(). The order of the two IF columns matters: hits is assigned before
      * window_start, and MariaDB evaluates the assignments left to right, so hits still sees the old window_start.
@@ -91,7 +89,7 @@ class RateLimiter
     /**
      * Counts one hit in the fixed window that started at the first hit of the bucket.
      *
-     * 2026-10-23 20:46 +03: Task M1.2 fix round 1 (minor 2), task 596. Fails closed: when the statement throws or
+     * Fails closed: when the statement throws or
      * LAST_INSERT_ID() comes back 0 (a query on an AUTO_INCREMENT table in between, a reconnect), the number of this
      * hit is unknown, so the call is logged (no bucket name, no address) and answers PHP_INT_MAX, which is over every
      * limit. It never reads as a first hit.
@@ -198,7 +196,7 @@ class RateLimiter
                 return $decision + ['claimed_at' => 0];
             }
             if ($this->swap($name, $row, $decision['prev_hits'] + 1, $now)) {
-                // 2026-10-23 20:46 +03: claimed_at, Task M1.2 fix round 1 (minor 1), task 596: undoStep() matches it.
+                // claimed_at: undoStep() matches it.
                 return $decision + ['claimed_at' => $now];
             }
         }
@@ -216,7 +214,7 @@ class RateLimiter
 
     /**
      * Puts a claimed step back (compare-and-set: only when nobody claimed a later step since).
-     * 2026-10-23 20:46 +03: Task M1.2 fix round 1 (minor 1), task 596. $claimed_at is the time the claim wrote
+     * $claimed_at is the time the claim wrote
      * (claimStep()['claimed_at']): the undo matches it as well as the hit count, so it can never erase the claim of
      * another request after a reset. Without it (null) only the hit count is matched, as before.
      */
@@ -234,7 +232,7 @@ class RateLimiter
     /**
      * Locks the bucket for $seconds from now (a later lock replaces an earlier one).
      */
-    // 2026-10-24 05:56 +03: Task M1.3 fix round 1 (I2, ruling P3-R4), task 596. $clear_count also resets the count and
+    // $clear_count also resets the count and
     // the window, so the count starts again when the lock ends (hits stay as they were by default).
     public function lock(string $bucket, int $seconds, bool $clear_count = false): void
     {
@@ -270,7 +268,7 @@ class RateLimiter
     /**
      * Deletes one chunk of buckets idle since before $before and not locked now.
      *
-     * 2026-10-23 20:46 +03: Task M1.2 fix round 1 (minor 3), task 596. $prefix limits the delete to bucket names
+     * $prefix limits the delete to bucket names
      * that start with it (tests prune only their own buckets); '' = every bucket, what the cron does.
      *
      * @return int Rows deleted; fewer than $limit means none are left
@@ -288,11 +286,10 @@ class RateLimiter
         return $this->run($sql . ' LIMIT ?i', array_merge($args, [max(1, $limit)]));
     }
 
-    // 2026-10-23 21:27 +03: pruneCodes() moved to Codes\OtpService (the code store), Task M1.3 (M1.2 review
-    // minor 7), task 596.
+    // pruneCodes() moved to Codes\OtpService (the code store) (M1.2 review
 
     /**
-     * 2026-11-16 23:47 +03: Task M3.19 (P3-76), task 596. Escapes a text for a LIKE pattern: a backslash, % and _ all
+     * Escapes a text for a LIKE pattern: a backslash, % and _ all
      * match themselves (the same escape prune() uses).
      */
     public static function likeEscape(string $s): string
@@ -301,7 +298,7 @@ class RateLimiter
     }
 
     /**
-     * 2026-11-16 23:47 +03: Task M3.19 (P3-76), task 596. Deletes the buckets whose name matches a LIKE pattern the
+     * Deletes the buckets whose name matches a LIKE pattern the
      * CALLER built (literal parts through likeEscape(), wildcards written as %), and not $except when given (a second
      * pattern, same rules: it removes the names of a longer subject that happen to match the first). A pattern that
      * is empty or starts with a wildcard is refused (0 rows): it would reach every bucket. Never reads the table.

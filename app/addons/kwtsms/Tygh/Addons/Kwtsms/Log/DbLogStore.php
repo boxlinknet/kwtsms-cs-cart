@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Log/DbLogStore.php
- * CREATED:   2026-10-20 21:29 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      LogStoreInterface on the real tables kwtsms_messages, kwtsms_attempts and kwtsms_debug_log
  *            through CS-Cart's database layer.
@@ -11,21 +9,19 @@
  *            newest-first on the created_at index with LIMIT, every filter comes from a fixed key map
  *            (Log\Schema) with typed placeholders, the list never selects the raw request and response,
  *            and deletes are either by id or by age in chunks of 5000 (PRD 6.8, 10).
- * USAGE:     $store = new DbLogStore();  (wired in Task 1.6; used by MessageLog, AttemptLog, DebugLog)
- *            2026-10-21 01:00 +03: also BulkLogStoreInterface: insertMany() (one INSERT per 500 rows; it returns
- *            every id: the first id of each INSERT plus k times @@auto_increment_increment, 2026-10-21 01:43 +03;
- *            "ids consecutive" was wrong, fixed 2026-10-21 08:35 +03, cleanup item 8) and
+ * USAGE:     $store = new DbLogStore();
+ *            also BulkLogStoreInterface: insertMany() (one INSERT per 500 rows; it returns
+ *            every id: the first id of each INSERT plus k times @@auto_increment_increment,
+ *            "ids consecutive" was wrong, fixed) and
  *            countAttemptsByPhone() (the abuse-cap counts of a whole send in one grouped query on the
- *            (phone, created_at) index; countAttemptsByPhoneSql() is its text for EXPLAIN), Task 1.6 fix round 1,
- *            task 596.
- *            2026-10-21 12:02 +03: updateMany() writes rows in place (the cap reservations, ruling R41), task 596.
+ *            (phone, created_at) index; countAttemptsByPhoneSql() is its text for EXPLAIN),
+ *            updateMany() writes rows in place.
  *            $store->select(Schema::MESSAGES, ['status' => 'failed', 'created_from' => $t], 50, 0);
  *            $store->selectSql(...) and countSql(...) return the final SQL text, for EXPLAIN/ANALYZE only.
- *            2026-10-21 05:46 +03: also AdminLogStoreInterface (the Logs page and the order SMS tab: page(), horizon(),
+ *            also AdminLogStoreInterface (the Logs page and the order SMS tab: page(), horizon(),
  *            countClearable(), deleteChunk(), truncate(), attemptsForOrder() and their SQL text), the "text" and
  *            messages "phone" filters, and the audit rows of a clear kept by pruneChunk() / deleteOlderThan() on the
  *            debug table until they are 365 days old; new DbLogStore($clock) takes a clock for that age (tests),
- *            Task 1.14, task 596.
  * DEPENDS:   CS-Cart core: db_query(), db_get_array(), db_get_row(), db_get_field(), db_quote(),
  *            Tygh\Registry (config.table_prefix); Log\Schema, Log\LogStoreInterface.
  */
@@ -34,8 +30,8 @@ namespace Tygh\Addons\Kwtsms\Log;
 
 use Tygh\Registry;
 
-// 2026-10-21 05:46 +03: AdminLogStoreInterface added (Logs page, order SMS tab), Task 1.14, task 596.
-// 2026-11-06 22:05 +03: FailureCountStoreInterface added (the send-failure spike count), Task M2.11, task 596.
+// AdminLogStoreInterface added (Logs page, order SMS tab).
+// FailureCountStoreInterface added (the send-failure spike count).
 class DbLogStore implements
     LogStoreInterface,
     BulkLogStoreInterface,
@@ -46,18 +42,17 @@ class DbLogStore implements
     /** deleteOlderThan() stops after this many statements; the caller can call again. */
     private const MAX_CHUNKS = 1000;
 
-    /** Rows per multi-row INSERT and phones per grouped count (2026-10-21 01:00 +03, task 596). */
+    /** Rows per multi-row INSERT and phones per grouped count. */
     private const BULK_CHUNK = 500;
 
-    /** @var int|null @@auto_increment_increment of this connection (2026-10-21 01:43 +03, task 596) */
+    /** @var int|null @@auto_increment_increment of this connection */
     private $auto_increment_step = null;
 
-    /** @var callable|null the current Unix time (2026-10-21 05:46 +03, Task 1.14: the audit row age), task 596 */
+    /** @var callable|null the current Unix time */
     private $clock;
 
     /**
-     * 2026-10-21 05:46 +03: optional clock, used only for the age of an audit row in pruneChunk() (tests pass one),
-     * Task 1.14, task 596.
+     * optional clock, used only for the age of an audit row in pruneChunk() (tests pass one),
      *
      * @param callable|null $clock Returns the current Unix time; null = time()
      */
@@ -92,11 +87,11 @@ class DbLogStore implements
     }
 
     /**
-     * 2026-10-21 01:00 +03: one statement for many rows (Task 1.6 review, N+1), task 596. Rows longer than
+     * one statement for many rows. Rows longer than
      * BULK_CHUNK go in several statements.
-     * 2026-10-21 01:43 +03: returns every id: the first id of each statement plus k times @@auto_increment_increment
-     * (read once per request; a Galera or multi-source cluster sets it above 1), fix round 2, item C, task 596.
-     * 2026-10-21 13:42 +03: reworded, cleanup 2 item 9, task 596. The ids are computed, not read back: the first id
+     * returns every id: the first id of each statement plus k times @@auto_increment_increment
+     * (read once per request; a Galera or multi-source cluster sets it above 1), item C.
+     * reworded, cleanup 2 item 9. The ids are computed, not read back: the first id
      * the statement generated plus k times the step, which autoIncrementStep() reads BEFORE the INSERT. That equals
      * the stored ids only for the rows of ONE multi-row INSERT under InnoDB's consecutive lock mode
      * (innodb_autoinc_lock_mode 0 or 1); this method does not check the mode or read the ids back, and the ids of two
@@ -127,9 +122,9 @@ class DbLogStore implements
                 }
                 $clean[] = $values;
             }
-            // 2026-10-21 08:25 +03: the increment is read BEFORE the INSERT (it was after): a throw in this read used
+            // the increment is read BEFORE the INSERT (it was after): a throw in this read used
             // to leave the rows written and AttemptLog::recordMany() then recorded them again one by one (duplicate
-            // attempt rows); now a throw here means nothing was written, cleanup item 1, task 596.
+            // attempt rows); now a throw here means nothing was written.
             $step = $this->autoIncrementStep();
             $first = $this->runInsertMany($name, $clean);
             if ($first < 1) {
@@ -144,7 +139,7 @@ class DbLogStore implements
     }
 
     /**
-     * One multi-row INSERT; the first id it generated. 2026-10-21 01:43 +03: seam, task 596.
+     * One multi-row INSERT; the first id it generated. seam.
      *
      * @param array<int,array<string,mixed>> $rows
      */
@@ -155,7 +150,6 @@ class DbLogStore implements
 
     /**
      * The server's auto_increment_increment, read once per request (1 when it cannot be read).
-     * 2026-10-21 01:43 +03: added, task 596.
      */
     protected function autoIncrementStep(): int
     {
@@ -168,9 +162,9 @@ class DbLogStore implements
     }
 
     /**
-     * 2026-10-21 12:02 +03: rows written in place, one INSERT ... ON DUPLICATE KEY UPDATE per 500 rows keyed by the
+     * rows written in place, one INSERT ... ON DUPLICATE KEY UPDATE per 500 rows keyed by the
      * primary key (the only unique key of the log tables), so the cap reservations of a whole send are finished in one
-     * statement (ruling R41), task 596. Column names come from Schema, never from the caller.
+     * statement. Column names come from Schema, never from the caller.
      *
      * @throws \RuntimeException
      */
@@ -220,8 +214,7 @@ class DbLogStore implements
     }
 
     /**
-     * 2026-10-21 01:00 +03: the cap counts of every number of a send in one query per 500 numbers (Task 1.6 review,
-     * N+1), task 596.
+     * the cap counts of every number of a send in one query per 500 numbers ( review,
      *
      * @throws \RuntimeException
      */
@@ -303,7 +296,7 @@ class DbLogStore implements
     }
 
     /**
-     * 2026-11-06 22:05 +03: Task M2.11 (P3-57), task 596. Send failures since $from: outcome failed or rejected;
+     * Send failures since $from: outcome failed or rejected;
      * unknown but not a cap reservation; deferred with the reason gateway_unreachable or suspended (the text before
      * the first colon). Three counts added up, each a range of idx_outcome_created_at.
      *
@@ -321,7 +314,6 @@ class DbLogStore implements
 
     /**
      * The exact query of countFailures() as SQL text (EXPLAIN / ANALYZE only).
-     * 2026-11-06 22:05 +03: Task M2.11, task 596.
      *
      * @param string[] $exclude_events
      */
@@ -342,7 +334,7 @@ class DbLogStore implements
         $from = max(0, $from);
         $table = '?:' . Schema::table(Schema::ATTEMPTS);
 
-        // 2026-11-06 22:21 +03: Task M2.11, task 596. Three counts added up, one per outcome group, instead of one OR
+        // Three counts added up, one per outcome group, instead of one OR
         // over the three: each is a range of idx_outcome_created_at (outcome, created_at). The single OR query made the
         // optimizer read the whole table once 200,000 rows fell into the window (1.3 s on kwtsms_perf, ANALYZE); the
         // sum of three ranges took 135 ms at 120,000 failures in 15 minutes and 0.5 ms at the seeded volume.
@@ -381,8 +373,7 @@ class DbLogStore implements
     }
 
     /**
-     * 2026-10-20 22:17 +03: a result that is not an array of rows throws instead of reading as "no rows"
-     * (Task 1.4 fix round 1, task 596).
+     * a result that is not an array of rows throws instead of reading as "no rows"
      *
      * @throws \RuntimeException
      */
@@ -397,8 +388,8 @@ class DbLogStore implements
     }
 
     /**
-     * 2026-10-20 22:17 +03: a result that is not a number throws instead of reading as 0. A failed count read
-     * as 0 would make the abuse caps (AttemptLog::countRecent) skip themselves (Task 1.4 fix round 1, task 596).
+     * a result that is not a number throws instead of reading as 0. A failed count read
+     * as 0 would make the abuse caps (AttemptLog::countRecent) skip themselves.
      *
      * @throws \RuntimeException
      */
@@ -468,12 +459,12 @@ class DbLogStore implements
 
     /**
      * One statement of deleteOlderThan(), for a caller that keeps its own clock (Cron\CronRunner, prune_logs).
-     * 2026-10-21 01:56 +03: split out of deleteOlderThan(), Task 1.7 fix round 1 item 5, task 596.
+     * split out of deleteOlderThan().
      */
     public function pruneChunk(string $table, int $timestamp, int $chunk = self::DELETE_CHUNK): int
     {
-        // 2026-10-21 05:46 +03: on the debug table an audit row of a clear (AUDIT_ACTION) is kept until it is 365 days
-        // old, whatever retention asks for (PRD 6.8: immune to retention under 365 days), Task 1.14 carry, task 596.
+        // on the debug table an audit row of a clear (AUDIT_ACTION) is kept until it is 365 days
+        // old, whatever retention asks for (PRD 6.8: immune to retention under 365 days) carry.
         if ($table === Schema::DEBUG) {
             return (int) db_query(
                 'DELETE FROM ?:' . Schema::table($table)
@@ -493,10 +484,9 @@ class DbLogStore implements
         );
     }
 
-    // ------------------------------------------------------------------ AdminLogStoreInterface (Task 1.14)
+    // ------------------------------------------------------------------ AdminLogStoreInterface
 
     /**
-     * 2026-10-21 05:46 +03: added, Task 1.14, task 596.
      *
      * @throws \RuntimeException
      */
@@ -510,15 +500,13 @@ class DbLogStore implements
         return $rows;
     }
 
-    /** 2026-10-21 05:46 +03: added, Task 1.14, task 596. */
     public function pageSql(string $table, array $filters, int $limit, int $offset, bool $ascending = false): string
     {
         return $this->prefixed(db_quote(...$this->selectArguments($table, $filters, $limit, $offset, $ascending)));
     }
 
     /**
-     * 2026-10-21 05:46 +03: one index-only read of the created_at index (the $rows-th newest entry of the period),
-     * Task 1.14, task 596.
+     * one index-only read of the created_at index (the $rows-th newest entry of the period),
      */
     public function horizon(string $table, ?int $from, ?int $to, int $rows): ?int
     {
@@ -530,7 +518,7 @@ class DbLogStore implements
         return (int) $value;
     }
 
-    /** 2026-10-21 05:46 +03: the SQL text of horizon(), Task 1.14, task 596. */
+    /** the SQL text of horizon(). */
     public function horizonSql(string $table, ?int $from, ?int $to, int $rows): string
     {
         return $this->prefixed(db_quote(...$this->horizonArguments($table, $from, $to, $rows)));
@@ -558,7 +546,6 @@ class DbLogStore implements
     }
 
     /**
-     * 2026-10-21 05:46 +03: added, Task 1.14, task 596.
      *
      * @throws \RuntimeException
      */
@@ -573,7 +560,7 @@ class DbLogStore implements
     }
 
     /**
-     * 2026-10-21 05:46 +03: the SQL text of countClearable(), Task 1.14, task 596.
+     * the SQL text of countClearable().
      *
      * @param array<string,mixed> $filters
      */
@@ -589,9 +576,9 @@ class DbLogStore implements
      */
     private function countClearableArguments(string $table, array $filters): array
     {
-        // 2026-10-21 06:31 +03: on the debug table "every row but the audit rows" is counted as two counts (all rows of
+        // on the debug table "every row but the audit rows" is counted as two counts (all rows of
         // the filter, minus its audit rows found through idx_action): a single COUNT with action <> ... reads every row
-        // of the period (2M rows: seconds), the two counts read indexes only (ruling R35 evidence), task 596.
+        // of the period (2M rows: seconds), the two counts read indexes only.
         if ($table === Schema::DEBUG) {
             $where = $this->where($table, $filters);
 
@@ -610,7 +597,6 @@ class DbLogStore implements
         ];
     }
 
-    /** 2026-10-21 05:46 +03: added, Task 1.14, task 596. */
     public function deleteChunk(string $table, array $filters, int $chunk = self::DELETE_CHUNK): int
     {
         return (int) db_query(
@@ -636,10 +622,10 @@ class DbLogStore implements
     }
 
     /**
-     * 2026-10-21 05:46 +03: PRD 6.8 "full clear uses TRUNCATE". On the debug table the audit rows are read first and
+     * PRD 6.8 "full clear uses TRUNCATE". On the debug table the audit rows are read first and
      * written back with their own ids (they are few: one per clear); a write-back that fails puts them in the PHP
-     * error log and throws, so the caller reports it. Task 1.14, task 596.
-     * 2026-10-21 08:11 +03, fix round 1: TRUNCATE resets AUTO_INCREMENT, and attempts keep pointing at message ids
+     * error log and throws, so the caller reports it.
+     * TRUNCATE resets AUTO_INCREMENT, and attempts keep pointing at message ids
      * (retry_of at attempt ids, outbox contexts at both): a new row with an old id would show or resend another
      * customer's text. The next id is read before the TRUNCATE and set again after it (item 1). The audit rows go to
      * the PHP error log before the TRUNCATE, so a fatal error before their write-back cannot lose them silently
@@ -664,9 +650,9 @@ class DbLogStore implements
             }
         }
         db_query('TRUNCATE TABLE ?:' . $name);
-        // 2026-10-21 08:39 +03: the id counter as it was, right after the TRUNCATE and before the audit write-back,
-        // so the instant in which another request could take a low id is one statement long (fix round 2, item 3;
-        // the explicit audit ids below the counter are fine), task 596.
+        // the id counter as it was, right after the TRUNCATE and before the audit write-back,
+        // so the instant in which another request could take a low id is one statement long (
+        // the explicit audit ids below the counter are fine).
         db_query('ALTER TABLE ?:' . $name . ' AUTO_INCREMENT = ?i', $next);
         if ($audit !== []) {
             $written = 0;
@@ -679,8 +665,8 @@ class DbLogStore implements
                 throw new \RuntimeException('Could not write back the audit rows of ' . $name);
             }
         }
-        // 2026-10-21 08:11 +03: the id counter as it was (fix round 1, item 1), task 596. 2026-10-21 08:39 +03: set
-        // above (fix round 2, item 3); checked here, after the write-back.
+        // the id counter as it was. set
+        // above; checked here, after the write-back.
         if ($this->nextId($table) < $next) {
             error_log('kwtsms: AUTO_INCREMENT of ' . $name . ' not restored to ' . $next . ' after TRUNCATE');
             throw new \RuntimeException('Could not restore the id counter of ' . $name);
@@ -690,9 +676,9 @@ class DbLogStore implements
     }
 
     /**
-     * 2026-10-21 08:11 +03: the id the next insert gets: the AUTO_INCREMENT this connection sees (SHOW CREATE TABLE,
+     * the id the next insert gets: the AUTO_INCREMENT this connection sees (SHOW CREATE TABLE,
      * which also answers for a TEMPORARY table of the same name, where information_schema does not), never below
-     * MAX(id) + 1. Fix round 1, item 1, task 596.
+     * MAX(id) + 1. Fix round 1.
      */
     private function nextId(string $table): int
     {
@@ -710,8 +696,8 @@ class DbLogStore implements
     }
 
     /**
-     * 2026-10-21 05:46 +03: the order SMS tab (PRD 6.8): attempts of the order, of its parent, and of the children of
-     * the order when it is a checkout, through idx_order_id and idx_parent_order_id. Task 1.14, task 596.
+     * the order SMS tab (PRD 6.8): attempts of the order, of its parent, and of the children of
+     * the order when it is a checkout, through idx_order_id and idx_parent_order_id.
      *
      * @throws \RuntimeException
      */
@@ -728,7 +714,7 @@ class DbLogStore implements
         return $rows;
     }
 
-    /** 2026-10-21 05:46 +03: the SQL text of attemptsForOrder(), Task 1.14, task 596. */
+    /** the SQL text of attemptsForOrder(). */
     public function attemptsForOrderSql(int $order_id, int $parent_id, int $limit): string
     {
         return $this->prefixed(db_quote(...$this->orderArguments($order_id, $parent_id, $limit)));
@@ -753,7 +739,6 @@ class DbLogStore implements
     /**
      * The LIKE pattern of a text filter: the text anywhere, its %, _ and backslash taken literally (PRD 10:
      * addcslashes($q, '%_\\')); bound with ?s, never ?l (which doubles the backslash once more).
-     * 2026-10-21 05:46 +03: added, Task 1.14, task 596.
      */
     public static function likePattern(string $text): string
     {
@@ -767,8 +752,8 @@ class DbLogStore implements
 
     /**
      * Test messages of the last window that hold credits in the kwtSMS queue (PRD 6.13 test-mode notice): how many,
-     * and the points they were charged. A range of the created_at index. 2026-10-21 01:56 +03: moved here from
-     * ServiceProvider, Task 1.7 fix round 1 item 10, task 596.
+     * and the points they were charged. A range of the created_at index. moved here from
+     * ServiceProvider.
      *
      * @param int $since Unix time the window starts at
      *
@@ -833,15 +818,15 @@ class DbLogStore implements
         );
         $list = '`' . implode('`, `', $columns) . '`';
 
-        // 2026-10-20 21:30 +03: with no filter, or only a created_at range, the page is read straight off
+        // with no filter, or only a created_at range, the page is read straight off
         // idx_created_at (backwards, no filesort). Left to itself the optimizer scans the table and sorts it
-        // up to a few thousand rows (ANALYZE FORMAT=JSON, task 596); any other filter keeps the optimizer's
+        // up to a few thousand rows; any other filter keeps the optimizer's
         // choice, because (status, created_at), (company_id, created_at) and friends serve those.
         $hint = array_diff(array_keys($filters), ['created_from', 'created_to']) === []
             ? ' FORCE INDEX (`idx_created_at`)'
             : '';
 
-        // 2026-10-21 05:46 +03: oldest first on request (the Logs page sort, Task 1.14), task 596.
+        // oldest first on request.
         $direction = $ascending ? 'ASC' : 'DESC';
 
         return [
@@ -894,16 +879,14 @@ class DbLogStore implements
             } elseif ($key === 'order') {
                 $parts[] = db_quote('(`order_id` = ?i OR `parent_order_id` = ?i)', $value, $value);
             } elseif ($key === 'text') {
-                // 2026-10-21 05:46 +03: a LIKE on the text columns of the table, the pattern escaped (Task 1.14),
-                // task 596.
+                // a LIKE on the text columns of the table, the pattern escaped,
                 $like = [];
                 foreach (Schema::textColumns($table) as $column) {
                     $like[] = db_quote('`' . $column . '` LIKE ?s', self::likePattern((string) $value));
                 }
                 $parts[] = '(' . implode(' OR ', $like) . ')';
             } elseif ($key === 'phone' && Schema::hasPhoneLookup($table)) {
-                // 2026-10-21 05:46 +03: messages to a number, through the indexed kwtsms_attempts.phone (Task 1.14),
-                // task 596.
+                // messages to a number, through the indexed kwtsms_attempts.phone,
                 $parts[] = db_quote(
                     '`message_id` IN (SELECT `message_id` FROM ?:' . Schema::table(Schema::ATTEMPTS)
                     . ' WHERE `phone` = ?s AND `message_id` > 0)',

@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Templates/TemplateRepository.php
- * CREATED:   2026-10-20 23:11 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Storage of the SMS templates (tables kwtsms_templates and kwtsms_template_descriptions): picks the
  *            text for an event, receiver and language with the PRD 6.4 fallback, lists one row per order status
@@ -23,7 +21,7 @@
  *            $repo->save($id, 'en', $body, $confirm_unknown)
  *                -> ['saved' => bool, 'reason' => ''|'unknown_placeholders'|'not_found'|'too_long'|'bad_language',
  *                    'body' => cleaned body, 'removed' => ['<b>', ...], 'unknown' => ['{typo}', ...]]
- *                The body is stored by MessageCleaner::cleanForStorage() (ruling R18: cleaning happens once, at
+ *                The body is stored by MessageCleaner::cleanForStorage() (: cleaning happens once, at
  *                send; typed backslash-n stays as typed and is decoded there), CRLF folded to LF, characters
  *                above U+FFFF removed (the connection is 3-byte utf8), at most 5000 characters. An unknown
  *                placeholder needs $confirm_unknown. An emptied body is saved: the next fallback answers.
@@ -36,7 +34,7 @@
  *            $repo->rowsForUi()                 -> rows for the Templates page (see rowsForUi())
  *            $repo->ensureTemplate($event_id, $receiver) -> template_id, created when missing
  *            TemplateRepository::removedCharacters($input, $stored) -> what cleaning took out, as a list of runs
- *            2026-10-22 14:53 +03, Task A2, task 596: resolve(), ensureTemplate(), rowsForUi() and resolveSql() take a
+ *            resolve(), ensureTemplate(), rowsForUi() and resolveSql() take a
  *            trailing $storefront_id = 0; the answer of resolve() also
  *            carries storefront_id. Order P2-3: per language, the storefront's text (exact, family) then the
  *            all-storefronts text (exact, family); the default language only after both.
@@ -71,8 +69,8 @@ class TemplateRepository
     /**
      * The hot query (one per SMS): the candidate templates of a receiver in the candidate languages.
      * Uses the unique key (event_id, receiver, storefront_id) and the primary key (template_id, lang_code).
-     * 2026-10-22 14:53 +03: storefront_id selected and filtered (IN the storefront and 0 = all storefronts), the
-     * key is uniq_event_receiver_sf; Task A2 (P2-3), task 596.
+     * storefront_id selected and filtered (IN the storefront and 0 = all storefronts), the
+     * key is uniq_event_receiver_sf.
      */
     private const RESOLVE_SQL = 'SELECT t.template_id, t.event_id, t.storefront_id, d.lang_code, d.body'
         . ' FROM ?:kwtsms_templates AS t'
@@ -86,8 +84,7 @@ class TemplateRepository
     private $default_lang;
 
     /**
-     * @var array<string,EventDeclaration> Declared events, for their Templates rows (2026-10-22 17:12 +03, Task A4,
-     *                                     task 596)
+     * @var array<string,EventDeclaration> Declared events, for their Templates rows,
      */
     private $declared = [];
 
@@ -101,7 +98,7 @@ class TemplateRepository
     }
 
     /**
-     * 2026-10-22 17:12 +03: Task A4, task 596. The declared events (EventsSchemaExtender::declarations()): their
+     * The declared events (EventsSchemaExtender::declarations()): their
      * placeholders
      * become known to Defaults (no "unknown placeholder" for {tracking}) and rowsForUi() lists their rows.
      *
@@ -122,9 +119,9 @@ class TemplateRepository
     /**
      * The text to send for an event, receiver and language, or null when no template has one.
      *
-     * 2026-10-22 14:53 +03: $storefront_id added; the answer carries storefront_id, the row that answered (0 = the
+     * $storefront_id added; the answer carries storefront_id, the row that answered (0 = the
      * all-storefronts text). Order P2-3: for each language (the message language, then the store default), the
-     * storefront's own text (exact event, then family) before the all-storefronts text. Task A2, task 596.
+     * storefront's own text (exact event, then family) before the all-storefronts text.
      *
      * @return array{body:string,fallback:string,template_id:int,event_id:string,lang:string,storefront_id:int}|null
      */
@@ -153,13 +150,13 @@ class TemplateRepository
     {
         list($events, $langs) = $this->candidates($event_id, $lang);
 
-        // 2026-10-22 14:53 +03: $storefront_id added (ruling R2), task A2, task 596.
+        // $storefront_id added.
         return $this->quote(self::RESOLVE_SQL, $receiver, $events, self::storefrontIds($storefront_id), $langs);
     }
 
     /**
-     * 2026-10-22 14:53 +03: the storefront ids a lookup may answer from, most specific first: the storefront, then 0
-     * (all storefronts). Task A2, task 596.
+     * the storefront ids a lookup may answer from, most specific first: the storefront, then 0
+     * (all storefronts).
      *
      * @return array<int,int>
      */
@@ -281,7 +278,7 @@ class TemplateRepository
      */
     public function ensureTemplate(string $event_id, string $receiver, int $storefront_id = 0): int
     {
-        // 2026-10-22 14:53 +03: per storefront (0 = all storefronts), Task A2, task 596.
+        // per storefront (0 = all storefronts).
         $storefront_id = max(0, $storefront_id);
         db_query('INSERT IGNORE INTO ?:kwtsms_templates ?e', [
             'event_id' => $event_id,
@@ -318,8 +315,7 @@ class TemplateRepository
     {
         $started = microtime(true);
         $templates = [];
-        // 2026-10-22 14:53 +03: only the rows of the asked storefront (0 = the all-storefronts texts, as in 1.0.0),
-        // Task A2, task 596.
+        // only the rows of the asked storefront (0 = the all-storefronts texts, as in 1.0.0),
         $found = (array) db_get_array(
             'SELECT template_id, event_id, receiver, updated_at FROM ?:kwtsms_templates WHERE storefront_id = ?i',
             max(0, $storefront_id)
@@ -375,23 +371,23 @@ class TemplateRepository
             $rows[] = $row(Defaults::EVENT_PLACED, $receiver, 'placed', '', '');
         }
         if (fn_allowed_for('MULTIVENDOR')) {
-            // 2026-10-22 22:24 +03: Task A8, task 596. The vendor's new-order SMS (receiver V of
+            // The vendor's new-order SMS (receiver V of
             // kwtsms.order_placed), a placed row.
             $rows[] = $row(Defaults::EVENT_PLACED, Defaults::RECEIVER_VENDOR, 'placed', '', '');
             $rows[] = $row(Defaults::EVENT_PLACED_MULTI, Defaults::RECEIVER_CUSTOMER, 'placed_multi', '', '');
-            // 2026-10-21 03:14 +03: the administrator's one SMS per checkout is sent from this template
-            // (OrderNotifier, receiver A), so the Templates page lists it too. Task 1.12, task 596.
+            // the administrator's one SMS per checkout is sent from this template
+            // (OrderNotifier, receiver A), so the Templates page lists it too.
             $rows[] = $row(Defaults::EVENT_PLACED_MULTI, Defaults::RECEIVER_ADMIN, 'placed_multi', '', '');
         }
         foreach ($receivers as $receiver) {
             $rows[] = $row(Defaults::EVENT_STATUS, $receiver, 'generic', '', '');
         }
-        // 2026-11-15 01:51 +03: Task M3.6 (B6, P3-67), task 596. The vendor's one status text (the family text, used by
+        // The vendor's one status text (the family text, used by
         // every order status; no per-status vendor rows), Multi-Vendor only.
         if (fn_allowed_for('MULTIVENDOR')) {
             $rows[] = $row(Defaults::EVENT_STATUS, Defaults::RECEIVER_VENDOR, 'generic', '', '');
         }
-        // 2026-10-29 00:02 +03: Task M1.11s item 1 (SafatMall note 1), task 596. Was DESCR_SL (the CONTENT language):
+        // Was DESCR_SL (the CONTENT language):
         // an English admin whose content language was Arabic read the event and status names in Arabic. The labels
         // follow the admin INTERFACE language (CART_LANGUAGE); the per-language body tabs are separate.
         $lang = $status_lang ?? (defined('CART_LANGUAGE') ? (string) CART_LANGUAGE : $this->defaultLang());
@@ -406,12 +402,12 @@ class TemplateRepository
                 );
             }
         }
-        // 2026-10-22 17:12 +03: Task A4, task 596. The rows of the declared events (kind declared), in declaration
+        // The rows of the declared events (kind declared), in declaration
         // order and
         // receiver order; only the receivers that have an SMS column (V therefore only in Multi-Vendor). `group` is
         // the language variable of the heading ('' = the shared "Other events" one).
         $sms = $this->smsReceivers();
-        // 2026-11-12 07:40 +03: Task M3.1 (B1), task 596. While rma has declared return-status events with an SMS
+        // While rma has declared return-status events with an SMS
         // column, the family text (rma.status_changed, used by every status without a text of its own, custom
         // statuses included) gets generic rows of its own for the receivers those events have, ahead of them.
         $return_receivers = [];
@@ -425,7 +421,7 @@ class TemplateRepository
         }
         $return_names = null;
         $family_done = false;
-        // 2026-11-14 13:26 +03: Task M3.4 (B4), task 596. The same for the gift certificate status family
+        // The same for the gift certificate status family
         // (gift_certificates.gift_certificate.status_changed, receiver C): a generic row ahead of the first status row.
         $gift_receivers = [];
         foreach ($this->declared as $event_id => $decl) {
@@ -443,7 +439,7 @@ class TemplateRepository
                 continue;
             }
             if (strpos($event_id, Defaults::EVENT_RMA . '.') === 0 && !$family_done) {
-                // 2026-11-13 21:20 +03: M3.1 fix round 1 (review Minor 1), task 596. The family rows open the
+                // M3.1. The family rows open the
                 // Returns group, just ahead of the first return status row.
                 $family_done = true;
                 foreach (['C', 'A', 'V'] as $family_receiver) {
@@ -477,7 +473,7 @@ class TemplateRepository
                 }
             }
             $label = $this->eventLabel($event_id, $lang);
-            // 2026-11-14 13:26 +03: Task M3.4 (B4), task 596. A gift certificate status row is named by the status.
+            // A gift certificate status row is named by the status.
             if (strpos($event_id, Defaults::EVENT_GIFT . '.') === 0) {
                 $gift_names = $gift_names ?? $this->giftStatuses($lang);
                 $code = strtoupper(substr($event_id, strlen(Defaults::EVENT_GIFT) + 1));
@@ -485,7 +481,7 @@ class TemplateRepository
                     '[status]' => $gift_names[$code] ?? $code,
                 ], $lang);
             }
-            // 2026-11-12 07:40 +03: Task M3.1 (B1), task 596. A return-status row is named by the status.
+            // A return-status row is named by the status.
             if (strpos($event_id, Defaults::EVENT_RMA . '.') === 0) {
                 $return_names = $return_names ?? $this->returnStatuses($lang);
                 $code = strtoupper(substr($event_id, strlen(Defaults::EVENT_RMA) + 1));
@@ -499,13 +495,13 @@ class TemplateRepository
                 }
                 $declared_row = $row($event_id, $receiver, 'declared', '', $label);
                 $declared_row['group'] = $decl->group();
-                // 2026-10-22 20:28 +03: Task A6 fix round 1 (P2-R12), task 596. The antibot scenario a public-form
+                // The antibot scenario a public-form
                 // row needs.
                 $declared_row['public_form'] = $decl->publicForm();
                 $rows[] = $declared_row;
             }
         }
-        // 2026-10-24 12:33 +03: Task M1.4 (SafatMall G2, H2), task 596. The two code and security texts, last, kind
+        // The two code and security texts, last, kind
         // code, under the heading "Codes and security". They have no notification switch (CodeSender sends them,
         // the Settings of the code features decide), so the page shows their state read-only.
         foreach (Defaults::CODE_EVENTS as $event_id) {
@@ -520,7 +516,6 @@ class TemplateRepository
 
     /**
      * Event id => receivers that carry the SMS transport in the merged events schema (a test replaces this).
-     * 2026-10-22 17:12 +03: Task A4, task 596.
      *
      * @return array<string,string[]>
      */
@@ -544,11 +539,11 @@ class TemplateRepository
 
     /**
      * The name of an event for the row label: its notification name when the language variable exists, else the event
-     * id (a test replaces this). 2026-10-22 17:12 +03: Task A4, task 596.
+     * id (a test replaces this).
      */
     protected function eventLabel(string $event_id, string $lang): string
     {
-        // 2026-10-22 18:00 +03: Task A5, task 596. The add-on's own name for a core event it ships (Order updated,
+        // The add-on's own name for a core event it ships (Order updated,
         // Shipment
         // created) comes first: core's names ("Order was updated", "Products were shipped") describe the mail.
         $own_name = 'kwtsms.templates.event.' . $event_id;
@@ -569,8 +564,7 @@ class TemplateRepository
     }
 
     /**
-     * The return statuses of the store as code => name (rma only; [] when they cannot be read). 2026-11-12 07:40 +03:
-     * Task M3.1 (B1), task 596.
+     * The return statuses of the store as code => name (rma only; [] when they cannot be read).
      *
      * @return array<string,string>
      */
@@ -590,8 +584,7 @@ class TemplateRepository
     }
 
     /**
-     * The gift certificate statuses of the store as code => name ([] when they cannot be read). 2026-11-14 13:26 +03:
-     * Task M3.4 (B4), task 596.
+     * The gift certificate statuses of the store as code => name ([] when they cannot be read).
      *
      * @return array<string,string>
      */
@@ -824,7 +817,6 @@ class TemplateRepository
      * Removes the description of one language of one template (a storefront text going back to the all-storefronts
      * text).
      * Only that one (template_id, lang_code) row; the template row and the other languages stay.
-     * 2026-10-22 16:12 +03: added, Task A3, task 596.
      *
      * @return bool True when a description was deleted
      */
@@ -862,7 +854,7 @@ class TemplateRepository
      * copy of the default language text in another language: core copies the descriptions (text and flag) of the
      * default language when a language is added, so an edited English row arrives as an "edited" copy that nobody
      * edited in the new language. The default language's own rows are never overwritten when edited (see
-     * isUnedited(), fix round 1 item 2).
+     * isUnedited()).
      *
      * @return int Rows written
      */
@@ -911,7 +903,7 @@ class TemplateRepository
      * language AND the row holds exactly the text of the default language row of the same template (core copies
      * the default language descriptions, text and flag, when a language is added). A row of the default language
      * itself is never a copy, and a text that merely equals another non-default language is somebody's edit.
-     * 2026-10-21 00:03 +03: the rule is limited to copies of the default language, fix round 1 item 2, task 596
+     * the rule is limited to copies of the default language
      * (before, the edited source row of a clone looked unedited because the clone held the same text).
      *
      * @param array<string,mixed>               $row          The description row of the language
@@ -1064,9 +1056,9 @@ class TemplateRepository
     }
 
     /**
-     * The form save() stores a body in: cleaned for storage (ruling R18), 4-byte characters removed, trimmed. For the
+     * The form save() stores a body in: cleaned for storage, 4-byte characters removed, trimmed. For the
      * Templates page, which checks the stored form (the {store_name} rule, the advice) before it saves.
-     * 2026-10-21 03:14 +03: public wrapper added, Task 1.12, task 596.
+     * public wrapper added.
      */
     public static function storedForm(string $body): string
     {
@@ -1074,7 +1066,7 @@ class TemplateRepository
     }
 
     /**
-     * The form a body is stored in: cleaned for storage (ruling R18), 4-byte characters removed, trimmed.
+     * The form a body is stored in: cleaned for storage, 4-byte characters removed, trimmed.
      */
     private static function forStorage(string $body): string
     {

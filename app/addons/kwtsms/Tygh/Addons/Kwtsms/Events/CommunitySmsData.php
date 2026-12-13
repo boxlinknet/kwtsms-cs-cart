@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Events/CommunitySmsData.php
- * CREATED:   2026-11-14 17:25 +03
- * TASK:      596 M3.5
  * AUTHOR:    kwtSMS
  * WHAT:      The data_class of the review, discussion and vendor communication declarations
  *            (schemas/kwtsms/events.php):
@@ -15,7 +13,7 @@
  *            vendor-to-customer thread it also adds kwtsms_ctx.{phone, lang, user_id} from the customer's account.
  *            values() computes {product_name} (catalog name), {object_name} (catalog, page or vendor name of the
  *            discussed object), {thread_id} and {order_id}. Nothing else is returned.
- * WHY:       Task M3.5 (B5, P3-63, P3-64). Reviews, posts and messages are typed by visitors and customers: their
+ * WHY: Reviews, posts and messages are typed by visitors and customers: their
  *            text, rating, author name and thread subject never become a placeholder, a key or a log value. The core
  *            payload has no customer phone, and a thread that is not between a vendor and a customer (vendor to
  *            admin) never texts a customer.
@@ -160,7 +158,7 @@ final class CommunitySmsData implements DeclaredSmsData, PayloadEnricher
             throw new \RuntimeException('payload of no known review, discussion or thread shape');
         }
         $ctx['company_id'] = $company;
-        // 2026-11-14 21:32 +03: task 596 M3.5 review I2. The throttle company: the vendor for V and C, 0 for the
+        // M3.5 review I2. The throttle company: the vendor for V and C, 0 for the
         // administrator, so a visitor who moves between vendors' products cannot make the administrator's SMS repeat
         // within the hour.
         $ctx['key_company'] = $receiver === 'A' ? 0 : $company;
@@ -264,7 +262,7 @@ final class CommunitySmsData implements DeclaredSmsData, PayloadEnricher
     /**
      * A catalog, page or vendor name: tags and control characters removed, cut to MAX_NAME characters.
      *
-     * 2026-11-17 15:12 +03: FIX-A (branch review 1.4.0 security I2), task 596. Public: the back-in-stock text cleans
+     * Public: the back-in-stock text cleans
      * a vendor-controlled product name with this same helper.
      *
      * @param mixed $name

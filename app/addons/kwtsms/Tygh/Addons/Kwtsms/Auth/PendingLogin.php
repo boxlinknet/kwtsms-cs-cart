@@ -2,13 +2,11 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Auth/PendingLogin.php
- * CREATED:   2026-11-04 22:38 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
- * WHAT:      The session state between a correct password and a correct code (P3-51): start(), get(), clear(),
+ * WHAT:      The session state between a correct password and a correct code: start(), get(), clear(),
  *            countSubmission(), markSent(), and the done mark that lets the one fn_login_user() call of the completion
  *            pass the login hook (markDone, isDone, useDone).
- * WHY:       Task M2.2a (SafatMall B3). The state lives only in the session of the browser that gave the password; it
+ * WHY: The state lives only in the session of the browser that gave the password; it
  *            holds the user id, the area, the account type and the password change time (so a password change in
  *            between kills it), lives 600 s, takes 5 code submissions and is replaced by every new password login.
  *            Nothing here logs anybody in.

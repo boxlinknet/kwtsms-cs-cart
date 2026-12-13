@@ -1,7 +1,5 @@
 {*
 FILE:      design/backend/templates/addons/kwtsms/hooks/orders/tabs_extra.post.tpl
-CREATED:   2026-10-21 05:59 +03
-TASK:      596
 AUTHOR:    kwtSMS
 WHAT:      Content of the read-only "SMS" tab of the admin order page: every SMS attempt of the order and of its parent
            (and of the child orders of a checkout), newest first, with the outcome, the reason and a link to the
@@ -13,12 +11,12 @@ WHY:       PRD 6.8 and 4.3. Hook orders:tabs_extra (views/orders/details.tpl of 
 USAGE:     Rendered by core on orders.details.
 DEPENDS:   $kwtsms_order_sms (Admin\OrderSmsTab::viewData()), components/log_outcome.tpl, logs.less.
 *}
-{* 2026-10-23 13:16 +03: final review A, Important 2, task 596. Every value in a __() placeholder array now passes |fn_html_escape (values that never had a modifier too); tests/Unit/TemplateEscapeTest enforces it. *}
+{* Every value in a __() placeholder array now passes |fn_html_escape (values that never had a modifier too); tests/Unit/TemplateEscapeTest enforces it. *}
 {if $kwtsms_order_sms}
     {$o = $kwtsms_order_sms}
     {$date_time = "`$settings.Appearance.date_format`, `$settings.Appearance.time_format`"}
     <div class="{if $selected_section !== "kwtsms_sms"}hidden {/if}kwtsms-page kwtsms-order-sms" id="content_kwtsms_sms" data-kwtsms-order="{$o.order_id}" data-kwtsms-parent="{$o.parent_id}" data-kwtsms-rows="{$o.rows|count}">
-        {* 2026-10-23 02:18 +03: the result of the manual SMS just sent from the Tools menu, Task A11, task 596 *}
+        {* the result of the manual SMS just sent from the Tools menu *}
         {if $kwtsms_order_send_result}
             {$m = $kwtsms_order_send_result}
             <div class="kwtsms-result kwtsms-result--{if $m.ok}sent{else}failed{/if}" id="kwtsms_order_send_result" role="status">
@@ -61,8 +59,8 @@ DEPENDS:   $kwtsms_order_sms (Admin\OrderSmsTab::viewData()), components/log_out
                                 <td data-label="{__("kwtsms.logs.col.to")}"><span class="kwtsms-logs-to__who">{$r.receiver_label}</span> <bdi dir="ltr" class="kwtsms-logs-number">{if $r.phone}{$r.phone}{else}{$r.phone_raw}{/if}</bdi></td>
                                 <td class="kwtsms-logs-event" data-label="{__("kwtsms.logs.col.event")}">{if $r.event_label}{$r.event_label}{else}<bdi dir="ltr">{$r.event_id}</bdi>{/if}</td>
                                 <td data-label="{__("kwtsms.logs.col.order")}"><bdi dir="ltr">{$r.order_id}</bdi>{if $r.of_parent} <span class="muted">{__("kwtsms.order_tab.parent")}</span>{elseif $r.of_child} <span class="muted">{__("kwtsms.order_tab.child")}</span>{/if}</td>
-                                {* 2026-10-21 12:56 +03: the plain-language text of a reason that has one (review M2), task 596 *}
-                                {* 2026-10-21 14:11 +03: the text, then the code in brackets (cleanup 2 item 5), task 596 *}
+                                {* the plain-language text of a reason that has one *}
+                                {* the text, then the code in brackets *}
                                 <td class="kwtsms-logs-text" data-label="{__("kwtsms.logs.col.reason")}"><bdi>{include file="addons/kwtsms/views/kwtsms/components/log_reason.tpl" row=$r}</bdi></td>
                                 <td class="kwtsms-logs-view"><a href="{"kwtsms.log_details?tab=attempts&id=`$r.id`"|fn_url}">{__("kwtsms.logs.view")}</a></td>
                             </tr>

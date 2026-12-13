@@ -2,13 +2,11 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Orders/LowStockSmsData.php
- * CREATED:   2026-10-22 21:27 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The data_class of kwtsms.low_stock: turns the collector's data (products, company_id, more_count) into
  *            the placeholders product_name, product_code, stock_amount (all of the FIRST product) and more_count
  *            ("+N" when other products crossed in the same request, else an empty string).
- * WHY:       Phase 2 Task A7 (SafatMall F5 part, rulings R4, P2-10): one SMS names the first product and counts the
+ * WHY:       Phase 2: one SMS names the first product and counts the
  *            rest, so a 40-product order is one text. The name and code are read when the SMS is built (the
  *            collector only keeps ids and amounts, the checkout path stays cheap).
  * USAGE:     'data_class' => LowStockSmsData::class in schemas/kwtsms/events.php; OrderNotifier builds it with no
@@ -36,7 +34,7 @@ class LowStockSmsData implements DeclaredSmsData
             return ['placeholders' => []];
         }
         $first = $products[0];
-        // 2026-10-23 08:32 +0300: cleanup CA2-3 (A7 M3), task 596. The language the template is rendered in (the
+        // The language the template is rendered in (the
         // notifier hands it over as
         // kwtsms_lang); anything but a two-letter lowercase code leaves the old lookup (vendor language, backend
         // default).
@@ -55,7 +53,7 @@ class LowStockSmsData implements DeclaredSmsData
 
     /**
      * The name (in $lang when given, else the vendor's language, else the backend default) and the code of a product.
-     * 2026-10-23 08:32 +0300: $lang added, cleanup CA2-3 (A7 M3), task 596.
+     * 00: $lang added.
      *
      * @return array{name:string,code:string}
      */

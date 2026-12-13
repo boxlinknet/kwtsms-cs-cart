@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Templates/TemplateChecks.php
- * CREATED:   2026-10-21 03:08 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The advice the Templates page gives about a template body (stored form): {store_name} missing from a
  *            customer text, an HTML-like span left after cleaning, two placeholders touching, an ampersand, hash or
@@ -36,7 +34,7 @@ final class TemplateChecks
     public const PROMOTIONAL = 'promotional';
 
     /**
-     * 2026-10-24 12:33 +03: Task M1.4 (P3-9, P3-37), task 596. Errors of a code text (Defaults::isCodeEvent()): a
+     * Errors of a code text (Defaults::isCodeEvent()): a
      * link, a placeholder outside the allowed set, or {code} missing from otp.code (code_template); {store_name}
      * missing (code_store_name). Both refuse the save; neither is a warning.
      */
@@ -75,7 +73,7 @@ final class TemplateChecks
     /**
      * @param string $body     The stored form of the body (what the repository keeps)
      * @param string $receiver 'C' (customer) or 'A' (administrator)
-     * @param string $event_id 2026-10-24 12:33 +03: Task M1.4, task 596. '' (the 1.1.0 rules) or the event of the
+     * @param string $event_id. '' (the 1.1.0 rules) or the event of the
      *                         text; a code event (Defaults::isCodeEvent()) gets the code rules
      *
      * @return array<string,array<int,string>> Warning code => what was found; only the warnings that apply
@@ -87,7 +85,7 @@ final class TemplateChecks
             return $found;
         }
 
-        // 2026-10-24 12:33 +03: Task M1.4 (P3-9, P3-37), task 596. A code text has its own rules.
+        // A code text has its own rules.
         $is_code = Defaults::isCodeEvent($event_id);
         if ($is_code) {
             $found = self::codeErrors($body, $event_id);
@@ -110,7 +108,7 @@ final class TemplateChecks
             $found[self::ENTITY_FRAGMENT] = $fragments;
         }
 
-        // 2026-10-24 12:33 +03: Task M1.4, task 596. "Code" is the subject of a code text, and a link is already an
+        // "Code" is the subject of a code text, and a link is already an
         // error there: no promotional advice.
         $promo = $is_code ? [] : self::promotionalWording($body);
         if ($promo !== []) {
@@ -121,7 +119,7 @@ final class TemplateChecks
     }
 
     /**
-     * 2026-10-24 12:33 +03: Task M1.4 (P3-9, P3-37), task 596. The errors of a code text: code_template (a "://" or
+     * The errors of a code text: code_template (a "://" or
      * "www." link, a placeholder outside the event's set, otp.code without {code}) and code_store_name ({store_name}
      * missing). The value lists what was found.
      *
@@ -220,8 +218,8 @@ final class TemplateChecks
      */
     private static function promotionalWording(string $body): array
     {
-        // 2026-10-21 11:51 +03: the placeholder shape of TemplateRenderer::TOKEN, so JSON-like text such as
-        // '{"x":"50% off"}' is read as wording, not taken out as a placeholder (ruling R42), task 596.
+        // the placeholder shape of TemplateRenderer::TOKEN, so JSON-like text such as
+        // '{"x":"50% off"}' is read as wording, not taken out as a placeholder.
         $text = (string) preg_replace('/\{[^{}\r\n"]*\}/u', ' ', $body);
         $out = [];
         if (strpos($text, '%') !== false) {

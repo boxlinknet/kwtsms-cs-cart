@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Orders/DispatchKeys.php
- * CREATED:   2026-10-21 01:51 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Persistent dispatch keys in ?:kwtsms_dispatch_keys: claim() is true for exactly one caller, across
  *            requests and processes, so an order SMS goes out once (PRD 4.2 rule 3).
@@ -15,7 +13,7 @@
  *            The claim is one INSERT ... ON DUPLICATE KEY UPDATE and the affected-rows count decides: 1 = inserted,
  *            2 = an expired key was renewed (both claim), 0 = the key is still valid (no claim). Atomic in InnoDB, so
  *            two concurrent webhooks cannot both win.
- *            2026-10-23 03:41 +03, Task A12 item 4 (R53), task 596: pruneStatus() is pruneWindowed($before, $limit):
+ *            pruneStatus() is pruneWindowed($before, $limit):
  *            the
  *            status:, resend:, updated:, recover: and low_stock: keys (WINDOWED_PREFIXES, plus declared dedupe keys
  *            of 1 s to 2 days) older than the cut-off; order_placed:, shipment:, created:, registered: and
@@ -25,9 +23,9 @@
  *            $keys->claim(DispatchKeys::status('12', 'C', 'C'), DispatchKeys::STATUS_WINDOW); // true once per 24 h
  *            $keys->hasOrderPlaced(12);   // an order-placed key exists for C or A of order 12
  *            claim() and exists() are public and overridable (test doubles keep keys in memory).
- *            2026-10-21 04:18 +03, Task 1.9 fix round 1, task 596: exists() logs a read error at error level (item
+ *            exists() logs a read error at error level (item
  *            2; it still answers "no key"); pruneStatus($before, $limit) deletes ONE chunk of status:* keys created
- *            before $before (ruling R32: the cron prune_logs job, 2 days = the 24 h window plus a day of margin);
+ *            before $before;
  *            order_placed:* keys are permanent and never pruned. new DispatchKeys($clock, $debug_log).
  * DEPENDS:   CS-Cart db_query(), db_get_field(); table kwtsms_dispatch_keys (dispatch_key varchar(191) PK, created_at);
  *            Log\DebugLog (optional), Orders\FailureLog.
@@ -47,14 +45,14 @@ class DispatchKeys
     public const MAX_LENGTH = 191;
 
     /**
-     * 2026-10-23 03:41 +03: Task A12 item 4 (R53, R24), task 596. Prefixes of the keys that expire: the 24 h status
+     * Prefixes of the keys that expire: the 24 h status
      * keys, the resend claims, the 10 minute updated: and recover: keys, the 24 h low-stock keys. Declared dedupe
      * keys with a window of 1 s to PRUNE_MAX_WINDOW join them at run time (windowedPrefixes()).
      */
     public const WINDOWED_PREFIXES = ['status:', 'resend:', 'updated:', 'recover:', 'low_stock:'];
 
     /** Prefixes of the keys that are kept for ever (an order is placed once, a shipment is created once ...). */
-    // 2026-11-06 22:11 +03: Task M2.11, task 596. send_fail_spike: (one key per alert hour, window 0) joins the list.
+    // send_fail_spike: (one key per alert hour, window 0) joins the list.
     public const PERMANENT_PREFIXES = [
         'order_placed:', 'shipment:', 'created:', 'registered:', 'low_balance:', 'send_fail_spike:',
     ];
@@ -65,8 +63,8 @@ class DispatchKeys
     /**
      * One chunk of expired keys of ONE prefix, read as a range of the primary key (from the prefix to the prefix
      * with its colon raised by one character).
-     * 2026-10-21 04:18 +03: added as PRUNE_STATUS_SQL (status: only), ruling R32, task 596.
-     * 2026-10-23 03:41 +03: any one prefix, Task A12 item 4, task 596.
+     * added as PRUNE_STATUS_SQL (status: only).
+     * any one prefix.
      */
     public const PRUNE_RANGE_SQL = 'DELETE FROM ?:kwtsms_dispatch_keys WHERE dispatch_key >= ?s AND dispatch_key < ?s'
         . ' AND created_at < ?i LIMIT ?i';
@@ -74,13 +72,13 @@ class DispatchKeys
     /** @var callable|null */
     private $clock;
 
-    /** @var DebugLog|null 2026-10-21 04:18 +03: read errors are logged (fix round 1 item 2), task 596 */
+    /** @var DebugLog|null read errors are logged */
     private $log;
 
-    /** @var string[] 2026-10-23 03:41 +03: Task A12 item 4, task 596. Windowed prefixes taken from declarations. */
+    /** @var string[]. Windowed prefixes taken from declarations. */
     private $declared_prefixes = [];
 
-    /** @var string[] 2026-10-23 06:04 +03: Cleanup CA1-9, task 596. Prefixes that a window-0 declaration also uses. */
+    /** @var string[] Cleanup CA1-9. Prefixes that a window-0 declaration also uses. */
     private $refused_prefixes = [];
 
     /**
@@ -88,7 +86,6 @@ class DispatchKeys
      * @param array|null    $declared The kwtsms events schema (fn_get_schema('kwtsms', 'events')): a declared dedupe
      * key
      *                                with a window of 1 s to 2 days is pruned like the built-in windowed prefixes
-     *                                (2026-10-23 03:41 +03: Task A12 item 4, R8, R24, task 596)
      */
     public function __construct(?callable $clock = null, ?DebugLog $log = null, ?array $declared = null)
     {
@@ -96,7 +93,7 @@ class DispatchKeys
         $this->log = $log;
         if ($declared !== null) {
             $decls = EventsSchemaExtender::declarations($declared, true);
-            // 2026-10-23 06:04 +03: Cleanup CA1-9 (A12), task 596. A prefix that any declaration uses with window 0
+            // A prefix that any declaration uses with window 0
             // (permanent keys) is refused as a windowed prefix, built-in or declared: the prune would delete those
             // permanent keys with the windowed ones. The keys are kept (the safe direction).
             foreach ($decls as $decl) {
@@ -134,7 +131,7 @@ class DispatchKeys
 
     /**
      * Writes the conflict line once per store, not on every request: a permanent dispatch key marks it as written.
-     * 2026-10-23 08:23 +03: Task CA1 fix round 1 (minor 3), task 596. No database function (unit rigs): no line.
+     * No database function (unit rigs): no line.
      */
     private function noteConflictOnce(string $prefix): void
     {
@@ -151,7 +148,6 @@ class DispatchKeys
 
     /**
      * Prefixes that are both windowed and used by a window-0 declaration; never pruned.
-     * 2026-10-23 06:04 +03: added, Cleanup CA1-9, task 596.
      *
      * @return string[]
      */
@@ -219,7 +215,7 @@ class DispatchKeys
         try {
             $created = db_get_field('SELECT created_at FROM ?:kwtsms_dispatch_keys WHERE dispatch_key = ?s', $key);
         } catch (\Throwable $e) {
-            // 2026-10-21 04:18 +03: logged, no longer silent (fix round 1 item 2), task 596.
+            // logged, no longer silent.
             FailureLog::report($this->log, 'order_sms.dispatch_key_read_failed', $e);
 
             return false;
@@ -241,7 +237,6 @@ class DispatchKeys
 
     /**
      * The prefixes the prune deletes: WINDOWED_PREFIXES, then the declared windowed ones.
-     * 2026-10-23 03:41 +03: added, Task A12 item 4, task 596.
      *
      * @return string[]
      */
@@ -267,9 +262,8 @@ class DispatchKeys
      * Deletes ONE chunk (at most $limit rows in all) of the keys of the windowed prefixes created before $before;
      * order_placed:, shipment:, created:, registered: and low_balance: keys are never touched. Called by the cron
      * prune_logs job (CronRunner) until a chunk comes back short. A database error is thrown to the caller, which
-     * reports it. 2026-10-21 04:18 +03: added as pruneStatus() (status: only), ruling R32, Task 1.9 fix round 1 item 6,
-     * task 596. 2026-10-23 03:41 +03: every windowed prefix, one range of the primary key each, Task A12 item 4 (R53),
-     * task 596.
+     * reports it. added as pruneStatus() (status: only),
+     * every windowed prefix, one range of the primary key each,
      *
      * @return int Keys deleted; fewer than $limit means none are left
      */
@@ -291,7 +285,7 @@ class DispatchKeys
     }
 
     /**
-     * One range delete (a test seam). 2026-10-23 03:41 +03: Task A12 item 4, task 596.
+     * One range delete (a test seam).
      */
     protected function deleteRange(string $from, string $to, int $before, int $limit): int
     {

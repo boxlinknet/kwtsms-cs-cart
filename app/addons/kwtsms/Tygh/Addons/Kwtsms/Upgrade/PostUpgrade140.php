@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Upgrade/PostUpgrade140.php
- * CREATED:   2026-11-12 02:02 +03
- * TASK:      596 M3.0
  * AUTHOR:    kwtSMS
  * WHAT:      The content step of the 1.4.0 upgrade, run by upgrades/1.4.0/scripts/post.php after the Upgrade Center
  *            copied the files, and by PostUpgrade::selfHeal() for a stored version below 1.4.0 or a 1.4.0 store with a
@@ -13,7 +11,7 @@
  *            declares and the store lacks, created with their defaults while every stored value and per-storefront
  *            override is put back (P2-R6 method), (4) missing default SMS templates, (5) missing language variables
  *            (INSERT IGNORE: an edited value stays), (6) the add-on version 1.4.0 last.
- * WHY:       Milestone 3 (P3-80). The migration (Kwtsms140) is DDL only because migrations run before the file copy;
+ * WHY:       Milestone 3. The migration (Kwtsms140) is DDL only because migrations run before the file copy;
  *            settings, language files and the version need the 1.4.0 files. This is a NEW class name on purpose: the
  *            Upgrade Center request may have the OLD PostUpgrade and PostUpgrade130 loaded (the old func.php calls
  *            PostUpgrade::selfHeal() on the admin before_dispatch hook), so new behaviour cannot live there; this class
@@ -42,14 +40,14 @@ class PostUpgrade140
     private const LOCK = 'kwtsms_post_upgrade_140';
 
     /**
-     * 2026-11-17 15:22 +03: exception code of "the 1.4.0 tables are missing" (review M3, task 596): the notice then
+     * exception code of "the 1.4.0 tables are missing": the notice then
      * names the
      * Upgrade Center, because the DDL runs only from the migration and an admin page cannot create the tables.
      */
     public const CODE_TABLES_MISSING = 1401;
 
     /**
-     * 2026-11-17 15:32 +03: language keys shipped in 1.3.0 and gone in 1.4.0 (review M4, task 596). INSERT IGNORE never
+     * language keys shipped in 1.3.0 and gone in 1.4.0. INSERT IGNORE never
      * removes a key, so step (5) deletes them (no code reads them; a fresh 1.4.0 install does not have them).
      */
     public const REMOVED_LANGVARS = ['kwtsms.integrations.later.installed'];
@@ -63,20 +61,20 @@ class PostUpgrade140
      *
      * @var string[]
      */
-    // 2026-11-12 07:40 +03: Task M3.1 (RMA status SMS), task 596: the return status family texts.
-    // 2026-11-14 05:30 +03: Task M3.2 (call request SMS), task 596: the A and V texts of the two call request events.
+    // (RMA status SMS): the return status family texts.
+    // (call request SMS): the A and V texts of the two call request events.
     private const TEMPLATES = [
         'rma.status_changed|C', 'rma.status_changed|A', 'rma.status_changed|V',
         'call_requests.request_created|A', 'call_requests.request_created|V',
         'call_requests.request_about_product_created|A', 'call_requests.request_about_product_created|V',
-        // 2026-11-14 09:37 +03: Task M3.3 (back-in-stock SMS), task 596: the customer text.
+        // (back-in-stock SMS): the customer text.
         'product.back_in_stock|C',
-        // 2026-11-14 13:26 +03: Task M3.4 (gift certificate SMS), task 596: the purchaser texts (status family,
+        // (gift certificate SMS): the purchaser texts (status family,
         // updated).
         'gift_certificates.gift_certificate.status_changed|C', 'gift_certificates.gift_certificate.updated|C',
-        // 2026-11-14 17:25 +03: Task M3.5 (review, discussion and message SMS), task 596: the A, V and C texts.
+        // (review, discussion and message SMS): the A, V and C texts.
         'discussion.products.new_post|A', 'discussion.products.new_post|V',
-        // 2026-11-14 22:30 +03: task 596 M3.5 review M4. Core has no V receiver on testimonials and categories.
+        // M3.5 review M4. Core has no V receiver on testimonials and categories.
         'discussion.testimonials.new_post|A',
         'discussion.orders.new_post|A', 'discussion.orders.new_post|V',
         'discussion.categories.new_post|A',
@@ -87,7 +85,7 @@ class PostUpgrade140
         'vendor_communication.message_received|V',
         'vendor_communication.order_message_received|C', 'vendor_communication.order_message_received|V',
         'vendor_communication.vendor_to_admin_message_received|A',
-        // 2026-11-15 01:51 +03: Task M3.6 (vendor status, update and plan SMS), task 596: the vendor family and update
+        // (vendor status, update and plan SMS): the vendor family and update
         // texts, the plan change texts of A and V.
         'order.status_changed|V', 'order.updated|V', 'vendor_plans.plan_changed|A', 'vendor_plans.plan_changed|V',
     ];
@@ -99,7 +97,7 @@ class PostUpgrade140
      *
      * @var array<string,array<string,string>>
      */
-    // 2026-11-17 07:25 +03: Task M3.13, task 596. Two 1.3.0 texts rewritten in 1.4.0: the add-on rows of the
+    // Two 1.3.0 texts rewritten in 1.4.0: the add-on rows of the
     // Integrations page are live (no more "Coming in 1.4."), and the Logs label of antibot_required no longer says
     // "registration" (call requests and discussion posts use it too). Texts byte-exact from tag v1.3.0.
     private const SHIPPED_1_3_0 = [
@@ -122,7 +120,7 @@ class PostUpgrade140
      * v1.1.0-rc.1 (the v1.1.0 file). A store upgraded from 1.1.0 (or one that went through 1.2.0 and 1.3.0 without
      * the refresh) still holds it and no other map lists it. An unedited text is refreshed, an edited one stays.
      * ASCII only (\u{} escapes).
-     * 2026-11-18 11:26 +03: added, Task fixE2 (M3.15 dry run), task 596.
+     * added (M3.15 dry run).
      *
      * @var array<string,array<string,string>>
      */
@@ -142,7 +140,7 @@ class PostUpgrade140
      * store from any older version holds them. An unedited text is refreshed, an edited one stays. ASCII only: the
      * Arabic is \u{} escapes, and so is every digit of the old example number, so that number appears nowhere in the
      * package as plain text.
-     * 2026-11-18 11:59 +03: added, task fixF, task 596.
+     * added, task fixF.
      *
      * @var array<string,array<string,string>>
      */
@@ -242,7 +240,7 @@ class PostUpgrade140
             );
         }
 
-        // (2b) 2026-11-17 18:10 +03: FIX-D, task 596. The code KPI index; a failure is reported once, never fatal.
+        // The code KPI index; a failure is reported once, never fatal.
         self::ensureCodeIndexReported();
 
         // (3) Settings: only the missing ones, defaults, every stored value kept.
@@ -266,10 +264,10 @@ class PostUpgrade140
         }
 
         // (5) Language variables: INSERT IGNORE keeps an edited value; an unedited old text is refreshed.
-        // 2026-11-17 07:50 +03: Task M3.13 round 3, task 596. SHIPPED_1_3_0 plus the Arabic texts renamed to the
+        // SHIPPED_1_3_0 plus the Arabic texts renamed to the
         // glossary terms.
         PostRefresh::refreshUneditedValues((array) $scheme->getLanguageValues(false), self::shipped130());
-        // 2026-11-18 11:26 +03: Task fixE2, task 596. The 1.1.0 text of the Integrations help line (M3.15 dry run).
+        // The 1.1.0 text of the Integrations help line (M3.15 dry run).
         PostRefresh::refreshUneditedValues((array) $scheme->getLanguageValues(false), self::shipped110());
         foreach (array_chunk((array) $scheme->getLanguageValues(false), 500) as $chunk) {
             db_query('INSERT IGNORE INTO ?:language_values ?m', $chunk);
@@ -277,7 +275,7 @@ class PostUpgrade140
         foreach (array_chunk((array) $scheme->getLanguageValues(true), 500) as $chunk) {
             db_query('REPLACE INTO ?:original_values ?m', $chunk);
         }
-        // 2026-11-17 15:32 +03: review M4, task 596: drop the keys 1.4.0 no longer ships (language_values and the
+        // review M4: drop the keys 1.4.0 no longer ships (language_values and the
         // original text, whose context is 'Languages::<name>').
         db_query('DELETE FROM ?:language_values WHERE name IN (?a)', self::REMOVED_LANGVARS);
         db_query(
@@ -292,7 +290,7 @@ class PostUpgrade140
         }
 
         // (6) Last.
-        // 2026-11-27 05:43 +03: task 596 (1.4.1). Never write a version below the stored one: the self-heal repairing a
+        // (1.4.1). Never write a version below the stored one: the self-heal repairing a
         // missing template on a 1.4.1 store must not put 1.4.0 back.
         if (version_compare(self::storedVersion(), self::VERSION, '<')) {
             self::writeVersion(self::VERSION);
@@ -300,7 +298,7 @@ class PostUpgrade140
     }
 
     /**
-     * 2026-11-17 18:10 +03: FIX-D, task 596. Adds idx_created_status (created_at, status) to kwtsms_otp_codes and
+     * Adds idx_created_status (created_at, status) to kwtsms_otp_codes and
      * drops the redundant idx_created_at in the same ALTER, once: nothing is done when the new index exists. Seams:
      * $indexes(table) returns the index names, $alter(table, dropOld) runs the ALTER.
      *
@@ -357,20 +355,18 @@ class PostUpgrade140
     /**
      * The 1.3.0 texts that 1.4.0 rewrote: SHIPPED_1_3_0 and Shipped130Terms.php (the Arabic rename to the kwtSMS
      * terms).
-     * 2026-11-17 07:50 +03: Task M3.13 round 3, task 596.
      *
      * @return array<string,array<string,string>> name => lang => text
      */
     public static function shipped130(): array
     {
-        // 2026-11-18 11:59 +03: SHIPPED_PHONE_EXAMPLE joins the map (task fixF, task 596); the po130
+        // SHIPPED_PHONE_EXAMPLE joins the map; the po130
         // coverage test reads shipped130().
         return self::SHIPPED_1_3_0 + self::SHIPPED_PHONE_EXAMPLE + (array) require __DIR__ . '/Shipped130Terms.php';
     }
 
     /**
      * The 1.1.0 texts that 1.4.0 rewrote and no earlier step refreshes: SHIPPED_1_1_0.
-     * 2026-11-18 11:26 +03: added, Task fixE2, task 596.
      *
      * @return array<string,array<string,string>> name => lang => text
      */
@@ -414,7 +410,7 @@ class PostUpgrade140
                     __('error'),
                     fn_html_escape(
                         $e->getCode() === self::CODE_TABLES_MISSING
-                            // 2026-11-17 15:22 +03: review M3, task 596: this fault is not healed by an admin page.
+                            // review M3: this fault is not healed by an admin page.
                             ? 'kwtsms ' . self::VERSION . ': the add-on files are new but the database tables are not. '
                                 . 'Run the 1.4.0 upgrade package again from the Upgrade Center '
                                 . '(Administration, Upgrade center); '

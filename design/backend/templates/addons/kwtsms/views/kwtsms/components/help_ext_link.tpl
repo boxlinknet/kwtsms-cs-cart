@@ -1,7 +1,5 @@
 {*
 FILE:      design/backend/templates/addons/kwtsms/views/kwtsms/components/help_ext_link.tpl
-CREATED:   2026-10-21 04:42 +03
-TASK:      596
 AUTHOR:    kwtSMS
 WHAT:      A link from the Help text to a kwtSMS website page, opened in a new tab.
 WHY:       PRD 6.10 and 10: external links carry rel="noopener noreferrer"; the address comes from HelpPage::LINKS (one

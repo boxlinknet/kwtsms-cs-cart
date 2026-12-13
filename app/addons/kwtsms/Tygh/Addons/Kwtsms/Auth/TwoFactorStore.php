@@ -2,13 +2,11 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Auth/TwoFactorStore.php
- * CREATED:   2026-11-04 22:38 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The table kwtsms_twofa (one row per enrolled account: user_id, enabled Y/N, the 2FA phone in canonical
  *            form, enrolled_at, updated_at) behind row(), enable(), disable(), delete() and the count of enrolled
  *            root administrators.
- * WHY:       Task M2.2a (SafatMall B3, P3-49, P3-52). The row read happens on every login while a 2FA switch is on, so
+ * WHY: The row read happens on every login while a 2FA switch is on, so
  *            it is one primary-key SELECT. The phone is written only by a code proof (the caller's job); this class
  *            never invents one. delete() also removes the account's backup codes (table kwtsms_backup_codes, written
  *            by M2.2b).
@@ -70,7 +68,7 @@ class TwoFactorStore
     }
 
     /**
-     * 2026-11-05 02:24 +03: Task M2.2a fix 1 (C1), task 596. True when the number is the enabled 2FA phone of another
+     * True when the number is the enabled 2FA phone of another
      * account, or the phone of an administrator or vendor account other than $user_id. The staff phone is stored as
      * typed, so the rows are narrowed by a LIKE on the last seven digits (a '%' between the digits) and then compared
      * in canonical form with the store's default country.

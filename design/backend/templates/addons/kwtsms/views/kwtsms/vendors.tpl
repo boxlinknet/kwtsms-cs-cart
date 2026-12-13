@@ -1,12 +1,10 @@
 {*
 FILE:      design/backend/templates/addons/kwtsms/views/kwtsms/vendors.tpl
-CREATED:   2026-10-22 22:27 +03
-TASK:      596
 AUTHOR:    kwtSMS
 WHAT:      The kwtSMS Vendor SMS page (Multi-Vendor only): whether vendor SMS are switched on, the monthly quota (the
            default and one limit per vendor plan when the Vendor plans add-on is active), and one row per vendor with its
            profile phone, the number used, the approval state, the quota used this month and the Approve / Revoke buttons.
-WHY:       Phase 2 Task A8 (SafatMall F4, P2-5, P2-6). A vendor's SMS go to one number that a root administrator approved,
+WHY:       Phase 2 A vendor's SMS go to one number that a root administrator approved,
            and each vendor has a monthly number of recipients. Native backend components under the .kwtsms-page root. Every
            value is auto-escaped (no nofilter); numbers are wrapped in <bdi dir="ltr">; the approval state is a word, not
            only a colour. The security hash is added to the forms by the core output filter.
@@ -14,8 +12,8 @@ USAGE:     Rendered by kwtsms.vendors (controllers/backend/kwtsms.php) with $kwt
            Admin\VendorsPage::viewData() and $kwtsms_nav = Admin\Navigation::sections().
 DEPENDS:   components/navigation.tpl, vendors.less, kwtsms.vendors.* and kwtsms.nav.* language variables.
 *}
-{* 2026-10-23 13:16 +03: final review A, Important 2, task 596. Every value in a __() placeholder array now passes |fn_html_escape (values that never had a modifier too); tests/Unit/TemplateEscapeTest enforces it. *}
-{* 2026-10-23 10:00 +03: Task A14 fix, task 596. The core Smarty runs with escape_html on and DROPS |escape:"html" inside an expression (a __() placeholder
+{* Every value in a __() placeholder array now passes |fn_html_escape (values that never had a modifier too); tests/Unit/TemplateEscapeTest enforces it. *}
+{* The core Smarty runs with escape_html on and DROPS |escape:"html" inside an expression (a __() placeholder
    array, a backtick interpolation): the value stayed raw. A storefront name printed raw in the Settings aria-label and the Templates hint
    (stored XSS, tests/Store/A14XssStoreTest). Every value placed into a __() placeholder now goes through |fn_html_escape, which escapes
    < > & and both quotes (tests/Unit/TemplateEscapeTest keeps the dropped modifier out). *}
@@ -44,7 +42,7 @@ DEPENDS:   components/navigation.tpl, vendors.less, kwtsms.vendors.* and kwtsms.
                 {if $v.switches.low_stock === true}<span class="kwtsms-badge kwtsms-badge--ok">{__("kwtsms.status.on")}</span>{else}<span class="kwtsms-badge">{__("kwtsms.status.off")}</span>{/if}
             </dd>
         </dl>
-        {* 2026-10-23 08:34 +0300: cleanup CA2-4 (A8 copy), task 596. "Both are off" is only true while both are off. *}
+        {* 00: cleanup CA2-4 (A8 copy). "Both are off" is only true while both are off. *}
         {if $v.switches_all_off}<p class="muted description" id="kwtsms_vendors_switches_help">{__("kwtsms.vendors.switches.help")}</p>{/if}
         {if $v.can_open_templates}<p><a class="btn" id="kwtsms_vendors_open_templates" href="{"kwtsms.templates"|fn_url}">{__("kwtsms.vendors.switches.open")}</a></p>{/if}
     </section>
@@ -70,7 +68,7 @@ DEPENDS:   components/navigation.tpl, vendors.less, kwtsms.vendors.* and kwtsms.
                 <p class="muted description">{__("kwtsms.vendors.plans.help")}</p>
                 {foreach $v.plans as $plan}
                     <div class="control-group">
-                        {* 2026-10-22 23:56 +03: Task A8 fix round 1 (I1), task 596. The plan name is isolated (bdi) so the colon stays on the label side in RTL. *}
+                        {* The plan name is isolated (bdi) so the colon stays on the label side in RTL. *}
                         <label class="control-label" for="kwtsms_quota_plan_{$plan.plan_id}"><bdi>{$plan.name}</bdi>:</label>
                         <div class="controls">
                             <input type="text" id="kwtsms_quota_plan_{$plan.plan_id}" name="kwtsms_quota[plans][{$plan.plan_id}]" value="{if $plan.limit !== null}{$plan.limit}{/if}"
@@ -89,7 +87,7 @@ DEPENDS:   components/navigation.tpl, vendors.less, kwtsms.vendors.* and kwtsms.
         </section>
     </form>
 
-    {* 2026-11-15 20:58 +03: Task M3.18, task 596. Says whether the vendor Sender IDs are in use. *}
+    {* Says whether the vendor Sender IDs are in use. *}
     {if $v.sender_ids_on}
         <div class="alert alert-info kwtsms-alert" id="kwtsms_vendors_sender_on"><p>{__("kwtsms.vendors.sender.on")}</p></div>
     {else}
@@ -122,12 +120,12 @@ DEPENDS:   components/navigation.tpl, vendors.less, kwtsms.vendors.* and kwtsms.
                                     {if !$row.active}<span class="kwtsms-badge">{__("kwtsms.vendors.not_active")}</span>{/if}
                                 </td>
                                 <td data-th="{__("kwtsms.vendors.col.phone")}">{if $row.phone}<bdi dir="ltr">{$row.phone}</bdi>{else}-{/if}</td>
-                                <td data-th="{__("kwtsms.vendors.col.number")}">{* 2026-10-23 08:34 +0300: cleanup CA2-4 (A8 copy), task 596. A changed row shows the approved number and says the new one is not used. *}
+                                <td data-th="{__("kwtsms.vendors.col.number")}">{* 00: cleanup CA2-4 (A8 copy). A changed row shows the approved number and says the new one is not used. *}
                                     {if $row.number}<bdi dir="ltr">+{$row.number}</bdi>{else}-{/if}
                                     {if $row.number_changed}<span class="kwtsms-reason muted kwtsms-number-changed">{__("kwtsms.vendors.number_changed")}</span>{/if}</td>
                                 <td data-th="{__("kwtsms.vendors.col.status")}">
                                     {if $row.status == "approved"}
-                                        {* 2026-11-06 18:35 +03: Task M2.6 (SafatMall F4, P3-56), task 596. The source of the approval while vendors can confirm their number themselves. *}
+                                        {* The source of the approval while vendors can confirm their number themselves. *}
                                         {if $row.confirmed_by_vendor}
                                             <span class="kwtsms-badge kwtsms-badge--ok" id="kwtsms_vendor_confirmed_{$row.company_id}">{__("kwtsms.vendors.status.confirmed_by_vendor", ["[date]" => $row.approved_at|date_format:$settings.Appearance.date_format|fn_html_escape])}</span>
                                         {else}
@@ -153,9 +151,9 @@ DEPENDS:   components/navigation.tpl, vendors.less, kwtsms.vendors.* and kwtsms.
                                         <span class="kwtsms-badge">{__("kwtsms.vendors.quota_off")}</span>
                                     {/if}
                                 </td>
-                                {* 2026-11-15 20:58 +03: Task M3.18 (G2, P3-75), task 596. The vendor's own Sender ID: a select of the synced list only, saved by its own form (POST update_vendor_senders, gateway privilege). A saved value that left the list stays visible as "not usable". *}
+                                {* The vendor's own Sender ID: a select of the synced list only, saved by its own form (POST update_vendor_senders, gateway privilege). A saved value that left the list stays visible as "not usable". *}
                                 <td data-th="{__("kwtsms.vendors.col.sender")}">
-{* 2026-11-16 09:50 +03: M3.18 review round 1 (M8), task 596. Without the gateway privilege the Sender ID is read-only text, no Save. *}
+{* M3.18 review round 1. Without the gateway privilege the Sender ID is read-only text, no Save. *}
                                     {if $v.can_set_sender}
                                     <form action="{""|fn_url}" method="post" name="kwtsms_vendor_sender_form_{$row.company_id}" class="kwtsms-inline-form kwtsms-sender-form">
                                         <input type="hidden" name="kwtsms_vendor[company_id]" value="{$row.company_id}">

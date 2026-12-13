@@ -1,11 +1,9 @@
 {*
  * FILE:      design/backend/templates/addons/kwtsms/hooks/profiles/general_content.post.tpl
- * CREATED:   2026-11-04 22:48 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      On the administrator's OWN profile page (and a vendor administrator's own): the state of the two-step
  *            sign-in and a link to the page that turns it on or off with a code ("Ask for an SMS code when I sign in").
- * WHY:       Task M2.2a (SafatMall B3, P3-49). The hook sits inside the core profile form, so this is a link, not a
+ * WHY: The hook sits inside the core profile form, so this is a link, not a
  *            form. Shown only for the signed-in account's own profile and only while the switch of its type is not off.
  * USAGE:     Loaded by core as a hook template (profiles:general_content) while the add-on is active.
  * DEPENDS:   func.php fn_kwtsms_twofa_box, language variables kwtsms.twofa.*.
@@ -22,7 +20,7 @@
         </div>
     {/if}
 {elseif $auth.user_id && $id}
-    {* 2026-11-05 07:34 +03: Task M2.2b (P3-49), task 596. On ANOTHER account's profile a root administrator sees whether its second step is on and can reset it (POST through cm-post, with the security hash; the controller asks for a root administrator and the gateway privilege). *}
+    {* On ANOTHER account's profile a root administrator sees whether its second step is on and can reset it (POST through cm-post, with the security hash; the controller asks for a root administrator and the gateway privilege). *}
     {$kwtsms_rb = $id|fn_kwtsms_twofa_reset_box:$auth}
     {if $kwtsms_rb.show}
         <div class="control-group kwtsms-twofa-box" id="kwtsms_twofa_reset_box">

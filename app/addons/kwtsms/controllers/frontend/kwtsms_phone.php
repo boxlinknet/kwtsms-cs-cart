@@ -2,12 +2,10 @@
 
 /*
  * FILE:      app/addons/kwtsms/controllers/frontend/kwtsms_phone.php
- * CREATED:   2026-11-16 23:59 +03
- * TASK:      596 (M3.21, G9, P3-79)
  * AUTHOR:    kwtSMS
  * WHAT:      The storefront controller kwtsms_phone: the page where a signed-in customer without a mobile number adds
  *            one with an SMS code (mode add), and the "Later" button (mode later).
- * WHY:       Task M3.21 (SafatMall G9). func.php fn_kwtsms_missing_phone_redirect() sends a customer here once per
+ * WHY: func.php fn_kwtsms_missing_phone_redirect() sends a customer here once per
  *            session. Everything is decided from the session: the user id is the signed-in one and nothing else (no
  *            user id is ever read from the request), a POST needs the session security hash (our own hash_equals(),
  *            whatever core's anti_csrf switch says), the code is bound to the session and the user id by
@@ -98,7 +96,7 @@ try {
 if ($mode === 'later') {
     $kwtsms_prompt->later($kwtsms_user_id);
 
-    unset($kwtsms_session['kwtsms_phone_typed']); // 2026-11-17 01:10 +03: Task M3.21 fix round 1 (M3), task 596
+    unset($kwtsms_session['kwtsms_phone_typed']);
 
     return [CONTROLLER_STATUS_REDIRECT, $kwtsms_return !== '' ? $kwtsms_return : 'index.index'];
 }
@@ -122,7 +120,7 @@ if ($kwtsms_method === 'POST') {
     // The numbers go through fn_html_escape (a notification message is HTML).
     switch ($kwtsms_result['status']) {
         case 'ok':
-            unset($kwtsms_session['kwtsms_phone_typed']); // 2026-11-17 01:10 +03: Task M3.21 fix round 1 (M3), task 596
+            unset($kwtsms_session['kwtsms_phone_typed']);
             fn_set_notification('N', __('notice'), __('kwtsms.phone_prompt.saved'));
 
             return [CONTROLLER_STATUS_REDIRECT, $kwtsms_return !== '' ? $kwtsms_return : 'index.index'];
@@ -132,7 +130,7 @@ if ($kwtsms_method === 'POST') {
             fn_set_notification('E', __('error'), __('kwtsms.phone_change.invalid'));
             break;
         case 'wrong':
-            // 2026-11-17 12:06 +03: tester 4 fix, task 596. "0 tries left" only when tries are really used up; no code
+            // tester 4 fix. "0 tries left" only when tries are really used up; no code
             // requested = say so, expired = say so.
             $kwtsms_reason = (string) ($kwtsms_result['reason'] ?? '');
             if ($kwtsms_reason === 'none') {
@@ -176,7 +174,7 @@ if (isset($kwtsms_session['kwtsms_phone_typed'])) {
 fn_add_breadcrumb(__('kwtsms.phone_prompt.title'));
 $kwtsms_app['view']->assign('kwtsms_phone', $kwtsms_typed);
 $kwtsms_app['view']->assign('kwtsms_return', $kwtsms_return);
-// 2026-11-17 08:22 +03: Task 596 tester fix. Core maps mode "add" to the template update.tpl (fn_dispatch_controller),
+// Core maps mode "add" to the template update.tpl (fn_dispatch_controller),
 // so views/kwtsms_phone/add.tpl was never found and the add page answered 404. Name the template explicitly.
 $kwtsms_app['view']->assign('content_tpl', 'addons/kwtsms/views/kwtsms_phone/add.tpl');
 

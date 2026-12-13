@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Sms/ApiClient.php
- * CREATED:   2026-10-20 22:35 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The kwtSMS REST client: balance(), senderIds(), coverage(), validate(), send(). Builds each JSON
  *            request, runs it through the request hook, the global rate slot and the hardened transport, and
@@ -20,7 +18,7 @@
  *            $r = $client->balance();     // ['result'=>'OK','available'=>150.0,'purchased'=>1000.0, ...meta]
  *            $r = $client->senderIds();   // ['senderids'=>['KWT-SMS', ...]]
  *            $r = $client->coverage();    // ['prefixes'=>['965', ...]]
- * 2026-11-18 11:59 +03: the example phone number in this comment is 50000000 (was another number), task 596.
+ * the example phone number in this comment is 50000000 (was another number).
  *            $r = $client->validate(['96550000000', '123']);
  *                // ['mobile'=>['OK'=>[], 'ER'=>[], 'NR'=>[]], 'calls'=>[...]]
  *            $r = $client->send('MyShop', $numbers, 'Hello', true);   // aggregate over the chunks, see below
@@ -37,11 +35,11 @@
  *            ERR026 (a problem with that chunk's numbers), ERR035 (the daily international limit: only
  *            international numbers fail) and LOCAL_CANCELLED (the hook is asked again for each chunk) let the
  *            next chunk go.
- *            unix-timestamp is returned as received. 2026-10-20 22:45 +03: the vendor notes say it is GMT+3
+ *            unix-timestamp is returned as received. the vendor notes say it is GMT+3
  *            server time; two live sends (test="1") showed the value equal to the UTC epoch to the second, so
  *            it is NOT shifted here (tests/Live/ApiClientTest.php asserts it against time() and fails if that
- *            ever changes), task 596.
- *            Request hook (ruling R1): before EVERY HTTP call, fn_set_hook('kwtsms_api_request_pre',
+ *            ever changes).
+ *            Request hook: before EVERY HTTP call, fn_set_hook('kwtsms_api_request_pre',
  *            $endpoint, $guard_view, $cancel) with $endpoint one of balance, senderid, coverage, validate,
  *            send and $guard_view the payload without username and password (send carries test). A handler
  *            that sets $cancel, or throws, stops the call: LOCAL_CANCELLED, no HTTP. The payload that is sent
@@ -49,7 +47,7 @@
  *            context) the constructor's $request_guard callable is asked instead (it must return exactly
  *            true); with neither, the client refuses to send (LOCAL_NO_GUARD).
  *            Test seams (protected): hookExists(), runHook(), pause(), baseUrl().
- *            2026-10-21 10:29 +03, Task 1.16, task 596: send() doubles every backslash of the message on the wire
+ *            send() doubles every backslash of the message on the wire
  *            (gatewayEscape()), because kwtSMS decodes escapes in what it receives; the request hook and the stored
  *            request see that wire form.
  * DEPENDS:   Http\HttpTransport, Sms\ApiGuard, Log\DebugLog, ext-json, ext-mbstring.
@@ -80,11 +78,11 @@ class ApiClient
     /** The five endpoints; the first four are read-only. */
     public const ENDPOINTS = ['balance', 'senderid', 'coverage', 'validate', 'send'];
 
-    /** The context name of a non-interactive admin web call (2026-10-23 03:45 +03: Task A12 item 5, task 596). */
+    /** The context name of a non-interactive admin web call. */
     public const ADMIN_BACKGROUND = 'admin_background';
 
     /**
-     * 2026-11-04 21:17 +03: review fix M1 of Task M2.1, task 596. The context of the code SMS a sign-in request sends
+     * The context of the code SMS a sign-in request sends
      * INSIDE the request
      * (a host without a finish function): the slot wait (ApiGuard::BLIND_MAX_WAIT_MS) plus the timeouts below stay
      * under
@@ -98,10 +96,9 @@ class ApiClient
     /**
      * Errors about one chunk only: the next chunk may still go. ERR006, ERR025 and ERR026 are about that
      * chunk's numbers; LOCAL_CANCELLED is a hook handler's verdict on one call (it is asked again for the
-     * next chunk). 2026-10-20 22:38 +03: LOCAL_CANCELLED added so the test suite can observe every chunk
-     * through the hook and cancel each one (zero HTTP), task 596. 2026-10-20 23:18 +03: ERR035 (daily
+     * next chunk). LOCAL_CANCELLED added so the test suite can observe every chunk
+     * through the hook and cancel each one (zero HTTP). ERR035 (daily
      * international limit) added: it fails only the international numbers of the chunk it came back for
-     * (ruling M1, task 596).
      */
     private const KEEP_GOING = ['ERR006', 'ERR025', 'ERR026', 'ERR035', 'LOCAL_CANCELLED'];
 
@@ -160,10 +157,10 @@ class ApiClient
     private $request_guard;
 
     /**
-     * @var bool 2026-10-23 03:45 +03: Task A12 item 5 (R53), task 596. A person waits on this very call (admin area
-     *      only; the storefront and the command line are never "interactive" for the slot cap). 2026-10-23 08:38 +0300:
+     * @var bool. A person waits on this very call (admin area
+     *      only; the storefront and the command line are never "interactive" for the slot cap). 00:
      *      cleanup CA2-7 (A12),
-     *      task 596: derived from the context only (admin = true, admin_background = false), no constructor argument.
+     *      derived from the context only (admin = true, admin_background = false), no constructor argument.
      */
     private $interactive;
 
@@ -173,10 +170,10 @@ class ApiClient
      * @param string        $context       web, admin or cli: picks the timeouts; anything else is web
      * @param callable|null $request_guard Used only where fn_set_hook() does not exist: ($endpoint, $guard_view),
      *                                     must return exactly true to let the request go
-     *                                     2026-10-23 03:45 +03: Task A12 item 5, task 596. Context admin: a human waits
+     *                                     Context admin: a human waits
      *                                     on this call (slot wait up to 10 s); admin_background: a background call of
      *                                     an
-     *                                     admin page (up to 3 s, web-sized timeouts). 2026-10-23 08:38 +0300: the
+     *                                     admin page (up to 3 s, web-sized timeouts). 00: the
      *                                     $interactive argument was
      *                                     removed (cleanup CA2-7, A12), the context name says it.
      */
@@ -315,8 +312,8 @@ class ApiClient
         }
 
         $flag = $test ? '1' : '0';
-        // 2026-10-21 10:29 +03: the message travels escaped for the gateway's own decoder (gatewayEscape()), so kwtSMS
-        // stores the finished text exactly; Task 1.16 STEP 4 found "C:\next" stored with a line break, task 596.
+        // the message travels escaped for the gateway's own decoder (gatewayEscape()), so kwtSMS
+        // stores the finished text exactly STEP 4 found "C:\next" stored with a line break.
         $wire_message = self::gatewayEscape($message);
         $payload_for = function (array $chunk) use ($sender, $wire_message, $flag): array {
             return ['sender' => $sender, 'mobile' => implode(',', $chunk), 'message' => $wire_message, 'test' => $flag];
@@ -339,8 +336,8 @@ class ApiClient
      * here is already the finished text (MessageCleaner decoded the escapes the merchant meant once), so every
      * backslash in it is doubled and kwtSMS stores exactly this text, which is also the text the pages were counted
      * on. Without it "C:\next" arrived with a line break and a literal "\u0633" was charged as Unicode.
-     * 2026-10-21 10:29 +03: added, Task 1.16 STEP 4 (queue_send bytes of cases 16c and 14b), task 596.
-     * 2026-10-21 11:33 +03, ruling R40, task 596: re-checked against the kwtSMS source and kept. API/Send.php:100-102
+     * added STEP 4 (queue_send bytes of cases 16c and 14b).
+     * re-checked against the kwtSMS source and kept. API/Send.php:100-102
      * turn a backslash and n, r or t into a control character unless a backslash stands before it, and
      * stripslashes() at Send.php:442 then removes every lone backslash and halves every pair; the doubling protects
      * against both. It does NOT protect a \uXXXX: Send.php:57 decodes it whatever stands in front (the re-run of
@@ -490,17 +487,15 @@ class ApiClient
                 return $this->local($endpoint, $refused, $started, $raw_request);
             }
             try {
-                // 2026-10-21 16:53 +03: a web call waits at most 1 s for the slot, then defers as LOCAL_BUSY (final
-                // review I2, ruling R52), task 596.
-                // 2026-10-23 03:45 +03: by (context, interactive): storefront 1 s, admin background 3 s, the rest 10 s
-                // (Task A12 item 5, R53), task 596.
+                // a web call waits at most 1 s for the slot, then defers as LOCAL_BUSY (final
+                // by (context, interactive): storefront 1 s, admin background 3 s, the rest 10 s
                 $this->guard->acquire($this->slotCap());
             } catch (ApiGuardException $e) {
                 return $this->local($endpoint, $e->apiCode(), $started, $raw_request);
             }
 
-            // 2026-10-23 03:45 +03: a background admin call has the web timeouts (the Dashboard drain and sync were
-            // always sized that way), Task A12 item 5, task 596.
+            // a background admin call has the web timeouts (the Dashboard drain and sync were
+            // always sized that way).
             $sized = $this->context === 'admin' && !$this->interactive ? 'web' : $this->context;
             [$connect, $total] = self::TIMEOUTS[$sized];
             try {
@@ -522,13 +517,12 @@ class ApiClient
 
     /**
      * The longest wait for the global slot of this client: the storefront (web) 1 s, a non-interactive admin call 3 s,
-     * every other call (an interactive admin call, the command line) 10 s. 2026-10-23 03:45 +03: added, Task A12
-     * item 5 (R53), task 596.
+     * every other call (an interactive admin call, the command line) 10 s. added
      */
     private function slotCap(): int
     {
         if ($this->context === self::BLIND_INLINE) {
-            return ApiGuard::BLIND_MAX_WAIT_MS; // 2026-11-04 21:17 +03: M1 fix, task 596
+            return ApiGuard::BLIND_MAX_WAIT_MS; // M1 fix
         }
         if ($this->context === 'web') {
             return ApiGuard::WEB_MAX_WAIT_MS;
@@ -556,7 +550,7 @@ class ApiClient
                 $breaker = $this->guard->recordTransportFailure();
             });
             if (is_array($breaker) && $breaker['opened']) {
-                // 2026-10-20 23:18 +03: M8, task 596. The one line an admin needs: sending is paused and why.
+                // The one line an admin needs: sending is paused and why.
                 $this->note('warning', 'breaker_opened', 'gateway_unreachable', [
                     'failures' => $breaker['failures'],
                     'open_until' => $breaker['open_until'],
@@ -675,8 +669,8 @@ class ApiClient
                 return [$code, 'api'];
             }
         }
-        // 2026-10-20 23:18 +03: a whole word only, /\bERR[0-9]{3}\b/: "ERR0031", "xerr404" and "9ERR404" are
-        // not codes (M6, task 596).
+        // a whole word only, /\bERR[0-9]{3}\b/: "ERR0031", "xerr404" and "9ERR404" are
+        // not codes.
         if (preg_match('/\bERR[0-9]{3}\b/', $body, $m) === 1) {
             return [$m[0], 'api'];
         }

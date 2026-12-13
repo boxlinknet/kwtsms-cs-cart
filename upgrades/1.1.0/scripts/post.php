@@ -2,8 +2,6 @@
 
 /*
  * FILE:      upgrades/1.1.0/scripts/post.php
- * CREATED:   2026-10-22 13:15 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Post-upgrade script of the kwtSMS 1.1.0 upgrade package: runs Kwtsms110::content() (the setting
  *            vendor_monthly_quota, missing default templates, missing language variables, add-on version 1.1.0).
@@ -17,7 +15,7 @@
 
 defined('BOOTSTRAP') or die('Access denied');
 
-// 2026-10-23 08:26 +0300: cleanup CA2-1 (A1 M1), task 596. Failure handling moved into
+// Failure handling moved into
 // Kwtsms110::runContent() (debug log, retry hint).
 if (!class_exists('Kwtsms110', false)) {
     require_once __DIR__ . '/../migrations/20261022130000_kwtsms_1_1_0.php';

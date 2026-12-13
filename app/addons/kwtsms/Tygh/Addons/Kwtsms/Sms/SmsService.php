@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Sms/SmsService.php
- * CREATED:   2026-10-21 00:11 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The single send pipeline of the add-on, send(), PRD 6.2 steps 1-16 in their exact order, with the
  *            private bulkSend() (the brief's _bulksend(), D10) that splits into API calls of at most 200 numbers
@@ -25,7 +23,7 @@
  *            default storefront), interactive (bool), ip, secret_values (masked in every log copy, D7),
  *            country_iso (ISO2 of the order country: the phone hint, else default_country_code), caller (the
  *            add-on behind fn_kwtsms_send), retry_of. (outbox_id is ignored when a caller passes it: only drainDue()
- *            sets it, see the 2026-10-21 01:04 +03 note below.)
+ *            sets it, see the note below.)
  *            Pipeline: 1 hook kwtsms_send_pre (may edit or cancel -> cancelled); 2 enabled -> blocked_disabled;
  *            3 configured -> blocked_not_configured, suspended -> deferred/suspended; 4 abuse caps (per number:
  *            customer receiver and manual/api sources 5 per hour and 20 per day, api counted in its own bucket;
@@ -41,7 +39,7 @@
  *            blocked_pilot, quiet hours -> deferred/quiet_hours; 12 more than 20 API calls in one web request ->
  *            deferred/request_overflow; 13 bulkSend(); 14 message and attempt rows; 15 balance from
  *            balance-after, low-balance crossing alert; 16 hook kwtsms_send_post, SendResult.
- *            Outcome of an API call (Appendix A, task 596 rulings): OK -> test_queued (test mode) or accepted,
+ *            Outcome of an API call: OK -> test_queued (test mode) or accepted,
  *            partial_accept when fewer numbers were accepted than sent; ERR001/004/005/024/034 -> suspend + alert,
  *            deferred/suspended; ERR003 -> one /balance/ probe per request: OK -> rejected (content), ERR003 ->
  *            suspended, else failed; ERR006/025 -> invalid; ERR010 -> balance cached 0, blocked_balance;
@@ -55,14 +53,14 @@
  *            Outbox back-off: 30, 60, 120, then 300 s; suspended 300 s; request_overflow at once; quiet hours at
  *            the window end; rows expire 30 min after they were queued (quiet hours: after the window end).
  *            Test seams (protected): hookSendPre(), hookSendPost(), isWebRequest().
- *            2026-10-21 01:04 +03, Task 1.6 fix round 1 (review: a stale drain snapshot resent 201 numbers), task 596:
- *            the outbox is drained ONLY by drainDue($limit, $time_budget_s) (Task 1.7's cron and the dashboard
+ *            (review: a stale drain snapshot resent 201 numbers):
+ *            the outbox is drained ONLY by drainDue($limit, $time_budget_s) (.7's cron and the dashboard
  *            fallback): it reaps stuck rows, claims each due row on (status, retry_at, attempts) and sends what the
  *            CLAIMED row holds; send() ignores any outbox_id a caller passes. A drained row skips kwtsms_send_pre
  *            (it ran on the first attempt, on the text the row stores) and uses the test flag stored at enqueue:
- *            a test row is never sent live, a live row drained in test mode goes out as test (ruling R26).
+ *            a test row is never sent live, a live row drained in test mode goes out as test.
  *            refreshBalance() and probeCredentials() are public, the single implementation SyncService delegates to
- *            (ruling R25): account-level codes on /balance/ suspend, and the ERR003 probe runs at most once per
+ *            account-level codes on /balance/ suspend, and the ERR003 probe runs at most once per
  *            15 minutes across requests (GatewayState::lastProbe()). The caps read every number of a send in one
  *            grouped query and the attempt rows are written in one INSERT (AttemptLog::countsByPhone(),
  *            recordMany()); the admin cap (300/day) applies only to numbers in admin_phones; the auto
@@ -71,18 +69,18 @@
  *            MessageCleaner,SendResult}, Templates\TemplateRenderer, Log\{MessageLog,AttemptLog,DebugLog,Redactor},
  *            Queue\Outbox, Alerts\AdminAlerts; a client factory (string $timeout_context): ApiClient whose clients
  *            share ONE ApiGuard per request (ServiceProvider).
- *            2026-10-21 04:19 +03, Task 1.9 fix round 1 item 1, task 596: queueAfterResponse($phones, $text, $context)
+ *            queueAfterResponse($phones, $text, $context)
  *            writes a send that a storefront request makes after its response to the outbox, due now (reason
  *            after_response, the test flag of this moment, 30 min expiry) and returns its outbox_id (0 = not written:
  *            the caller sends at once). sendQueued($ids) then sends exactly those rows, each through the same
  *            conditional claim as drainDue(); a row nobody sent (the worker died after fastcgi_finish_request()) is
  *            sent by the next drainDue(), once. Such a row is still a first attempt: kwtsms_send_pre runs on it
  *            (once; a retry keeps the text the hook returned) and its back-off starts at 30 s.
- *            2026-10-21 05:08 +03, Task 1.9 fix round 2, task 596: the row's context carries hook_ran ("0" when
+ *            the row's context carries hook_ran ("0" when
  *            queued, "1" as soon as kwtsms_send_pre ran, stored with the phones, text and context the hook
  *            returned), so the hook runs exactly once whatever re-pends the row first; and its back-off counts its
  *            own first try, so it follows 30, 60, 120, 300 s like any other deferred send.
- *            2026-10-21 12:04 +03, ruling R41 (Task 1.16 BLOCKED-2), task 596: step 4 is check-and-reserve under the
+ *            step 4 is check-and-reserve under the
  *            per-database cap lock (Sms\CapLock, GET_LOCK kwtsms_caps_<16 hex>, 2 s): every cap counts sent outcomes
  *            plus live reservations, and in the same critical section each number that passed gets a reservation, an
  *            attempt row with outcome unknown and reason cap_reserved (CAP_RESERVED; counted by SENT_OUTCOMES, no
@@ -105,7 +103,6 @@ use Tygh\Addons\Kwtsms\Queue\Outbox;
 use Tygh\Addons\Kwtsms\Settings\ConfigInterface;
 use Tygh\Addons\Kwtsms\Storefronts\SenderResolver;
 use Tygh\Addons\Kwtsms\Templates\TemplateRenderer;
-// 2026-11-15 20:33 +03: Task M3.18, task 596
 use Tygh\Addons\Kwtsms\Vendors\VendorSenders;
 
 class SmsService
@@ -117,13 +114,13 @@ class SmsService
         'blocked_too_long', 'blocked_placeholder', 'blocked_balance', 'blocked_pilot', 'blocked_daily_cap',
         'rate_limited', 'cancelled', 'deferred', 'expired', 'switched_off', 'not_notified', 'superseded',
         'duplicate_event', 'no_template',
-        // 2026-10-23 19:54 +03: Task M1.2 (P3-26), task 596. The store hourly cap (setting cap_store_hour).
+        // The store hourly cap (setting cap_store_hour).
         'blocked_hourly_cap',
     ];
 
     /**
      * Reasons of a deferred outcome: Appendix B's five, plus cap_unavailable (the cap count could not be read;
-     * Task 1.6 carry: never skip the cap, never abort silently).
+     * carry: never skip the cap, never abort silently).
      */
     public const DEFER_REASONS = [
         'queue_full', 'gateway_unreachable', 'suspended', 'quiet_hours', 'request_overflow', 'cap_unavailable',
@@ -132,7 +129,7 @@ class SmsService
     /** PRD 6.2 step 12: API calls one web request may make. */
     public const REQUEST_BUDGET = 20;
 
-    /** Outbox reason of a send queued for after the response (2026-10-21 04:19 +03, fix round 1 item 1, task 596). */
+    /** Outbox reason of a send queued for after the response. */
     public const AFTER_RESPONSE = 'after_response';
 
     /** PRD 6.1: at most one live balance refresh in this many seconds. */
@@ -140,8 +137,8 @@ class SmsService
 
     /**
      * Outcomes the abuse caps count (the gateway took or may have taken the number).
-     * 2026-10-21 12:04 +03: "unknown" is also the outcome of a cap reservation (reason CAP_RESERVED) until the send
-     * finishes it in place, so a send in flight is counted (ruling R41), task 596.
+     * "unknown" is also the outcome of a cap reservation (reason CAP_RESERVED) until the send
+     * finishes it in place, so a send in flight is counted.
      */
     public const SENT_OUTCOMES = ['accepted', 'test_queued', 'partial_accept', 'unknown'];
 
@@ -149,12 +146,10 @@ class SmsService
      * Reason of a cap reservation: the attempt row applyCaps() writes, under the cap lock, for every number that passed
      * the caps, before the API call; outcome "unknown" (counted by the caps). finish() writes the real outcome into the
      * same row. A process that dies in between leaves it counted until its cap window passes (fail safe).
-     * 2026-10-21 12:04 +03: added, ruling R41, task 596.
-     * 2026-10-21 13:00 +03: the reservation of a drained outbox row (drainDue(), sendQueued()) carries that row's
+     * the reservation of a drained outbox row (drainDue(), sendQueued()) carries that row's
      * outbox_id. When the process dies, the reaper later writes its own "unknown" / outbox_claim_stale row for the same
      * outbox row (recordReaped()); the two rows share the outbox_id, so the Logs show they are one SMS. Both stay
      * counted until their window passes (the safe side: one number over-counted, never under-counted). Review M3,
-     * task 596.
      */
     public const CAP_RESERVED = 'cap_reserved';
 
@@ -164,22 +159,22 @@ class SmsService
     private const SOURCES = ['event', 'manual', 'api', 'cron', 'otp'];
 
     /**
-     * 2026-11-04 12:32 +03: Task RC2 item 1, task 596. The stored source of the code SMS THIS add-on issues itself
-     * (CodeSender: login, registration, phone-change and recovery codes, and the old-number notice, P3-R14). It behaves
+     * The stored source of the code SMS THIS add-on issues itself
+     * It behaves
      * like 'otp' everywhere (secret masking, quiet-hours exemption, 2-page floor, per-number bucket), and it alone is
-     * counted by the daily code cap (cap_code_day, P3-R15). Only sendCode() and the outbox drain can produce it:
+     * counted by the daily code cap. Only sendCode() and the outbox drain can produce it:
      * send() reads a caller's 'otp_code' as 'manual', so a third-party add-on that sends its own codes with source
      * 'otp' keeps the 1.1.0 behaviour and is never counted against the code cap.
      */
     public const SOURCE_CODE = 'otp_code';
 
     /** The per-number bucket of every source that is not api (PRD 5.2: api has its own). */
-    // 2026-11-04 12:32 +03: otp_code joins the per-number bucket of the other non-api sources, Task RC2, task 596.
+    // otp_code joins the per-number bucket of the other non-api sources.
     private const NON_API_SOURCES = ['event', 'manual', 'cron', 'otp', self::SOURCE_CODE];
 
     private const SUSPEND_CODES = ['ERR001', 'ERR004', 'ERR005', 'ERR024', 'ERR034'];
 
-    /** 2026-10-21 01:04 +03: the ERR003 probe runs at most once in this many seconds (ruling R25), task 596. */
+    /** the ERR003 probe runs at most once in this many seconds. */
     public const PROBE_SECONDS = 900;
 
     /** kwtSMS codes with a fixed outcome (the others are handled in code or are failed). */
@@ -197,7 +192,7 @@ class SmsService
         'LOCAL_CONNECT', 'LOCAL_DNS', 'LOCAL_TLS', 'LOCAL_BREAKER', 'LOCAL_DEFERRED', 'LOCAL_BUSY',
     ];
 
-    /** 2026-11-17 15:12 +03: FIX-A (security I1), task 596. Percent of cap_store_day a fan-out may use. */
+    /** FIX-A (security I1). Percent of cap_store_day a fan-out may use. */
     public const FANOUT_STORE_SHARE = 80;
 
     private const CONTEXT_DEFAULTS = [
@@ -205,24 +200,24 @@ class SmsService
         'company_id' => 0, 'storefront_id' => 0, 'user_id' => 0, 'actor_user_id' => 0, 'actor_company_id' => 0,
         'lang_code' => '', 'audience' => 'storefront', 'interactive' => false, 'ip' => '', 'secret_values' => [],
         'country_iso' => '', 'caller' => '', 'retry_of' => 0, 'outbox_id' => 0,
-        // 2026-10-23 08:23 +03: Task CA1 fix round 1 (minor 2), task 596. Outbox row a Logs resend closes (vendor
+        // Outbox row a Logs resend closes (vendor
         // gate).
         'resend_outbox_id' => 0,
-        // 2026-10-22 19:08 +03: Task A6 (ruling R19), task 596. Seconds an outbox row stays valid (0 = the default
+        // Seconds an outbox row stays valid (0 = the default
         // 1800).
         'ttl' => 0,
-        // 2026-11-04 22:40 +03: Task M2.2a (P3-52 (2)), task 596. '1' = the code of a staff account: counted by
+        // '1' = the code of a staff account: counted by
         // cap_code_day, never
         // refused by it.
         'staff_code' => '',
-        // 2026-11-17 15:12 +03: FIX-A (branch review 1.4.0 security I1), task 596. '1' = one send of a fan-out (the
+        // '1' = one send of a fan-out (the
         // back-in-stock text): refused at FANOUT_STORE_SHARE percent of cap_store_day, so the rest stays for codes.
         'fanout' => '',
-        // 2026-11-15 20:33 +03: Task M3.18 (G2, P3-75), task 596. '1' = this SMS goes out under the vendor's own
+        // '1' = this SMS goes out under the vendor's own
         // Sender ID
         // (set by the order notifier for a V SMS and for the C SMS of a single vendor's order; never for A).
         'vendor_sender' => '',
-        // 2026-11-16 13:20 +03: Task M3.7 (B7, P3-68), task 596. '1' = the merchant ticked "staff quiet hours" for this
+        // '1' = the merchant ticked "staff quiet hours" for this
         // event's row: an A or V SMS waits for the end of the quiet window whatever its source or audience (set by the
         // order notifier from the event conditions; kept through the outbox).
         'staff_quiet' => '',
@@ -266,7 +261,6 @@ class SmsService
     /**
      * @var int /send/ calls of this request that may have reached kwtSMS (the request was transmitted). Only
      *          these make a failed drained row "unknown"; a /balance/ refresh or probe does not
-     *          (2026-10-21 01:43 +03, fix round 2, item E, task 596)
      */
     private $send_calls = 0;
 
@@ -275,13 +269,11 @@ class SmsService
 
     /**
      * @var string|null Code of the last refreshBalance() that did not end OK (null = it did, or none ran yet).
-     *                  2026-10-21 01:54 +03: added, Task 1.7 fix round 1 item 2, task 596.
      */
     private $last_balance_error = null;
 
     /**
      * @var bool True while drainDue() works for the cron: no web request budget and cli timeouts, whatever the SAPI.
-     *           2026-10-21 01:54 +03: added, Task 1.7 fix round 1 item 7, task 596.
      */
     private $cron_drain = false;
 
@@ -289,23 +281,23 @@ class SmsService
      * @var bool True between sendTest() and the start of its pipeline: step 2 (the global switch) is skipped for that
      *           one send, nothing else. Never a context key, so fn_kwtsms_send() callers cannot skip the merchant's
      *           switch; cleared before the kwtsms_send_pre hook runs, so a send started from a hook does not inherit
-     *           it. 2026-10-21 03:15 +03: added, ruling R30, Task 1.10 fix round 1 item 2, task 596.
+     *           it. added.
      */
     private $test_form = false;
 
-    /** @var CapLock The lock of the cap check and reservation (2026-10-21 12:04 +03, ruling R41, task 596) */
+    /** @var CapLock The lock of the cap check and reservation */
     private $cap_lock;
 
     /** @var ApiClient|null The client of the current send() */
     private $client = null;
 
-    /** @var bool 2026-11-04 21:17 +03: M1 fix of Task M2.1, task 596. True while an inline blind code send runs (short timeouts). */
+    /** @var bool M1 fix of. True while an inline blind code send runs (short timeouts). */
     private $blind_inline = false;
 
-    /** @var bool The test flag of the current send (2026-10-21 01:04 +03, ruling R26, task 596) */
+    /** @var bool The test flag of the current send */
     private $test = true;
 
-    /** @var array<string,mixed>|null The claimed outbox row the current send drains (2026-10-21 01:04 +03, task 596) */
+    /** @var array<string,mixed>|null The claimed outbox row the current send drains */
     private $row = null;
 
     /** @var array<string,array{ms:int,decided:int}> Per-stage timings of the current send() */
@@ -314,29 +306,28 @@ class SmsService
     /** @var float */
     private $stage_started = 0.0;
 
-    /** @var float|null 2026-10-23 06:03 +03: Cleanup CA1-9, task 596. microtime() at which the running drain's budget ends. */
+    /** @var float|null Cleanup CA1-9. microtime() at which the running drain's budget ends. */
     private $drain_deadline;
 
-    /** @var callable|null 2026-10-23 05:50 +03: Task CA1-5 (A8 M1, M3), task 596. (int $company_id, string[] $phones,
+    /** @var callable|null. (int $company_id, string[] $phones,
      *  int $outbox_id): ?array{0:string,1:string}, null = fine, else [outcome, reason]; null gate = no check */
     private $vendor_gate;
 
-    /** @var VendorSenders|null 2026-11-15 20:33 +03: The Sender ID per vendor, Task M3.18, task 596 */
+    /** @var VendorSenders|null The Sender ID per vendor */
     private $vendor_senders;
 
-    /** @var SenderResolver|null The Sender ID per storefront (2026-10-22 14:53 +03, Task A2, task 596) */
+    /** @var SenderResolver|null The Sender ID per storefront */
     private $senders;
 
     /**
      * @param callable $client_factory (string $timeout_context web|admin|cli): ApiClient; every client of one
      *                                 request must share one ApiGuard
      * @param callable|null $clock     Returns the current Unix time (tests); null = time()
-     * @param CapLock|null  $cap_lock  The cap lock; null = new CapLock() (the store's GET_LOCK). 2026-10-21 12:04 +03:
-     *                                 added, ruling R41, task 596
+     * @param CapLock|null  $cap_lock  The cap lock; null = new CapLock() (the store's GET_LOCK).
+     *                                 added
      * @param SenderResolver|null $senders The Sender ID per storefront; null = the global Sender ID for every send.
-     *                                 2026-10-22 14:53 +03: added, Task A2, task 596
      * @param VendorSenders|null $vendor_senders The Sender ID per vendor; null = never a vendor's.
-     *                                 2026-11-15 20:33 +03: added, Task M3.18, task 596
+     *                                 added
      */
     public function __construct(
         ConfigInterface $config,
@@ -377,18 +368,18 @@ class SmsService
      */
     public function send($phones, string $message, array $context = []): SendResult
     {
-        // 2026-10-21 01:04 +03: a caller can never point a send at an outbox row; rows are drained only by drainDue(),
-        // from the claimed row's own contents (fix round 1, critical 1), task 596.
+        // a caller can never point a send at an outbox row; rows are drained only by drainDue(),
+        // from the claimed row's own contents.
         unset($context['outbox_id']);
 
         return $this->run($this->phoneList($phones), $message, $this->normalizeContext($context), null);
     }
 
     /**
-     * 2026-11-04 12:32 +03: Task RC2 item 1, task 596. send() for the code SMS this add-on issues itself (CodeSender
+     * send() for the code SMS this add-on issues itself (CodeSender
      * only): the same pipeline, stored with source otp_code so the daily code cap counts these and nothing else.
      * NOT part of the public interface; third-party add-ons call send().
-     * 2026-11-04 14:45 +03: RC2 fix1 item 4, task 596. It is public in PHP only because CodeSender calls it.
+     * It is public in PHP only because CodeSender calls it.
      *
      * @internal Not a stable interface; it can change without notice. Call send().
      *
@@ -404,7 +395,7 @@ class SmsService
     }
 
     /**
-     * 2026-11-17 01:10 +03: task M3.22 fix round 1 (I2, review M3.22), task 596. What the store-wide caps would say to
+     * task M3.22. What the store-wide caps would say to
      * one more code SMS right now, read only (no reservation, no row, no alert): the code daily cap, the store daily
      * cap, the store hourly cap, in the order of checkCaps(). CodeRequest uses it for a number another account holds,
      * so that number gets the answer a free number gets when a store cap is reached (busy or unavailable).
@@ -447,7 +438,6 @@ class SmsService
      * The Settings page's test SMS (PRD 6.9 puts "Send a test SMS" before "Turn on SMS"): send() with step 2, the
      * global switch, skipped. Every other gate still applies: configured, suspended, caps, numbers, countries,
      * coverage, cleaning, length, balance, pilot, quiet hours, request budget, and test mode decides test="1".
-     * 2026-10-21 03:15 +03: added, ruling R30, Task 1.10 fix round 1 item 2, task 596.
      *
      * @param array<int,mixed>|string $phones
      * @param array<string,mixed>     $context See the file header
@@ -467,11 +457,10 @@ class SmsService
      * Drains the outbox: reaps rows that can never be drained (sending for more than 10 minutes -> unknown, held
      * past their expiry -> expired), then claims due rows oldest first and sends what each CLAIMED row holds. A
      * row another drain claimed first, or whose attempts changed since this drain read it, is skipped. Called by
-     * the cron (Task 1.7) and the dashboard fallback; callers never pass row data. Never throws.
-     * 2026-10-21 01:04 +03: added (fix round 1, critical 1), task 596.
+     * the cron and the dashboard fallback; callers never pass row data. Never throws.
      *
-     * 2026-10-21 01:43 +03: stopped is null, "time_budget", or "request_budget" (a web drain whose 20 API calls are
-     * used; the rest of the rows are not claimed), task 596.
+     * stopped is null, "time_budget", or "request_budget" (a web drain whose 20 API calls are
+     * used; the rest of the rows are not claimed).
      *
      * @param bool $cron True for the cron (no web request budget, cli timeouts; see $cron_drain)
      *
@@ -479,9 +468,8 @@ class SmsService
      */
     public function drainDue(int $limit, float $time_budget_s, bool $cron = false): array
     {
-        // 2026-10-21 01:54 +03: $cron = true is the cron's drain, over the command line or over the URL mode: the
-        // 20-call web budget and the web timeouts do not apply to it, whatever the SAPI (Task 1.7 fix round 1 item 7),
-        // task 596.
+        // $cron = true is the cron's drain, over the command line or over the URL mode: the
+        // 20-call web budget and the web timeouts do not apply to it, whatever the SAPI,
         $was_cron = $this->cron_drain;
         $this->cron_drain = $cron || $was_cron;
         try {
@@ -494,7 +482,6 @@ class SmsService
     /**
      * Writes one send to the outbox, due now, for sendQueued() after the response (reason after_response). Nothing
      * is checked or sent here: every gate runs when the row is sent. Never throws.
-     * 2026-10-21 04:19 +03: added, Task 1.9 fix round 1 item 1, task 596.
      *
      * @param array<int,mixed>|string $phones
      * @param array<string,mixed>     $context See the file header (outbox_id is ignored)
@@ -511,12 +498,11 @@ class SmsService
             $id = $this->outbox->enqueue(
                 $this->phoneList($phones),
                 $message,
-                // 2026-10-21 05:08 +03: hook_ran "0": kwtsms_send_pre still has to run on it (fix round 2 item 1),
-                // task 596.
+                // hook_ran "0": kwtsms_send_pre still has to run on it,
                 ['test' => $flag, 'hook_ran' => '0'] + $context,
                 self::AFTER_RESPONSE,
                 $now,
-                // 2026-10-22 19:08 +03: Task A6 (ruling R19), task 596. The context ttl: absent or 0 = 1800, else
+                // The context ttl: absent or 0 = 1800, else
                 // between 60 and 1800
                 // (a password-reset SMS must not outlive its link).
                 $now + self::rowTtl((int) $context['ttl'])
@@ -534,7 +520,7 @@ class SmsService
     }
 
     /**
-     * 2026-10-22 19:08 +03: Task A6 (ruling R19), task 596. Seconds an after-response row stays valid: ttl 0 or
+     * Seconds an after-response row stays valid: ttl 0 or
      * absent is
      * Outbox::TTL_SECONDS, else min(TTL_SECONDS, max(60, ttl)).
      */
@@ -547,7 +533,6 @@ class SmsService
      * Sends these outbox rows now, each claimed exactly as drainDue() claims it (pending, due, the attempts read):
      * a row another drain took first, or one already sent, is left alone. Called after the response by the
      * request that queued the rows. Never throws.
-     * 2026-10-21 04:19 +03: added, Task 1.9 fix round 1 item 1, task 596.
      *
      * @param int[] $outbox_ids
      *
@@ -592,8 +577,8 @@ class SmsService
     /**
      * True for a row queued by queueAfterResponse() on which kwtsms_send_pre has not run yet (context hook_ran "0"),
      * whatever its reason and attempts.
-     * 2026-10-21 04:19 +03: added as firstAttempt(), Task 1.9 fix round 1 item 1; 2026-10-21 05:08 +03: by the hook_ran
-     * marker, not by reason and attempts, which a re-pend changes (fix round 2 item 1), task 596.
+     * added as firstAttempt(); by the hook_ran
+     * marker, not by reason and attempts, which a re-pend changes.
      *
      * @param array<string,mixed>|null $row
      */
@@ -605,7 +590,7 @@ class SmsService
     /**
      * Tries already made for a row: a row queued after a send failed counts that send (attempts + 1); a row queued
      * by queueAfterResponse() (it carries hook_ran) was never tried before its first claim (attempts).
-     * 2026-10-21 05:08 +03: added, Task 1.9 fix round 2 item 2 (back-off 30, 60, 120, 300 s), task 596.
+     * added (back-off 30, 60, 120, 300 s).
      *
      * @param array<string,mixed> $row
      */
@@ -624,7 +609,7 @@ class SmsService
     private function drainRows(int $limit, float $time_budget_s): array
     {
         $started = microtime(true);
-        // 2026-10-23 06:03 +03: Cleanup CA1-9 (A12), task 596. The budget also ends right before the API call of a
+        // The budget also ends right before the API call of a
         // drained row (pipeline step 12), not only before each claim.
         $outer_deadline = $this->drain_deadline;
         $this->drain_deadline = $started + $time_budget_s;
@@ -636,7 +621,7 @@ class SmsService
     }
 
     /**
-     * The body of drainRows(). 2026-10-23 06:03 +03: split out for the deadline's try/finally, Cleanup CA1-9, task 596.
+     * The body of drainRows(). split out for the deadline's try/finally.
      *
      * @return array<string,mixed>
      */
@@ -660,11 +645,10 @@ class SmsService
                 $summary['stopped'] = 'time_budget';
                 break;
             }
-            // 2026-10-21 01:43 +03: a web drain stops claiming once the request budget is used: a row claimed now
-            // could only be deferred again (attempts + 1, request_overflow), so it is left untouched (fix round 2,
-            // item A), task 596.
-            // 2026-10-21 02:29 +03: webContext() replaces isWebRequest(): a cron drain has no web request budget,
-            // Task 1.7 fix round 1 item 7, task 596.
+            // a web drain stops claiming once the request budget is used: a row claimed now
+            // could only be deferred again (attempts + 1, request_overflow), so it is left untouched (
+            // item A).
+            // webContext() replaces isWebRequest(): a cron drain has no web request budget,
             if ($this->webContext() && $this->api_calls >= self::REQUEST_BUDGET) {
                 $summary['stopped'] = 'request_budget';
                 break;
@@ -679,10 +663,10 @@ class SmsService
                 $row = $this->outbox->find($snapshot['outbox_id']);
             } catch (\Throwable $e) {
                 $this->noteThrowable('sms.drain_claim_failed', $e);
-                // 2026-10-21 01:43 +03: claimed but not read: nothing was sent, so the row goes back to pending,
-                // the same as send()'s catch (fix round 2, item D), task 596.
+                // claimed but not read: nothing was sent, so the row goes back to pending,
+                // the same as send()'s catch.
                 if ($claimed) {
-                    // 2026-10-21 05:08 +03: the row's own tries count (fix round 2 item 2), task 596.
+                    // the row's own tries count.
                     $this->repend((int) $snapshot['outbox_id'], self::triesMade($snapshot));
                 }
                 continue;
@@ -706,7 +690,6 @@ class SmsService
 
     /**
      * One claimed outbox row through the pipeline: phones, text and context come from the row; only its id is
-     * added. 2026-10-21 01:04 +03: added, task 596.
      *
      * @param array<string,mixed> $row A decoded row that this request claimed (status sending)
      */
@@ -720,7 +703,6 @@ class SmsService
 
     /**
      * Attempt rows for the recipients of a reaped row (outcome unknown or expired).
-     * 2026-10-21 01:04 +03: added, task 596.
      *
      * @param array<string,mixed> $row
      */
@@ -735,8 +717,8 @@ class SmsService
             $rcpt[$i]['phone'] = ltrim($r['phone_raw'], '+');
             $rcpt[$i]['outbox_id'] = (int) $row['outbox_id'];
         }
-        // 2026-10-21 03:12 +03: the reaped row keeps the test flag it was queued with (R26 rule), so its attempt rows
-        // count under the right Dashboard column; Task 1.11, task 596.
+        // the reaped row keeps the test flag it was queued with (R26 rule), so its attempt rows
+        // count under the right Dashboard column.
         $stored = is_array($row['context']) && isset($row['context']['test']) ? (string) $row['context']['test'] : '1';
         $this->test = $stored !== '0' || $this->config->testMode();
         $this->recordAttempts($rcpt, $context);
@@ -750,10 +732,10 @@ class SmsService
     }
 
     /**
-     * 2026-10-23 03:31 +03: Task A12 item 1 (R53), task 596. A row queued for after the response that expires with no
+     * A row queued for after the response that expires with no
      * attempt at all (attempts 0, reason after_response) means nothing drained the outbox before it expired (2026-10-23
      * 04:14 +03,
-     * fix round 1: no fixed duration, a ttl row expires sooner than 30 minutes): bell and
+     * no fixed duration, a ttl row expires sooner than 30 minutes): bell and
      * e-mail, once per hour. Never throws.
      *
      * @param array<string,mixed> $row The decoded outbox row
@@ -788,8 +770,8 @@ class SmsService
         // test mode switched on makes every row a test (the safe direction). A row without a flag is a test.
         $stored = $row !== null && isset($row['context']['test']) ? (string) $row['context']['test'] : '1';
         $this->test = $row === null ? $this->config->testMode() : ($stored !== '0' || $this->config->testMode());
-        // 2026-10-21 01:43 +03: only a transmitted /send/ makes a failed drained row "unknown" (fix round 2,
-        // item E), task 596.
+        // only a transmitted /send/ makes a failed drained row "unknown" (
+        // item E).
         $sends_before = $this->send_calls;
         $this->note('debug', 'sms.send.enter', 'send()', [
             'recipients' => count($list),
@@ -836,9 +818,8 @@ class SmsService
      * transmitted ($api_called: only a /send/ that may have reached kwtSMS counts; a /balance/ refresh or probe
      * does not), with one more attempt counted so a throw that repeats ends at the expiry, and is final "unknown"
      * otherwise (it may have been sent); a recipient is never "deferred" without an outbox row; attempt rows already
-     * written are not written again. 2026-10-21 01:04 +03: added (fix round 1, items 4 and 9), task 596.
-     * 2026-10-21 01:43 +03: "no API call" became "no /send/ transmitted" (fix round 2, item E); docblock reworded
-     * 2026-10-21 08:35 +03, cleanup item 8.
+     * written are not written again. added.
+     * "no API call" became "no /send/ transmitted"; docblock reworded
      *
      * @param array<int,array<string,mixed>> $rcpt
      * @param array<string,mixed>            $context
@@ -849,7 +830,7 @@ class SmsService
         $repended = false;
         try {
             if ($row !== null) {
-                // 2026-10-21 05:08 +03: the row's own tries count (fix round 2 item 2), task 596.
+                // the row's own tries count.
                 $repended = !$api_called && $this->repend((int) $row['outbox_id'], self::triesMade($row));
                 if (!$repended) {
                     $this->outbox->markUnknown((int) $row['outbox_id']);
@@ -889,14 +870,12 @@ class SmsService
 
     /**
      * A claimed row back to pending after a failure with nothing sent: one more attempt and the back-off, so a
-     * failure that repeats ends at the expiry. 2026-10-21 01:43 +03: added (shared by send()'s catch and drainDue()),
-     * task 596.
+     * failure that repeats ends at the expiry. added (shared by send()'s catch and drainDue()),
      */
     private function repend(int $id, int $tries): bool
     {
         try {
-            // 2026-10-21 05:08 +03: $tries = triesMade() of the row (was its attempts, + 1 here), fix round 2 item 2,
-            // task 596.
+            // $tries = triesMade() of the row (was its attempts, + 1 here),
             return $this->outbox->markRetry($id, $this->now() + Outbox::backoff($tries), 'error');
         } catch (\Throwable $e) {
             $this->noteThrowable('sms.repend_failed', $e);
@@ -933,7 +912,7 @@ class SmsService
     }
 
     /**
-     * True in an admin-area request. 2026-10-23 03:45 +03: added, Task A12 item 5, task 596.
+     * True in an admin-area request. added.
      */
     protected function adminArea(): bool
     {
@@ -947,8 +926,7 @@ class SmsService
     }
 
     /**
-     * 2026-10-22 14:53 +03: the Sender ID of one send. Never throws: any failure answers the global Sender ID.
-     * Task A2, task 596.
+     * the Sender ID of one send. Never throws: any failure answers the global Sender ID.
      *
      * @param array<string,mixed> $context
      */
@@ -962,7 +940,7 @@ class SmsService
                 $this->noteThrowable('sms.sender_resolve_failed', $e);
             }
         }
-        // 2026-11-15 20:33 +03: Task M3.18 (G2, P3-75), task 596. The vendor's own Sender ID, only for a V or C SMS
+        // The vendor's own Sender ID, only for a V or C SMS
         // that the notifier marked (vendor_sender = '1'), of a vendor (company_id > 0), while the switch is ON; an A
         // SMS, a parent order or a customer-typed context never gets one. Any failure keeps the storefront's.
         if (
@@ -985,7 +963,7 @@ class SmsService
 
     /**
      * Whether the web request budget and the web timeouts apply now: a web request, except while drainDue() works
-     * for the cron (Task 1.7 fix round 1 item 7). 2026-10-21 01:54 +03: added, task 596.
+     * for the cron. added.
      */
     private function webContext(): bool
     {
@@ -998,7 +976,7 @@ class SmsService
      * @param string[]                        $phones
      * @param array<string,mixed>             $context
      * @param array<int,array<string,mixed>>  $rcpt    Filled here, so the caller can finish them after a throw
-     * @param array<string,mixed>|null        $row     The claimed outbox row being drained (2026-10-21 01:04 +03)
+     * @param array<string,mixed>|null        $row     The claimed outbox row being drained
      */
     private function pipeline(array $phones, string $message, array &$context, array &$rcpt, ?array $row): SendResult
     {
@@ -1015,21 +993,19 @@ class SmsService
         }
 
         // Step 1: kwtsms_send_pre may edit the phones, the text and the context, or cancel.
-        // 2026-10-21 01:04 +03: NOT for a drained row whose hook already ran: the hook ran on its first attempt and the
+        // NOT for a drained row whose hook already ran: the hook ran on its first attempt and the
         // row holds the text it returned; running it again would edit an edited text and could cancel a send
-        // already promised (fix round 1, important 3), task 596.
-        // 2026-10-21 08:35 +03: a row queued for after the response is a first attempt and the hook runs on it
-        // once ($hook_due below, 2026-10-21 04:19 and 05:08 +03); cleanup item 8, task 596.
+        // already promised.
+        // a row queued for after the response is a first attempt and the hook runs on it
+        // once ($hook_due below).
         $cancel = false;
-        $was_code = $context['source'] === self::SOURCE_CODE; // 2026-11-04 12:32 +03: Task RC2, task 596
+        $was_code = $context['source'] === self::SOURCE_CODE;
         $outbox_id = $context['outbox_id'];
-        // 2026-10-21 03:15 +03: sendTest() skips step 2 for this send only; read and cleared before any hook runs
-        // (ruling R30, Task 1.10 fix round 1 item 2), task 596.
+        // sendTest() skips step 2 for this send only; read and cleared before any hook runs
         $skip_switch = $this->test_form && $row === null;
         $this->test_form = false;
-        // 2026-10-21 04:19 +03: a row queued for after the response is a first attempt: the hook runs on it once
-        // (fix round 1 item 1), task 596.
-        // 2026-10-21 05:08 +03: once = until its hook_ran marker says so (fix round 2 item 1), task 596.
+        // a row queued for after the response is a first attempt: the hook runs on it once
+        // once = until its hook_ran marker says so.
         $hook_due = $row === null || self::hookPending($row);
         if ($hook_due) {
             try {
@@ -1041,12 +1017,12 @@ class SmsService
             // A handler may have put anything into the three references.
             $phones = $this->phoneList($phones);
             $message = is_scalar($message) ? (string) $message : '';
-            // 2026-11-04 12:32 +03: Task RC2, task 596. A hook handler keeps otp_code only when the send had it.
+            // A hook handler keeps otp_code only when the send had it.
             $context = $this->normalizeContext(is_array($context) ? $context : [], $was_code);
         }
         $context['outbox_id'] = $outbox_id;
-        // 2026-10-21 05:08 +03: the queued row keeps what the hook returned and the mark that it ran, before anything
-        // else can re-pend it (fix round 2 item 1), task 596.
+        // the queued row keeps what the hook returned and the mark that it ran, before anything
+        // else can re-pend it.
         if ($row !== null && $hook_due && !$cancel) {
             $stored = is_array($row['context']) ? $row['context'] : [];
             $merged = array_merge($stored, $context);
@@ -1065,7 +1041,7 @@ class SmsService
             return $this->finish($rcpt, $context, $message, $meta, $row);
         }
 
-        // Step 2: the global switch (not for the test SMS form, ruling R30, 2026-10-21 03:15 +03, task 596).
+        // Step 2: the global switch.
         if (!$skip_switch && !$this->config->enabled()) {
             $this->decideAll($rcpt, 'blocked_disabled', 'enabled_off');
 
@@ -1096,7 +1072,7 @@ class SmsService
             $rcpt[$i]['valid'] = $ok;
             $rcpt[$i]['invalid_reason'] = (string) $reason;
         }
-        // 2026-10-23 05:50 +03: Task CA1-5 (A8 M1, M3), task 596. A V send (a drained outbox row, a Logs Resend) checks
+        // A V send (a drained outbox row, a Logs Resend) checks
         // the vendor's approved number and monthly quota right before the caps; a refused send makes no API call.
         if ($this->vendor_gate !== null && $context['receiver'] === 'V' && (int) $context['company_id'] > 0) {
             $open = $this->open($rcpt);
@@ -1157,7 +1133,7 @@ class SmsService
         $coverage = $this->state->coverage();
         foreach ($this->open($rcpt) as $i) {
             $cc = (string) PhoneNormalizer::countryCode($rcpt[$i]['phone']);
-            // 2026-11-05 07:46 +03: Task M2.2b (P3-52), task 596. A staff second-step code is not a customer message:
+            // A staff second-step code is not a customer message:
             // the list of allowed customer countries does not apply, or an administrator with a number of another
             // country would be told "sent" and never get the code.
             $staff = ($context['staff_code'] ?? '') === '1';
@@ -1203,9 +1179,9 @@ class SmsService
         $limit = in_array($context['source'], ['manual', 'api'], true)
             ? MessageCleaner::MAX_PAGES
             : min(MessageCleaner::MAX_PAGES, $this->config->maxPagesNotification());
-        // 2026-10-24 14:38 +03: Task M1.4 fix round 1 (I1), task 596. A code SMS (source otp) always has 2 pages (P3-9:
+        // A code SMS (source otp) always has 2 pages (P3-9:
         // the shipped Arabic text is 2); a store's higher max_pages_notification still applies.
-        // 2026-10-24 15:21 +03: Task M1.5 carry-over M-A, task 596. The floor applies only when the send carries a code
+        // carry-over M-A. The floor applies only when the send carries a code
         // (non-empty secret_values); the phone-changed notice shares source otp and keeps the store's page limit.
         if (self::isOtpSource($context['source']) && !empty($context['secret_values'])) {
             $limit = max($limit, 2);
@@ -1225,7 +1201,7 @@ class SmsService
             $available = $this->availableBalance();
         }
         if ($this->state->suspendedCode() !== null) {
-            // 2026-10-21 01:04 +03: the refresh answered an account-level code (ruling R25): the send waits, task 596.
+            // the refresh answered an account-level code: the send waits.
             foreach ($this->open($rcpt) as $i) {
                 $rcpt[$i] = $this->deferred($rcpt[$i], 'suspended', $this->suspendedRetry());
             }
@@ -1239,10 +1215,10 @@ class SmsService
                 'required' => $required,
                 'available' => $available,
             ]);
-            // 2026-10-21 03:19 +03: under one credit nothing can go out, whatever the length: "Customer SMS have
-            // stopped", notice and e-mail once per 24 h (PRD 6.13), Task 1.11, task 596.
-            // 2026-10-21 05:16 +03: only a KNOWN balance counts: availableBalance() answers 0.0 for a balance that was
-            // never cached, and that is not "the balance is zero" (Task 1.11 fix round 1 item 5, task 596).
+            // under one credit nothing can go out, whatever the length: "Customer SMS have
+            // stopped", notice and e-mail once per 24 h (PRD 6.13).
+            // only a KNOWN balance counts: availableBalance() answers 0.0 for a balance that was
+            // never cached, and that is not "the balance is zero".
             if ($this->state->balance() !== null && $available < 1.0) {
                 $this->alert('balance_zero', [], true, 86400);
             }
@@ -1271,7 +1247,7 @@ class SmsService
         if ($open === []) {
             return $this->finish($rcpt, $context, $message, $meta, $row);
         }
-        // 2026-10-23 06:03 +03: Cleanup CA1-9 (A12), task 596. A drained row whose drain budget is used up (a slow
+        // A drained row whose drain budget is used up (a slow
         // hook, a cap lock wait) is not sent now: it waits for the next drain.
         if ($row !== null && $this->drain_deadline !== null && microtime(true) >= $this->drain_deadline) {
             foreach ($open as $i) {
@@ -1287,8 +1263,8 @@ class SmsService
             $numbers[] = $rcpt[$i]['phone'];
         }
         $balance_before = $available;
-        // 2026-10-22 14:53 +03: the Sender ID of this send, asked once: the storefront's own when it has a usable
-        // one, else the global one; a drained row asks at drain time. Task A2, task 596.
+        // the Sender ID of this send, asked once: the storefront's own when it has a usable
+        // one, else the global one; a drained row asks at drain time.
         $bulk = $this->bulkSend($numbers, $body, $context + [
             '_body' => $body, '_pages' => $pages, '_sender' => $this->senderFor($context),
         ]);
@@ -1332,12 +1308,12 @@ class SmsService
         $out = ['by_number' => [], 'message_ids' => [], 'points' => 0.0, 'balance_after' => null];
         $chunks = ApiClient::chunk($numbers);
         $allowed = count($chunks);
-        // 2026-10-21 02:29 +03: webContext() replaces isWebRequest(): the cron's drain is not held to the
-        // page-request budget, Task 1.7 fix round 1 item 7, task 596.
+        // webContext() replaces isWebRequest(): the cron's drain is not held to the
+        // page-request budget.
         if ($this->webContext()) {
             $allowed = max(0, min($allowed, self::REQUEST_BUDGET - $this->api_calls));
         }
-        // 2026-10-21 01:04 +03: the flag of this send (a drained row keeps its own, ruling R26), task 596.
+        // the flag of this send.
         $test = $this->test;
 
         $send = [];
@@ -1346,7 +1322,7 @@ class SmsService
         }
         $stopped = null;
         if ($send !== []) {
-            // 2026-10-22 14:53 +03: the sender of this send (storefront or global), Task A2, task 596.
+            // the sender of this send (storefront or global).
             $result = $this->client($context)->send((string) $context['_sender'], $send, $message, $test);
             foreach ($result['calls'] ?? [] as $call) {
                 if (!empty($call['sent'])) {
@@ -1354,8 +1330,7 @@ class SmsService
                 }
             }
             if (($result['calls'] ?? []) === []) {
-                // 2026-10-21 01:04 +03: refused before any call (LOCAL_BAD_INPUT): every number keeps that code,
-                // task 596.
+                // refused before any call (LOCAL_BAD_INPUT): every number keeps that code,
                 $code = (string) ($result['code'] ?? 'LOCAL_ERROR');
                 foreach ($send as $number) {
                     $out['by_number'][(string) $number] = $this->verdict('failed', $code, $code) + ['message_id' => 0];
@@ -1439,7 +1414,7 @@ class SmsService
                 return $this->verdict('rejected', 'ERR003_content', $code);
             }
             if ($this->state->suspendedCode() !== null) {
-                // 2026-10-21 01:04 +03: the probe suspended (ERR003 or another account-level code), task 596.
+                // the probe suspended (ERR003 or another account-level code).
                 return $this->verdict('deferred', 'suspended: ' . $probe, $code, 'suspended', $this->suspendedRetry());
             }
 
@@ -1452,8 +1427,8 @@ class SmsService
         }
         if ($code === 'ERR010') {
             $this->state->setBalance(0.0, null);
-            // 2026-10-21 03:19 +03: kwtSMS says the balance is zero: "Customer SMS have stopped", notice and e-mail
-            // once per 24 h (PRD 6.13), Task 1.11, task 596.
+            // kwtSMS says the balance is zero: "Customer SMS have stopped", notice and e-mail
+            // once per 24 h (PRD 6.13).
             $this->alert('balance_zero', [], true, 86400);
         }
         if (in_array($code, self::CLEANER_GAPS, true)) {
@@ -1468,15 +1443,13 @@ class SmsService
         if ($code === 'ERR035') {
             $this->alert('intl_limit', [], false, 86400);
         }
-        // 2026-10-21 01:13 +03: ERR008 suspends only the Sender ID that was used, until another one is selected
-        // (PRD 6.1, Appendix A); the account stays usable. The outcome stays "failed" with the server text. Task 1.7,
-        // task 596.
+        // ERR008 suspends only the Sender ID that was used, until another one is selected
+        // (PRD 6.1, Appendix A); the account stays usable. The outcome stays "failed" with the server text.,
         if ($code === 'ERR008') {
-            // 2026-10-22 14:53 +03: bans the Sender ID that was used (a storefront's or the global one), Task A2,
-            // task 596.
+            // bans the Sender ID that was used (a storefront's or the global one),
             $sender = (string) $context['_sender'];
             $this->state->banSender($sender);
-            // 2026-10-23 05:49 +03: Cleanup CA1-4 (A2 M1), task 596. The rest of this request (a drain batch) must
+            // The rest of this request (a drain batch) must
             // not keep sending under the banned storefront sender.
             if ($this->senders !== null) {
                 $this->senders->forget();
@@ -1484,8 +1457,8 @@ class SmsService
             $this->note('error', 'sms.sender_banned', $code, ['sender' => $sender]);
             $this->alert('sender_banned', ['[sender]' => $sender], true, 86400, $sender);
         }
-        // 2026-10-21 01:13 +03: ERR026 asks for a coverage resync; the cron performs it, at most once an hour
-        // (Appendix A), so a send never waits for /coverage/. Task 1.7, task 596.
+        // ERR026 asks for a coverage resync; the cron performs it, at most once an hour
+        // (Appendix A), so a send never waits for /coverage/.
         if ($code === 'ERR026' && $this->state->requestCoverageResync()) {
             $this->note('info', 'sms.coverage_resync_requested', $code, []);
         }
@@ -1566,12 +1539,11 @@ class SmsService
      * credentials. At most one per 15 minutes across requests (GatewayState::lastProbe(); within that time the
      * stored verdict is returned without a call) and one per request. OK caches the balance and lifts a
      * suspension; ERR003 or an account-level code (ERR001/004/005/024/034) suspends. Credentials are never
-     * cleared here. SyncService (Task 1.7) delegates its probe here (ruling R25).
-     * 2026-10-21 01:04 +03: public, throttled across requests, suspends on account-level codes (fix round 1, item 11),
-     * task 596.
+     * cleared here. SyncService delegates its probe here.
+     * public, throttled across requests, suspends on account-level codes,
      *
-     * 2026-10-21 01:21 +03: $force skips both throttles ("Retry now", PRD 6.1), and a stored verdict older than the
-     * current suspension is never reused (it says nothing about the account since), task 596.
+     * $force skips both throttles ("Retry now", PRD 6.1), and a stored verdict older than the
+     * current suspension is never reused (it says nothing about the account since).
      *
      * @param string $timeout_context web, admin or cli; '' = the context of the current send or request
      * @param bool   $force           True for "Retry now": probe even inside the 15 minutes
@@ -1592,8 +1564,7 @@ class SmsService
 
             return $verdict === 'ok' ? 'ok' : (string) ($last['code'] ?? 'failed');
         }
-        // 2026-10-21 02:29 +03: webContext() replaces isWebRequest() (no web budget inside a cron drain), Task 1.7
-        // fix round 1 item 7, task 596.
+        // webContext() replaces isWebRequest() (no web budget inside a cron drain)
         if ($this->webContext() && $this->api_calls >= self::REQUEST_BUDGET) {
             return 'failed';
         }
@@ -1633,14 +1604,13 @@ class SmsService
 
     /**
      * Step 4: the caps are checked and the numbers that pass are reserved in ONE critical section of the cap lock, so
-     * two requests to one number can never both see room under its cap (ruling R41). The reservation is an attempt row
+     * two requests to one number can never both see room under its cap. The reservation is an attempt row
      * (outcome unknown, reason CAP_RESERVED) that every cap counts; finish() writes the real outcome into it after the
      * API call, or a not-sent outcome when a later step stops the send. A busy or unavailable lock throws, and the
      * caller defers every open recipient as cap_unavailable: never sent, never skipped silently.
-     * 2026-10-21 12:04 +03: the lock and the reservation added, the counts moved to checkCaps(), ruling R41, task 596.
-     * 2026-10-21 13:03 +03: the reservation relies on autocommit; send() must not run inside an open transaction, or
-     * the INSERT stays invisible to other sessions after the lock is released and the race returns (review M6),
-     * task 596.
+     * the lock and the reservation added, the counts moved to checkCaps().
+     * the reservation relies on autocommit; send() must not run inside an open transaction, or
+     * the INSERT stays invisible to other sessions after the lock is released and the race returns,
      *
      * @param array<int,array<string,mixed>> $rcpt
      * @param array<string,mixed>            $context
@@ -1658,7 +1628,7 @@ class SmsService
             throw new \RuntimeException('the cap lock is busy or unavailable');
         }
 
-        // 2026-10-29 20:07 +03: Task 596 (I2a, P3-R15). The code cap leaves a log row; the admin alert comes from
+        // The code cap leaves a log row; the admin alert comes from
         // CodeRequest
         // (otp_unavailable, reason code_cap), so no store-wide daily_cap alert is raised for it.
         if ($daily['code_blocked'] > 0) {
@@ -1674,7 +1644,7 @@ class SmsService
             $now = $this->now();
             $this->alert('daily_cap', ['[cap]' => $this->config->capStoreDay()], true, 172800, date('Y-m-d', $now));
         }
-        // 2026-10-23 19:54 +03: Task M1.2 (P3-26), task 596. The hourly cap alert, outside the cap lock like the daily
+        // The hourly cap alert, outside the cap lock like the daily
         // one (R41): once per clock hour, bell and e-mail. Nothing is stored: no soft-disable, no "Resume now".
         if ($daily['hour_blocked'] > 0) {
             $this->note('warning', 'sms.hourly_cap', 'store hourly cap reached', [
@@ -1689,26 +1659,24 @@ class SmsService
 
     /**
      * The counts and decisions of step 4, under the cap lock: sent outcomes and live reservations of the number
-     * (per hour, per day, admin per day) and of the store (daily cap). 2026-10-21 12:04 +03: split out of applyCaps(),
-     * the alert stays outside the lock, ruling R41, task 596.
+     * (per hour, per day, admin per day) and of the store (daily cap). split out of applyCaps(),
+     * the alert stays outside the lock.
      *
      * @param array<int,array<string,mixed>> $rcpt
      * @param array<string,mixed>            $context
      *
      * @return array{blocked:int,used:int,hour_blocked:int,hour_used:int,code_blocked:int} Recipients the store daily
      * cap stopped, and
-     *                                the count it read; the same two for the store hourly cap (2026-10-23 19:54 +03,
-     *                                Task M1.2, task 596)
+     *                                the count it read; the same two for the store hourly cap
      *
      * @throws \RuntimeException When a count cannot be read
      */
     private function checkCaps(array &$rcpt, array $context): array
     {
-        // 2026-10-21 01:04 +03: one grouped count for every number of the send (was two counts per number), and the
+        // one grouped count for every number of the send (was two counts per number), and the
         // admin bucket only for numbers in admin_phones; any other number of an admin send gets the customer caps
-        // (fix round 1, items 6 and 12), task 596.
         $admin_receiver = $context['receiver'] === 'A';
-        // 2026-10-22 22:17 +03: Task A8 (P2-6, carry from A4 review P2-R10), task 596. Receiver V is capped too: a
+        // Receiver V is capped too: a
         // vendor number is never in admin_phones, yet it uses the admin per-number day cap (cap_admin_day).
         $vendor_receiver = $context['receiver'] === 'V';
         $capped = $admin_receiver || $vendor_receiver || $context['receiver'] === 'C'
@@ -1730,7 +1698,7 @@ class SmsService
                 continue;
             }
             $c = $counts[$rcpt[$i]['phone']] ?? ['hour' => 0, 'day' => 0, 'day_all' => 0];
-            // 2026-10-22 22:17 +03: or any number of a V send (Task A8, task 596).
+            // or any number of a V send.
             if ($vendor_receiver || in_array($rcpt[$i]['phone'], $admins, true)) {
                 if ($c['day_all'] >= $this->config->capAdminDay()) {
                     $rcpt[$i] = $this->decided($rcpt[$i], 'rate_limited', 'cap_admin_day');
@@ -1747,12 +1715,12 @@ class SmsService
         // The store-wide daily cap: counted from local midnight, or from "Resume now" when that is later.
         $now = $this->now();
         $start = max((int) strtotime('today', $now), $this->state->dailyCapResumedAt());
-        // 2026-10-29 20:07 +03: Task 596 (branch review I2a, ruling P3-R15). Code SMS (source otp) have their own
+        // Code SMS (source otp) have their own
         // store-wide daily cap,
         // checked before the shared one: the numbers it blocks never reach the shared count, so a flood of code
         // requests cannot use up the order SMS budget. Same window start as the shared cap ("Resume now" resets both).
         $code_blocked = 0;
-        // 2026-11-04 12:32 +03: Task RC2 item 1, task 596. Only the code SMS this add-on issues (otp_code) are counted
+        // Only the code SMS this add-on issues (otp_code) are counted
         // and capped; a third-party add-on's own 'otp' sends are not (their checkout codes keep the 1.1.0 caps).
         if ($context['source'] === self::SOURCE_CODE) {
             $code_left = $this->config->capCodeDay() - $this->attempts->countRecent(
@@ -1767,7 +1735,7 @@ class SmsService
                 if (!$rcpt[$i]['valid'] || isset($code_passed[$rcpt[$i]['phone']])) {
                     continue;
                 }
-                // 2026-11-04 22:40 +03: Task M2.2a (P3-52 (2)), task 596. A staff 2FA code is counted (its attempt row
+                // A staff 2FA code is counted (its attempt row
                 // is) but never
                 // refused here: storefront code pumping cannot lock an administrator or a vendor out.
                 if (count($code_passed) >= $code_left && ($context['staff_code'] ?? '') !== '1') {
@@ -1798,7 +1766,7 @@ class SmsService
             $passed[$rcpt[$i]['phone']] = true;
         }
 
-        // 2026-10-23 19:54 +03: Task M1.2 (P3-26), task 596. The store hourly cap, after the daily one: counted from
+        // The store hourly cap, after the daily one: counted from
         // the top of the current clock hour (store time zone) over the same SENT_OUTCOMES (reservations included),
         // so the recipients beyond what is left are blocked_hourly_cap / cap_store_hour. 0 = off: no query at all.
         // Nothing is stored, so every send above the cap in that hour is refused and the next hour starts clean.
@@ -1834,7 +1802,7 @@ class SmsService
      * The reservations of step 4, under the cap lock: one attempt row (outcome unknown, reason CAP_RESERVED) per
      * number that passed the caps, written in one INSERT; its id goes to the first recipient of that number. A number
      * whose row could not be written is deferred as cap_unavailable with every other recipient of it (its cap cannot
-     * be guaranteed). 2026-10-21 12:04 +03: added, ruling R41, task 596.
+     * be guaranteed). added.
      *
      * @param array<int,array<string,mixed>> $rcpt
      * @param array<string,mixed>            $context
@@ -1848,8 +1816,8 @@ class SmsService
                 continue;
             }
             $row = $this->attemptRow($rcpt[$i], $context, 'unknown', self::CAP_RESERVED);
-            // 2026-10-21 13:00 +03: a drained row's reservation carries its outbox_id (the recipient gets it only in
-            // finish()), so a reaped row and the reservation are tied (review M3), task 596.
+            // a drained row's reservation carries its outbox_id (the recipient gets it only in
+            // finish()), so a reaped row and the reservation are tied.
             if ((int) $row['outbox_id'] === 0) {
                 $row['outbox_id'] = (int) $context['outbox_id'];
             }
@@ -1886,7 +1854,7 @@ class SmsService
 
     /**
      * PRD 6.1: a live balance refresh at most every 10 minutes, and never past the request budget.
-     * 2026-10-21 01:04 +03: public (SyncService::refreshBalanceIfAllowed() asks it, ruling R25), task 596.
+     * public.
      */
     public function balanceRefreshAllowed(): bool
     {
@@ -1895,16 +1863,15 @@ class SmsService
             return false;
         }
 
-        // 2026-10-21 02:29 +03: webContext() replaces isWebRequest() (no web budget inside a cron drain), Task 1.7
-        // fix round 1 item 7, task 596.
+        // webContext() replaces isWebRequest() (no web budget inside a cron drain)
         return !($this->webContext() && $this->api_calls >= self::REQUEST_BUDGET);
     }
 
     /**
      * One live /balance/ (the stamp of the 10-minute rule is written first, so a failed refresh waits too). OK
-     * caches the balance; ERR003 or an account-level code (ERR001/004/005/024/034) suspends (ruling R25). The
-     * caller checks balanceRefreshAllowed() first; SyncService (Task 1.7) delegates here.
-     * 2026-10-21 01:04 +03: public, suspends on account-level codes (fix round 1, item 11), task 596.
+     * caches the balance; ERR003 or an account-level code (ERR001/004/005/024/034) suspends. The
+     * caller checks balanceRefreshAllowed() first; SyncService delegates here.
+     * public, suspends on account-level codes.
      *
      * @param string $timeout_context web, admin or cli; '' = the context of the current send or request
      *
@@ -1918,10 +1885,10 @@ class SmsService
         $this->note('info', 'sms.balance_refresh', (string) $r['result'], ['code' => $r['code']]);
         if ($r['result'] === 'OK') {
             $this->last_balance_error = null;
-            // 2026-10-21 03:19 +03: a balance that fell without a send (another system uses the account, or a refund
+            // a balance that fell without a send (another system uses the account, or a refund
             // went the other way) is met here: zero raises "Customer SMS have stopped", a crossing of the low-balance
             // level raises low_balance, both once (PRD 6.13) and only while SMS are on. No earlier balance cached =
-            // nothing to compare. Task 1.11, task 596.
+            // nothing to compare.
             $earlier = $this->state->balance();
             $this->cacheBalance($r);
             if ($this->config->enabled()) {
@@ -1946,7 +1913,7 @@ class SmsService
     /**
      * Why the last refreshBalance() did not end OK: the API or LOCAL_* code of that call (ERR003, LOCAL_CONNECT,
      * LOCAL_BAD_JSON, ...), or null when it ended OK or none ran. SyncService reports it as the reason a sync
-     * failed (ruling R25: the call stays here). 2026-10-21 01:54 +03: added, Task 1.7 fix round 1 item 2, task 596.
+     * failed. added.
      */
     public function lastBalanceError(): ?string
     {
@@ -1964,8 +1931,8 @@ class SmsService
         }
         $threshold = $this->config->lowBalanceThreshold();
         if ($threshold === null) {
-            // 2026-10-21 01:04 +03: counted once a day and kept in storage; a failed count is logged at error and the
-            // floor of 100 is used for this send only (fix round 1, items 5 and 13), task 596.
+            // counted once a day and kept in storage; a failed count is logged at error and the
+            // floor of 100 is used for this send only.
             $day = date('Y-m-d', $this->now());
             $threshold = $this->state->lowBalanceAuto($day);
             if ($threshold === null) {
@@ -1994,7 +1961,7 @@ class SmsService
      */
     private function quietHoursEnd(array $context): ?int
     {
-        // 2026-11-16 13:21 +03: Task M3.7 (B7, P3-68), task 596. The staff branch: the flag counts for A and V only,
+        // The staff branch: the flag counts for A and V only,
         // and replaces the receiver test and the source / audience test below. OTP sources, ttl sends and
         // kwtsms.order_placed stay exempt, so does a window that is off.
         $staff = ($context['staff_quiet'] ?? '') === '1'
@@ -2005,7 +1972,7 @@ class SmsService
         ) {
             return null;
         }
-        // 2026-10-22 20:27 +03: Task A6 fix round 1 (P2-R13, M1), task 596. A send that carries a ttl (a password-
+        // A send that carries a ttl (a password-
         // reset link) is exempt, like
         // OTP: held until the end of the window it would arrive after its link expired.
         if ((int) ($context['ttl'] ?? 0) > 0) {
@@ -2062,13 +2029,11 @@ class SmsService
             }
             if ($row !== null && !$reused) {
                 $reused = true;
-                // 2026-10-21 01:04 +03: quiet hours move the expiry past the window end (fix round 1, item 10),
-                // task 596.
-                // 2026-10-22 20:27 +03: Task A6 fix round 1 (M1), task 596: the row's own ttl, not the fixed 1800.
+                // quiet hours move the expiry past the window end,
+                // the row's own ttl, not the fixed 1800.
                 $expires = $first['reason'] === 'quiet_hours'
                     ? $first['retry_at'] + self::rowTtl((int) ($context['ttl'] ?? 0)) : null;
-                // 2026-10-21 05:08 +03: the text kwtsms_send_pre returned is already in the row (markHookRan,
-                // fix round 2 item 1), task 596.
+                // the text kwtsms_send_pre returned is already in the row (markHookRan,
                 $retried = $this->outbox->markRetry(
                     (int) $row['outbox_id'],
                     $first['retry_at'],
@@ -2078,15 +2043,15 @@ class SmsService
                 );
                 $id = $retried ? (int) $row['outbox_id'] : 0;
             } else {
-                // 2026-10-22 20:27 +03: Task A6 fix round 1 (M1), task 596: a new row expires with the send's ttl.
+                // a new row expires with the send's ttl.
                 $expires = $first['reason'] === 'quiet_hours'
                     ? $first['retry_at'] + self::rowTtl((int) ($context['ttl'] ?? 0))
                     : ($row !== null
                         ? (int) $row['expires_at']
                         : $this->now() + self::rowTtl((int) ($context['ttl'] ?? 0)));
-                // 2026-10-21 01:04 +03: the row keeps the test flag of this send (ruling R26), task 596.
-                // 2026-10-21 01:43 +03: a row split off a drained row keeps the drained row's STORED flag, not the
-                // effective one, so a live row drained during test mode leaves live splits (fix round 2, item B).
+                // the row keeps the test flag of this send.
+                // a row split off a drained row keeps the drained row's STORED flag, not the
+                // effective one, so a live row drained during test mode leaves live splits.
                 $flag = $row !== null ? (string) ($row['context']['test'] ?? '1') : ($this->test ? '1' : '0');
                 $id = $this->outbox->enqueue(
                     $phones,
@@ -2139,11 +2104,10 @@ class SmsService
      */
     private function recordAttempts(array &$rcpt, array $context): void
     {
-        // 2026-10-21 01:04 +03: one INSERT for the whole send (AttemptLog::recordMany(), fix round 1, item 12),
-        // task 596.
-        // 2026-10-21 12:04 +03: a recipient with a cap reservation gets its final row written INTO the reservation
+        // one INSERT for the whole send,
+        // a recipient with a cap reservation gets its final row written INTO the reservation
         // (AttemptLog::finishMany(), one statement), the others are inserted; a reservation that could not be finished
-        // stays counted and the final row is inserted as a new one (ruling R41), task 596.
+        // stays counted and the final row is inserted as a new one.
         $rows = [];
         $finish = [];
         foreach ($rcpt as $i => $r) {
@@ -2183,7 +2147,7 @@ class SmsService
 
     /**
      * The attempt row of one recipient; $outcome and $reason override the recipient's own (a cap reservation).
-     * 2026-10-21 12:04 +03: split out of recordAttempts() for the reservation of step 4, ruling R41, task 596.
+     * split out of recordAttempts() for the reservation of step 4.
      *
      * @param array<string,mixed> $r
      * @param array<string,mixed> $context
@@ -2210,8 +2174,8 @@ class SmsService
             'outcome' => $outcome ?? (string) $r['outcome'],
             'reason' => $reason ?? (string) $r['reason'],
             'ip' => $context['ip'] === '' ? null : $context['ip'],
-            // 2026-10-21 03:12 +03: the test flag of this send (a drained row keeps its own, R26), so the Dashboard
-            // counts skipped and deferred attempts for live and test separately; Task 1.11, task 596.
+            // the test flag of this send (a drained row keeps its own, R26), so the Dashboard
+            // counts skipped and deferred attempts for live and test separately.
             'is_test' => $this->test ? 'Y' : 'N',
             'secret_values' => $context['secret_values'],
         ];
@@ -2341,7 +2305,7 @@ class SmsService
             if (!array_key_exists($key, $context) || $context[$key] === null) {
                 continue;
             }
-            // 2026-11-07 19:04 +03: branch review M1 of 1.3.0, task 596. staff_code (the staff exemption of the daily
+            // branch review M1 of 1.3.0. staff_code (the staff exemption of the daily
             // code cap and of the customer country list) is read only from our own callers; send() drops it.
             if ($key === 'staff_code' && !$internal) {
                 continue;
@@ -2358,7 +2322,7 @@ class SmsService
                 $out[$key] = substr(trim((string) $value), 0, 128);
             }
         }
-        // 2026-11-04 12:32 +03: Task RC2, task 596. otp_code is accepted only from our own callers (sendCode(), the
+        // otp_code is accepted only from our own callers (sendCode(), the
         // outbox drain); from send() it is read as manual.
         $allowed = $internal ? array_merge(self::SOURCES, [self::SOURCE_CODE]) : self::SOURCES;
         $out['source'] = in_array($out['source'], $allowed, true) ? $out['source'] : 'manual';
@@ -2368,7 +2332,7 @@ class SmsService
         return $out;
     }
 
-    /** 2026-11-04 12:32 +03: Task RC2, task 596. A third-party code (otp) or one of ours (otp_code). */
+    /** A third-party code (otp) or one of ours (otp_code). */
     private static function isOtpSource(string $source): bool
     {
         return $source === 'otp' || $source === self::SOURCE_CODE;
@@ -2398,8 +2362,7 @@ class SmsService
                 'message_id' => 0,
                 'outbox_id' => 0,
                 'attempt_id' => 0,
-                // 2026-10-21 12:04 +03: the attempt row reserved for this recipient at step 4, finished in place
-                // (ruling R41), task 596.
+                // the attempt row reserved for this recipient at step 4, finished in place
                 'reserved_id' => 0,
             ];
         }
@@ -2470,16 +2433,16 @@ class SmsService
     private function client(array $context): ApiClient
     {
         if ($this->client === null) {
-            // 2026-11-04 21:17 +03: review fix M1 of Task M2.1, task 596. An inline blind code send uses the short
+            // An inline blind code send uses the short
             // blind_inline timeouts.
             if ($this->blind_inline && $this->webContext()) {
                 $this->client = call_user_func($this->client_factory, ApiClient::BLIND_INLINE);
 
                 return $this->client;
             }
-            // 2026-10-21 02:29 +03: webContext() replaces isWebRequest(): a cron drain uses the cli timeouts even
-            // over the URL mode, Task 1.7 fix round 1 item 7, task 596.
-            // 2026-10-23 03:45 +03: Task A12 item 5 (R53), task 596. Not interactive in the admin area (the Dashboard
+            // webContext() replaces isWebRequest(): a cron drain uses the cli timeouts even
+            // over the URL mode.
+            // Not interactive in the admin area (the Dashboard
             // drain): admin_background, a 3 s slot cap; on the storefront: web, 1 s.
             $timeout = !$this->webContext()
                 ? 'cli'
@@ -2493,7 +2456,7 @@ class SmsService
     }
 
     /**
-     * 2026-11-04 21:17 +03: review fix M1 of Task M2.1, task 596. Switches the short timeouts of the inline blind
+     * Switches the short timeouts of the inline blind
      * code send on or off
      * (the next send() builds its client under the new setting; a send in progress keeps the client it has).
      */
@@ -2505,8 +2468,7 @@ class SmsService
 
     /**
      * The client for a public call: the given timeout context, else the client of the current send, else the
-     * default of this request (cli or web). 2026-10-21 01:04 +03: added for refreshBalance() / probeCredentials(),
-     * task 596.
+     * default of this request (cli or web). added for refreshBalance() / probeCredentials(),
      */
     private function clientFor(string $timeout_context): ApiClient
     {
@@ -2524,11 +2486,11 @@ class SmsService
      */
     private function retryAttempts(array $context): int
     {
-        // 2026-10-21 01:04 +03: the claimed row of this send (no second read), task 596.
+        // the claimed row of this send (no second read).
         unset($context);
 
-        // 2026-10-21 04:19 +03: a row queued for after the response is a first attempt (fix round 1 item 1).
-        // 2026-10-21 05:08 +03: its own tries count, so 30, 60, 120, 300 s (fix round 2 item 2), task 596.
+        // a row queued for after the response is a first attempt.
+        // its own tries count, so 30, 60, 120, 300 s.
         return $this->row === null ? 0 : self::triesMade($this->row);
     }
 

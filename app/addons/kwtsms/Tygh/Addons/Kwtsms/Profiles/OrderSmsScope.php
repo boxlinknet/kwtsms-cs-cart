@@ -2,12 +2,10 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Profiles/OrderSmsScope.php
- * CREATED:   2026-10-29 00:03 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Whether any customer order SMS that the opt-out covers is ON for a storefront: an order status change,
  *            "order updated" or "shipment created" with the customer (C) receiver switched on.
- * WHY:       Task M1.11s item 2 (SafatMall note 2). The registration and profile forms showed "Send me SMS about my
+ * WHY:. The registration and profile forms showed "Send me SMS about my
  *            order status" (ticked) on a store where every customer order SMS was OFF, which promised an SMS that never
  *            comes. The box is hidden while there is nothing to opt out of. A stored choice is never touched.
  * USAGE:     $scope = new OrderSmsScope($declared_events, $storefront_rules);
@@ -52,7 +50,7 @@ class OrderSmsScope
             if (!$on || !$this->inScope($event_id)) {
                 continue;
             }
-            // 2026-10-29 03:23 +03: condition wrapped to 120 columns, same logic, task 596.
+            // condition wrapped to 120 columns, same logic.
             if (
                 $storefront_id > 0 && $this->rules !== null
                 && $this->rules->isSwitchedOff($storefront_id, $event_id, self::CUSTOMER)

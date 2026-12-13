@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Admin/AlertsPage.php
- * CREATED:   2026-10-21 04:03 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The Admin SMS Alerts page of the kwtsms admin controller: the list of up to 10 administrator numbers
  *            (checked one by one, saved when they pass the local checks), the alert language, the read-only admin
@@ -26,8 +24,6 @@
  * DEPENDS:   Settings\ConfigInterface, Sms\{PhoneNormalizer,ApiErrors}, Log\DebugLog; CS-Cart fn_set_notification(),
  *            __(), fn_html_escape(), Tygh\Languages\Languages, EventDispatcherProvider (through protected methods a
  *            test replaces).
- * CHANGED:   2026-10-21 07:02 +03: header tidied; the kwtSMS verdict also raises a W notice; the Check helper
- *            never says "not saved" (fix round 1, Tasks 1.13 and 1.15, task 596).
  */
 
 namespace Tygh\Addons\Kwtsms\Admin;
@@ -109,7 +105,7 @@ class AlertsPage
             $raw = mb_strlen($token, 'UTF-8') > self::MAX_TOKEN_LENGTH
                 ? mb_substr($token, 0, self::MAX_TOKEN_LENGTH, 'UTF-8') . '...'
                 : $token;
-            // 2026-10-21 04:08 +03: an e-mail address is named as one, not as "bad characters" (Task 1.13, task 596).
+            // an e-mail address is named as one, not as "bad characters".
             if (strpos($token, '@') !== false) {
                 $entries[] = ['raw' => $raw, 'ok' => false, 'reason' => 'email', 'phone' => '', 'repeat' => false];
                 continue;
@@ -205,7 +201,7 @@ class AlertsPage
         $phones = $this->config->adminPhones();
         $languages = $this->languages();
 
-        // 2026-10-21 04:30 +03: after a Check the box shows what was typed (nothing was saved), Task 1.13, task 596.
+        // after a Check the box shows what was typed (nothing was saved).
         $text = $phones === [] ? '' : '+' . implode("\n+", $phones);
         if (
             $flash !== null
@@ -370,8 +366,8 @@ class AlertsPage
                 $refused++;
             }
         }
-        // 2026-10-21 07:04 +03: how many numbers kwtSMS can't route and how many it could not be asked about, for the
-        // W notices (fix round 1, Tasks 1.13 and 1.15, task 596).
+        // how many numbers kwtSMS can't route and how many it could not be asked about, for the
+        // W notices.
         $cannot_route = 0;
         $unchecked = 0;
         foreach ($verdicts as $verdict) {
@@ -445,15 +441,15 @@ class AlertsPage
             $this->notify('W', $this->text('kwtsms.alerts.kept_old'), false);
         }
         if ($refused > 0 && !$kept_old) {
-            // 2026-10-21 07:04 +03: a check saves nothing, so it never says "not saved" (fix round 1, task 596).
+            // a check saves nothing, so it never says "not saved".
             $key = $check_only ? 'kwtsms.alerts.refused_check' : 'kwtsms.alerts.refused';
             $this->notify('W', $this->text($key, ['[count]' => (string) $refused]), false);
         }
         if (!$lang_ok) {
             $this->notify('W', $this->text('kwtsms.alerts.lang_refused'), false);
         }
-        // 2026-10-21 07:04 +03: the kwtSMS verdict is a warning next to the badge, also when kwtSMS can't be reached
-        // (fix round 1, task 596). It never blocks saving.
+        // the kwtSMS verdict is a warning next to the badge, also when kwtSMS can't be reached
+        // It never blocks saving.
         if ($cannot_route > 0) {
             $this->notify(
                 'W',

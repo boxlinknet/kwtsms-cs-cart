@@ -2,13 +2,11 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Codes/CodeKpis.php
- * CREATED:   2026-11-16 23:47 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The SMS-code numbers of the Dashboard: codes sent in the last 30 days, the percent verified, and the
  *            numbers locked now (masked) with the Unlock action. fold() keeps one finished day in the storage key
  *            kwtsms_code_days before the cron prunes the code rows (they live one day).
- * WHY:       Task M3.19 (P3-76, SafatMall G3). The code table is pruned after a day, so a 30-day figure needs a daily
+ * WHY: The code table is pruned after a day, so a 30-day figure needs a daily
  *            fold; and a customer locked out by wrong codes needs a button, not a database edit.
  * USAGE:     $kpis = new CodeKpis($store, function () use ($otp) { return $otp; }, $log);
  *            $kpis->fold($day_start);                 // cron, before pruning otp_codes; UTC day start, idempotent
@@ -27,7 +25,7 @@ use Tygh\Addons\Kwtsms\Storage\KeyValueStoreInterface;
 
 class CodeKpis
 {
-    /** 2026-11-17 15:19 +03: FIX-B M4, task 596. Status of a code row whose SMS never went out (not counted). */
+    /** Status of a code row whose SMS never went out (not counted). */
     public const NEVER_SENT = 'X';
 
     /** Storage key: {"YYYY-MM-DD": {issued, verified, by_purpose: {purpose: {issued, verified}}}}. */
@@ -72,7 +70,7 @@ class CodeKpis
         callable $otp_factory,
         ?DebugLog $log = null,
         ?callable $clock = null,
-        // 2026-11-17 14:58 +03: Task M3.15, task 596. The unlock-token key is a secret: kept out of stack traces (PHP
+        // The unlock-token key is a secret: kept out of stack traces (PHP
         // 8.2+; a comment on 7.4).
         #[\SensitiveParameter]
         string $secret = ''
@@ -96,7 +94,7 @@ class CodeKpis
         $key = gmdate('Y-m-d', $day_start);
         $new = ['issued' => 0, 'verified' => 0, 'by_purpose' => []];
         foreach ($this->counts($day_start, $day_start + self::DAY) as $row) {
-            // 2026-11-17 15:19 +03: FIX-B M4, task 596. A row that never went out (status X) is not a code sent.
+            // A row that never went out (status X) is not a code sent.
             if ((string) $row['status'] === self::NEVER_SENT) {
                 continue;
             }
@@ -169,7 +167,7 @@ class CodeKpis
             'verified_pct' => $issued > 0 ? round($verified * 100 / $issued, 1) : null,
             'locked' => $locked,
             'locked_other' => (int) $locks['other'] + max(0, count($subjects) - count($locked)),
-            // 2026-11-17 00:30 +03: Task M3.19 ruling (M6), task 596. The page shows no Unlock button without a key.
+            // The page shows no Unlock button without a key.
             'unlock_enabled' => $this->canUnlock(),
         ];
     }
@@ -206,7 +204,7 @@ class CodeKpis
      */
     public function token(string $subject): string
     {
-        // 2026-11-17 00:30 +03: Task M3.19 ruling (coordinator, M6), task 596. The HMAC never runs with an empty key: a
+        // The HMAC never runs with an empty key: a
         // key that is a public constant would make the tokens guessable for a known number.
         if (!$this->canUnlock()) {
             return '';
@@ -268,7 +266,7 @@ class CodeKpis
     }
 
     /**
-     * 2026-11-17 07:03 +03: M3.10b item 4, task 596. [from, to) split at UTC midnights into ranges of at most one day.
+     * M3.10b item 4. [from, to) split at UTC midnights into ranges of at most one day.
      *
      * @return array<int,array{0:int,1:int}>
      */
@@ -285,7 +283,7 @@ class CodeKpis
     }
 
     /**
-     * 2026-11-17 07:03 +03: M3.10b item 4, task 596. The live-by-day statement for one range: created_at is bare (no
+     * M3.10b item 4. The live-by-day statement for one range: created_at is bare (no
      * function, no OR) and the index is named, the pattern of Admin\DashboardStats.
      *
      * @return array{0:string,1:int,2:int}
@@ -294,7 +292,7 @@ class CodeKpis
     {
         return [
             'SELECT FLOOR(created_at / 86400) AS d, status, COUNT(*) AS n FROM ?:kwtsms_otp_codes'
-            // 2026-11-17 18:10 +03: FIX-D, task 596. The index covers created_at and status.
+            // The index covers created_at and status.
             . ' FORCE INDEX (idx_created_status) WHERE created_at >= ?i AND created_at < ?i GROUP BY d, status',
             $from,
             $to,
@@ -308,8 +306,8 @@ class CodeKpis
      */
     protected function liveByDay(int $from, int $to): array
     {
-        // 2026-11-17 07:03 +03: M3.10b item 4, task 596. One bare range per UTC day, each on
-        // idx_created_status (2026-11-17 18:10 +03: FIX-D, task 596; split kept): the optimizer
+        // M3.10b item 4. One bare range per UTC day, each on
+        // idx_created_status: the optimizer
         // read the whole 2-day window as most of the table and scanned all 1M rows (817 ms); a one-day range used
         // the index (101 ms).
         $rows = [];
@@ -322,7 +320,7 @@ class CodeKpis
         $out = [];
         foreach (is_array($rows) ? $rows : [] as $row) {
             if ((string) $row['status'] === self::NEVER_SENT) {
-                continue; // 2026-11-17 15:19 +03: FIX-B M4, task 596: never sent, not counted.
+                continue; // FIX-B M4: never sent, not counted.
             }
             $key = gmdate('Y-m-d', (int) $row['d'] * self::DAY);
             if (!isset($out[$key])) {

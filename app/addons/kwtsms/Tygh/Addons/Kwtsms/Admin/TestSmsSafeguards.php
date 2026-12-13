@@ -2,12 +2,10 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Admin/TestSmsSafeguards.php
- * CREATED:   2026-11-16 23:47 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The two checks a test SMS needs before it is sent: the number typed twice (equal after normalization) and
  *            the tick "I have permission to send an SMS to this number".
- * WHY:       Task M3.19 (P3-77, SafatMall G4). A mistyped number sends an SMS to a stranger. A safeguard on an admin
+ * WHY: A mistyped number sends an SMS to a stranger. A safeguard on an admin
  *            action, not a feature: no switch. Pure (no database, no CS-Cart call), so it is unit tested; the one
  *            send path SettingsPage::sendTestText() calls it, so the Settings test SMS and the Templates "send a
  *            test" both pass it and a new caller cannot skip it.
@@ -43,7 +41,7 @@ final class TestSmsSafeguards
     ): ?string {
         $first = self::normalized($phone, $intl, $default_cc);
         $second = self::normalized($phone_confirm, $intl, $default_cc);
-        // 2026-11-17 00:20 +03: Task M3.19 ruling (coordinator), task 596. When either entry cannot be read, the two
+        // When either entry cannot be read, the two
         // are compared as typed (spaces trimmed, Arabic, Persian and Hindi digits converted): an identical unreadable
         // pair is not a mismatch, so the send path answers "invalid number"; entries that differ are a mismatch.
         if ($first === '' || $second === '') {

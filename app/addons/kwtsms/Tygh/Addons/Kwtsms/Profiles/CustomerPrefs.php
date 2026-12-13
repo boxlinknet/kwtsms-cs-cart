@@ -2,12 +2,10 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Profiles/CustomerPrefs.php
- * CREATED:   2026-10-23 00:52 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The customer's SMS preference: whether the account wants order-status SMS (statuses, order updates,
  *            shipments). Stored in kwtsms_customer_prefs, one row per customer who opted out.
- * WHY:       Phase 2 Task A10 (SafatMall F6, P2-4). The opt-out belongs to the user account, not the phone: a guest
+ * WHY:       Phase 2 The opt-out belongs to the user account, not the phone: a guest
  *            order with the same phone still gets its SMS. No row means allowed (the default is ticked). A customer who
  *            opts back in has the row removed, so the table holds only opt-outs. The order receipt and security SMS
  *            never read this (OrderNotifier asks only for status events and declarations with opt_out).

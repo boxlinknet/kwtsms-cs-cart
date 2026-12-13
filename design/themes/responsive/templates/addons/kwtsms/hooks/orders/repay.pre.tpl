@@ -1,13 +1,11 @@
 {*
  * FILE:      design/themes/responsive/templates/addons/kwtsms/hooks/orders/repay.pre.tpl
- * CREATED:   2026-11-06 02:54 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
- * WHAT:      The SMS code box of the "pay again" section of an order page (checkout_code, SafatMall B6): the sentence and
+ * WHAT:      The SMS code box of the "pay again" section of an order page: the sentence and
  *            the code field (component code_field.tpl, purpose checkout) above the payment choices. It carries the order
  *            id, so the code goes to the phone OF THE ORDER; code.js copies the typed code into the repay form when the
  *            customer presses the repay button.
- * WHY:       Task M2.4 fix 1 (security review C1). orders.repay changes the payment of an order without the checkout, so
+ * WHY: fix 1. orders.repay changes the payment of an order without the checkout, so
  *            the code that the checkout asks for must be asked here too (controllers/frontend/orders.pre.php decides).
  *            In mode cod the box shows only while one of the listed payments is chosen (code.js watches the choice).
  * USAGE:     Loaded by core as a hook template (orders:repay, pre) in views/orders/details.tpl while the add-on is active.

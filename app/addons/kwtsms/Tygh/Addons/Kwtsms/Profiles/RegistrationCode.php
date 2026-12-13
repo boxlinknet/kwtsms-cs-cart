@@ -2,16 +2,14 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Profiles/RegistrationCode.php
- * CREATED:   2026-10-28 11:06 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
- * WHAT:      The registration code check (SafatMall B1, P3-28): before a storefront account is created it needs a
+ * WHAT:      The registration code check: before a storefront account is created it needs a
  *            verified SMS code for the posted phone (register_code), and optionally a phone at all
  *            (register_phone_required). After the save it uses the code up and reports the verified phone.
- * WHY:       Task M1.10a. ProfileHooks::onUpdateUserPre() runs the code checks for every AREA C account creation
+ * WHY: ProfileHooks::onUpdateUserPre() runs the code checks for every AREA C account creation
  *            (registration page, checkout add_profile, checkout.create_profile), so one check covers all three: a
- *            submit without a verified code is refused whatever the form (P3-28). A correct code is "verified", not
- *            "used", until the save succeeds (P3-5), so a form refused for another reason (a wrong password
+ *            submit without a verified code is refused whatever the form. A correct code is "verified", not
+ *            "used", until the save succeeds, so a form refused for another reason (a wrong password
  *            confirmation) can be submitted again with no new code.
  * USAGE:     new RegistrationCode($config, $otp, $default_cc); registered by Profiles\CodeChecks.
  *            check($ctx, $user_data): action add only. Order: phone required (own message); register_code OFF = go on;
@@ -30,7 +28,7 @@ use Tygh\Addons\Kwtsms\Codes\CodeRequest;
 use Tygh\Addons\Kwtsms\Codes\OtpResult;
 use Tygh\Addons\Kwtsms\Codes\OtpService;
 use Tygh\Addons\Kwtsms\Phones\AccountPhone;
-use Tygh\Addons\Kwtsms\Phones\PhoneLock; // 2026-10-28 18:50 +03: Task M1.10a fix round 1 (review I3), task 596
+use Tygh\Addons\Kwtsms\Phones\PhoneLock;
 use Tygh\Addons\Kwtsms\Settings\ConfigInterface;
 
 final class RegistrationCode implements CodeCheckInterface
@@ -58,25 +56,25 @@ final class RegistrationCode implements CodeCheckInterface
     /** @var callable|null fn(): int, the Unix time */
     private $clock;
 
-    /** @var PhoneLock|null 2026-10-28 18:50 +03: fix round 1 (I3), task 596. Null = no lock (unit rigs). */
+    /** @var PhoneLock|null. Null = no lock (unit rigs). */
     private $lock;
 
     /** @var array<string,bool> canonical phones this check holds a lock for */
     private $held = [];
 
-    /** @var callable|null 2026-10-28 18:50 +03: fix round 1 (M2), task 596. fn(string $phone): void, clears the bypass of $phone */
+    /** @var callable|null. fn(string $phone): void, clears the bypass of $phone */
     private $clear_skip;
 
     /**
-     * @var callable|null 2026-11-05 20:54 +03: Task M2.4 (P3-54), task 596. fn(string $phone, int $order_id): bool, was
+     * @var callable|null. fn(string $phone, int $order_id): bool, was
      *                    the phone verified by a checkout code for that order in this session
      */
     private $checkout_verified;
 
-    /** @var callable|null 2026-11-05 20:54 +03: Task M2.4, task 596. fn(int $order_id): void, forgets that proof */
+    /** @var callable|null. fn(int $order_id): void, forgets that proof */
     private $checkout_forget;
 
-    /** @var callable|null 2026-11-05 20:54 +03: Task M2.4, task 596. fn(): int, test seam of createProfileOrderId() */
+    /** @var callable|null. fn(): int, test seam of createProfileOrderId() */
     public $create_profile_order;
 
     /**
@@ -92,9 +90,9 @@ final class RegistrationCode implements CodeCheckInterface
         ?callable $posted = null,
         ?callable $skip_until = null,
         ?callable $clock = null,
-        ?PhoneLock $lock = null, // 2026-10-28 18:50 +03: fix round 1 (I3, R8), task 596
+        ?PhoneLock $lock = null,
         ?callable $clear_skip = null,
-        ?callable $checkout_verified = null, // 2026-11-05 20:54 +03: Task M2.4 (P3-54), task 596
+        ?callable $checkout_verified = null,
         ?callable $checkout_forget = null
     ) {
         $this->checkout_verified = $checkout_verified;
@@ -134,10 +132,10 @@ final class RegistrationCode implements CodeCheckInterface
             return $required; // nothing a code could be about
         }
         $session = (string) ($ctx['session_hash'] ?? '');
-        // 2026-10-28 18:50 +03: Task M1.10a fix round 1 (review I3), task 596. The phone is locked from here to
+        // The phone is locked from here to
         // the index write (or a
         // refusal; ProfileHooks calls release()), and the verified state is read INSIDE the lock, so parallel submits
-        // of one verified code create exactly one account (P3-5), with C4 on or off.
+        // of one verified code create exactly one account, with C4 on or off.
         if ($this->lock !== null) {
             if (!$this->lock->acquire($phone)) {
                 return (string) __('kwtsms.code.check_failed', [], $lang);
@@ -147,7 +145,7 @@ final class RegistrationCode implements CodeCheckInterface
         if ($this->otp->hasVerified(self::PURPOSE, $phone, 0, $session)) {
             return null;
         }
-        // 2026-11-05 20:54 +03: Task M2.4 (P3-54), task 596. The account created from the order confirmation page
+        // The account created from the order confirmation page
         // (checkout.create_profile) of an order whose phone a checkout code verified in this session passes; it is
         // bound to that order id and that phone, so it cannot be replayed for another order or another number.
         if ($this->verifiedAtCheckout($phone)) {
@@ -172,7 +170,7 @@ final class RegistrationCode implements CodeCheckInterface
             return '';
         }
 
-        // 2026-11-05 20:54 +03: Task M2.4 (P3-54), task 596. The phone a checkout code proved for this order is the
+        // The phone a checkout code proved for this order is the
         // verified phone of the new account; the proof is used up (one account per order).
         if ($this->verifiedAtCheckout($phone)) {
             $order_id = $this->createProfileOrderId();
@@ -183,7 +181,7 @@ final class RegistrationCode implements CodeCheckInterface
             return $phone;
         }
         $used = $this->otp->consume(self::PURPOSE, $phone, 0, (string) ($ctx['session_hash'] ?? ''));
-        // 2026-10-28 18:50 +03: Task M1.10a fix round 1 (review M2), task 596. A "continue" bypass lets ONE
+        // A "continue" bypass lets ONE
         // account through.
         $this->clearBypass($phone);
 
@@ -191,7 +189,7 @@ final class RegistrationCode implements CodeCheckInterface
     }
 
     /**
-     * 2026-10-28 18:50 +03: Task M1.10a fix round 1 (review I3), task 596. Frees the phone locks this check took.
+     * Frees the phone locks this check took.
      * Called by ProfileHooks
      * after the index write and after every refusal. Never throws.
      */
@@ -213,7 +211,7 @@ final class RegistrationCode implements CodeCheckInterface
     }
 
     /**
-     * 2026-11-05 20:54 +03: Task M2.4 (P3-54), task 596. The order id of a checkout.create_profile request, 0 for any
+     * The order id of a checkout.create_profile request, 0 for any
      * other request (the registration page, the profile, the admin panel).
      */
     private function createProfileOrderId(): int
@@ -274,7 +272,7 @@ final class RegistrationCode implements CodeCheckInterface
             case OtpResult::WRONG:
                 return (string) __('kwtsms.code.wrong', ['[n]' => (int) $r->attempts_left], $lang);
             case OtpResult::LOCKED:
-                // 2026-10-28 18:39 +03: Task M1.10a, task 596. The number is inline (int) for the placeholder
+                // The number is inline (int) for the placeholder
                 // audit of the package gates.
                 return (string) __('kwtsms.code.locked', [
                     '[minutes]' => (int) max(1, ceil($r->retry_after / 60)),
@@ -286,7 +284,7 @@ final class RegistrationCode implements CodeCheckInterface
         }
 
         // none, malformed (and anything unknown): ask for the code again, naming the number it went to.
-        // 2026-10-28 18:39 +03: htmlspecialchars() like fn_html_escape() (which a unit run does not have), inline for
+        // htmlspecialchars() like fn_html_escape() (which a unit run does not have), inline for
         // the placeholder audit; a canonical phone is '+' and digits.
         return (string) __('kwtsms.code.enter_code', [
             '[phone]' => htmlspecialchars($phone, ENT_QUOTES, 'UTF-8'),
@@ -312,7 +310,7 @@ final class RegistrationCode implements CodeCheckInterface
     }
 
     /**
-     * The "continue" bypass (P3-13): only while otp_unreachable is "continue", only for this phone, only until the
+     * The "continue" bypass: only while otp_unreachable is "continue", only for this phone, only until the
      * time CodeRequest wrote.
      */
     private function bypassed(string $phone): bool

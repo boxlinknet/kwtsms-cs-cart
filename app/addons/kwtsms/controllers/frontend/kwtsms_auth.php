@@ -2,13 +2,11 @@
 
 /*
  * FILE:      app/addons/kwtsms/controllers/frontend/kwtsms_auth.php
- * CREATED:   2026-11-04 19:12 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The storefront controller kwtsms_auth, mode login: GET shows the page "Sign in with your mobile number"
  *            (phone field, the SMS code field with purpose login, a Sign in button); POST checks the code and signs the
  *            customer in (Auth\LoginByCode::complete()), then redirects to a local return_url or the home page.
- * WHY:       Task M2.1 (SafatMall B2). Every refusal comes before any work: a verb other than GET or POST answers 405,
+ * WHY: Every refusal comes before any work: a verb other than GET or POST answers 405,
  *            the feature OFF answers 404 for both verbs, a POST without our own hash_equals() match of the session
  *            security hash answers 403 with nothing counted (login CSRF), a customer who is signed in goes home. The
  *            code is checked blind (the same answer for a number without an account) and the login regenerates the
@@ -42,7 +40,7 @@ if ($kwtsms_method !== 'GET' && $kwtsms_method !== 'POST') {
     }
     exit;
 }
-// 2026-11-05 16:36 +03: Task M2.3 (SafatMall B4), task 596. The mode recover (account recovery by an SMS code) shares
+// The mode recover (account recovery by an SMS code) shares
 // the verb, switch and hash checks of the mode login; each mode has its own switch.
 if ($mode !== 'login' && $mode !== 'recover') {
     return [CONTROLLER_STATUS_NO_PAGE];
@@ -79,7 +77,7 @@ if (!empty($kwtsms_auth['user_id'])) {
     return [CONTROLLER_STATUS_REDIRECT, 'index.index'];
 }
 
-// 2026-11-05 16:36 +03: Task M2.3 (P3-53), task 596. The recovery by code: GET shows the page, POST checks the code
+// The recovery by code: GET shows the page, POST checks the code
 // blind (Auth\RecoverByCode) and answers with the page "Continue" that holds the core recovery key in a hidden field
 // of a POST form (never in a URL, the session, a log or a redirect); every other result goes back to the page.
 if ($mode === 'recover') {
@@ -163,7 +161,7 @@ $kwtsms_return = ReturnUrl::safe(
     isset($_REQUEST['return_url']) && is_string($_REQUEST['return_url']) ? $_REQUEST['return_url'] : '',
     $kwtsms_host,
     '',
-    // 2026-11-04 21:18 +03: review fix M3 of Task M2.1, task 596. An https request keeps only https absolute URLs.
+    // An https request keeps only https absolute URLs.
     defined('HTTPS')
 );
 $kwtsms_phone = '';
@@ -194,7 +192,7 @@ if ($kwtsms_method === 'POST') {
             return [CONTROLLER_STATUS_REDIRECT, $kwtsms_return !== '' ? $kwtsms_return : 'index.index'];
         case 'off':
             return [CONTROLLER_STATUS_NO_PAGE];
-        // 2026-11-04 19:42 +03: Task M2.1, task 596. The numbers go through fn_html_escape (the release gate on
+        // The numbers go through fn_html_escape (the release gate on
         // notices: a notification message is HTML); the wait is at least one second, so at least one minute shows.
         case 'wrong':
             fn_set_notification('E', __('error'), __('kwtsms.code.blind_wrong', [
@@ -216,7 +214,7 @@ if ($kwtsms_method === 'POST') {
             fn_set_notification('E', __('error'), __('kwtsms.login.failed'));
     }
 
-    // 2026-11-04 19:24 +03: Task M2.1, task 596. A POST that does not sign in goes back to the page (core renders no
+    // A POST that does not sign in goes back to the page (core renders no
     // template for a POST that does not redirect: 404). The phone the customer typed travels in the session once, the
     // notice above in the session notices; the return address stays in the link.
     $kwtsms_session['kwtsms_login_phone'] = $kwtsms_phone;

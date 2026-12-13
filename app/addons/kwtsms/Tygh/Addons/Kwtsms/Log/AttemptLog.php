@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Log/AttemptLog.php
- * CREATED:   2026-10-20 21:35 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Writes one row of kwtsms_attempts per recipient per send (including everything that never
  *            reached the API) and counts recent attempts for the abuse caps.
@@ -12,21 +10,21 @@
  *            from these rows through the (phone, created_at) and (ip, created_at) indexes. D7: secret
  *            values are masked in the reason. An audit write must not break the send: a failed insert
  *            returns 0. A failed count is NOT hidden (it would read as "no recent attempts" and skip the cap).
- * USAGE:     $log = new AttemptLog($store);   (wired in Task 1.6)
- * 2026-11-18 11:59 +03: the example phone number in this comment is 50000000 (was another number), task 596.
+ * USAGE:     $log = new AttemptLog($store);
+ * the example phone number in this comment is 50000000 (was another number).
  *            $id = $log->record(['phone' => '96550000000', 'outcome' => 'blocked_country', 'reason' => '...',
  *                                'secret_values' => ['482913']]);          // row id, or 0 when the write failed
  *            $log->countRecent('phone', '96550000000', 3600, ['accepted', 'test_queued']);   // last hour
  *            $log->countRecent('', '', 86400, ['accepted', 'test_queued']);                  // whole store
  *            Fields for countRecent: phone, ip, order_id, parent_order_id, or '' for no field.
- *            2026-10-21 00:05 +03: an optional 5th argument adds equality or IN filters on the other Logs filter keys,
- *            e.g. ['source' => ['api']] for the own rate bucket of fn_kwtsms_send() (PRD 5.2), Task 1.6, task 596.
+ *            an optional 5th argument adds equality or IN filters on the other Logs filter keys,
+ *            e.g. ['source' => ['api']] for the own rate bucket of fn_kwtsms_send() (PRD 5.2).
  *            $log->countRecent('phone', '96550000000', 3600, ['accepted'], ['source' => ['api']]);
- *            2026-10-21 01:01 +03, Task 1.6 fix round 1 (N+1), task 596: recordMany($rows) writes a whole send's
+ *            (N+1): recordMany($rows) writes a whole send's
  *            attempts in one INSERT and countsByPhone($phones, $outcomes, $sources) reads every cap count of a send
  *            in one grouped query, when the store implements BulkLogStoreInterface (one statement per row or
  *            number otherwise).
- *            2026-10-21 12:02 +03, ruling R41, task 596: finishMany([$attempt_id => $row, ...]) writes the final rows
+ *            finishMany([$attempt_id => $row...]) writes the final rows
  *            of cap reservations in place (one statement), returns the ids it wrote.
  * DEPENDS:   Log\LogStoreInterface, Log\Redactor, Log\RowCleaner, Log\Schema.
  */
@@ -63,7 +61,7 @@ class AttemptLog
     public function record(array $row): int
     {
         try {
-            // 2026-10-21 01:01 +03: the row preparation moved to prepare() (shared with recordMany()), task 596.
+            // the row preparation moved to prepare() (shared with recordMany()).
             return $this->store->insert(Schema::ATTEMPTS, RowCleaner::clean(Schema::ATTEMPTS, $this->prepare($row)));
         } catch (\Throwable $e) {
             $this->reportFailure($e);
@@ -93,7 +91,6 @@ class AttemptLog
 
     /**
      * Many rows (one per recipient of a send) in one INSERT when the store can, else one by one.
-     * 2026-10-21 01:01 +03: added, Task 1.6 fix round 1, task 596.
      *
      * @param array<int,array<string,mixed>> $rows Each as for record()
      *
@@ -115,7 +112,7 @@ class AttemptLog
                 foreach ($chunk as $row) {
                     $clean[] = RowCleaner::clean(Schema::ATTEMPTS, $this->prepare($row));
                 }
-                // 2026-10-21 01:43 +03: the store returns every id (no first + k arithmetic here), fix round 2, item C.
+                // the store returns every id (no first + k arithmetic here), item C.
                 $stored = array_values($this->store->insertMany(Schema::ATTEMPTS, $clean));
                 // The rows are written; ids that do not line up are reported as 0, never written a second time.
                 foreach (array_keys($chunk) as $k) {
@@ -139,7 +136,6 @@ class AttemptLog
      * Returns the ids written; with a store that is not a BulkLogStoreInterface, or when the write fails (reported, not
      * thrown), none: the caller then inserts the rows as new ones and the reservations stay counted until their cap
      * window passes, which only errs on the safe side.
-     * 2026-10-21 12:02 +03: added, ruling R41, task 596.
      *
      * @param array<int,array<string,mixed>> $rows attempt_id => row
      *
@@ -175,8 +171,7 @@ class AttemptLog
     /**
      * The cap counts of many numbers: hour (last 3600 s, $sources only), day (last 86400 s, $sources only) and
      * day_all (last 86400 s, every source), counting only $outcomes. Numbers without attempts are 0.
-     * 2026-10-21 01:01 +03: added (one grouped query instead of two counts per number), Task 1.6 fix round 1,
-     * task 596.
+     * added (one grouped query instead of two counts per number),
      *
      * @param string[] $phones
      * @param string[] $outcomes
@@ -222,12 +217,12 @@ class AttemptLog
      * @param string   $value    Ignored when $field is ''
      * @param string[] $outcomes Count only these outcomes; empty = any
      * @param array<string,mixed> $filters More filters (Schema::filters keys only, equality or IN); they narrow the
-     *                                     indexed range, never replace it (2026-10-21 00:05 +03, Task 1.6, task 596)
+     *                                     indexed range, never replace it
      *
      * @throws \InvalidArgumentException For any other field (it would have no index), or a filter key that is not
      *                                   a Logs filter
-     * @throws \RuntimeException         When the count cannot be read (2026-10-20 22:17 +03, Task 1.4 fix round 1,
-     *                                   task 596): it is never returned as 0, because the caller would then skip
+     * @throws \RuntimeException         When the count cannot be read,
+     *                                   it is never returned as 0, because the caller would then skip
      *                                   the abuse cap; the send pipeline's boundary decides
      */
     public function countRecent(
@@ -237,8 +232,8 @@ class AttemptLog
         array $outcomes = [],
         array $filters = []
     ): int {
-        // 2026-10-21 00:05 +03: extra filters, checked against the fixed key map; the window and the field win
-        // over a same-named extra key, Task 1.6, task 596.
+        // extra filters, checked against the fixed key map; the window and the field win
+        // over a same-named extra key.
         $extra = $filters;
         unset($extra['created_from'], $extra['created_to'], $extra['outcome']);
         if ($field !== '') {
@@ -266,7 +261,7 @@ class AttemptLog
     }
 
     /**
-     * 2026-11-06 22:05 +03: Task M2.11 (P3-57), task 596. Send failures in the last $seconds (outcome failed or
+     * Send failures in the last $seconds (outcome failed or
      * rejected, unknown except a cap reservation, deferred as gateway_unreachable or suspended), not counting the
      * attempts of $exclude_events. Like countRecent(), a failed count is thrown, never read as 0.
      *

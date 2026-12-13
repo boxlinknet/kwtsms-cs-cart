@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Notifications/PayloadEnricher.php
- * CREATED:   2026-11-12 02:02 +03
- * TASK:      596 M3.0
  * AUTHOR:    kwtSMS
  * WHAT:      Optional second interface of a declaration's data_class: adds the array kwtsms_ctx to the event payload
  *            BEFORE the declaration is read (language, user id, company id, plan id, storefront, phone of the new

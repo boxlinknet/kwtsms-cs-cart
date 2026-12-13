@@ -2,12 +2,10 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Admin/DashboardState.php
- * CREATED:   2026-10-21 05:15 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The two small pieces of Dashboard state that live in storage: the time the add-on first saw the cron
  *            missing while SMS were on ("cron watch"), and the "Mark as done" flags of the optional setup steps.
- * WHY:       Task 1.11 fix round 1. (1) A cron that never ran was dated from the last sync, but the Dashboard's own
+ * WHY:. (1) A cron that never ran was dated from the last sync, but the Dashboard's own
  *            fallback sync touches that time, so a dead cron was never reported. The watch time is written once and no
  *            sync, login or send ever touches it. (2) Ruling R36: the checklist must be completable. Default country,
  *            Brand name and Review SMS switches are things only the merchant can judge, so the merchant marks them
@@ -30,8 +28,8 @@ class DashboardState
 {
     public const KEY = 'kwtsms_dashboard';
 
-    /** The steps a merchant may mark as done: only the merchant can judge them (ruling R36). */
-    // 2026-10-23 04:23 +03: Task A13, task 596. vendor_phones (Multi-Vendor only) is markable too.
+    /** The steps a merchant may mark as done: only the merchant can judge them. */
+    // vendor_phones (Multi-Vendor only) is markable too.
     public const MARKABLE = ['country', 'brand', 'switches', 'vendor_phones'];
 
     /** @var KeyValueStoreInterface */

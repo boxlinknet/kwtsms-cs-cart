@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Notifications/SmsMessageSchema.php
- * CREATED:   2026-10-21 01:54 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The message schema of the kwtsms transport: carries the event id and the receiver as plain values,
  *            and the order data of the event (DataValue, resolved by core's init()).

@@ -1,12 +1,10 @@
 {*
 FILE:      design/backend/templates/addons/kwtsms/views/kwtsms/components/navigation.tpl
-CREATED:   2026-10-21 02:01 +03
-TASK:      596
 AUTHOR:    kwtSMS
 WHAT:      Tabs between the kwtSMS admin pages, above the page content (native nav-tabs markup).
 WHY:       PRD 7. The same sections also go into the core sidebar (navigation.dynamic.sections), which the 4.21 backend
            shows collapsed by default; tabs keep the pages one click apart at 1280 and 768 px. Shown once there are at
-           least two pages the administrator may open (Task 1.10 builds only Settings).
+           least two pages the administrator may open.
 USAGE:     {include file="addons/kwtsms/views/kwtsms/components/navigation.tpl" sections=$kwtsms_nav}
            $sections: Admin\Navigation::sections() (title, href, active), already filtered by privilege.
 DEPENDS:   Admin\Navigation, styles.less (.kwtsms-nav).

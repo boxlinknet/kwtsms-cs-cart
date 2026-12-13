@@ -2,15 +2,12 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Queue/Outbox.php
- * CREATED:   2026-10-21 00:07 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The table kwtsms_outbox: sends that could not go out now (gateway unreachable, queue full,
  *            account suspended, quiet hours, request budget used up) and are retried later by
  *            SmsService::drainDue($limit, $time_budget_s, $cron), run by the cron and by the Dashboard (rows are
  *            claimed and sent there; nothing can point a send at an outbox row).
- *            2026-10-21 08:35 +03: this said "through SmsService::send() with context outbox_id", which was removed on
- *            2026-10-21 01:43 +03 (cleanup item 8, task 596).
+ *            this said "through SmsService::send() with context outbox_id", which was removed on
  * WHY:       PRD 6.11 and Appendix A: deferred sends are retried oldest first with back-off 30, 60, 120, 300 s
  *            and transactional rows expire after 30 minutes; a row is claimed before it is sent, so two drains
  *            (cron and dashboard) can never send it twice. D7: once a row is final, its secret values (OTP
@@ -21,9 +18,9 @@
  * USAGE:     $outbox = new Outbox();
  *            $id = $outbox->enqueue(['+96550000001'], $text, $context, 'gateway_unreachable',
  *                                   time() + 30, time() + 1800);
- *            2026-10-21 01:43 +03: the drain is SmsService::drainDue($limit, $time_budget_s, $cron) ONLY (fix round 2,
- *            item F, task 596; the $cron argument is 2026-10-21 01:54 +03, Task 1.7 fix round 1 item 7, named
- *            here 2026-10-21 08:35 +03, cleanup item 8); it reaps, reads due(), claims each row
+ *            the drain is SmsService::drainDue($limit, $time_budget_s, $cron) ONLY (
+ *            item F; the $cron argument is, named
+ *            here); it reaps, reads due(), claims each row
  *            with the attempts it read, and sends what the claimed row holds. The old
  *            "send($row['phones'], ..., ['outbox_id' => ...])" drain and the one-
  *            argument claim($id) are gone. The row API it uses:
@@ -35,16 +32,16 @@
  *            reap($now) (sending over 10 min -> unknown, held past expiry -> expired).
  *            Outbox::backoff($attempts) -> 30, 60, 120, then 300 s. enqueue() returns 0 when the row could not
  *            be written (the caller records a failure, never a silent deferral).
- *            2026-10-21 01:03 +03, Task 1.6 fix round 1 (review: a stale snapshot resent a row), task 596:
+ *            (review: a stale snapshot resent a row):
  *            claim($id, $attempts) succeeds only for a row that is still pending, due (retry_at <= now) and has the
  *            attempts count the caller read; while a row is "sending" its retry_at is the claim time. reap($now)
  *            finalizes rows that can never be drained: "sending" for more than 10 minutes -> "unknown" (it may
  *            have been sent, so it is never resent) and "held" past expires_at -> "expired". markUnknown() is the
  *            final state of a claimed row whose send failed after an API call. The context keeps "test" (the test
- *            flag of the original send, ruling R26). Every final state (done, expired, unknown) masks the secret
+ *            flag of the original send). Every final state (done, expired, unknown) masks the secret
  *            values (D7). JSON is written with JSON_INVALID_UTF8_SUBSTITUTE.
  *            Test seams (protected): insertRow(), updateRow(), selectRow(), selectDue(). dueSql($now, $limit) is the
- *            SQL text of due() for EXPLAIN / ANALYZE (2026-10-21 00:34 +03, Task 1.6, task 596).
+ *            SQL text of due() for EXPLAIN / ANALYZE.
  * DEPENDS:   CS-Cart db_query(), db_get_row(), db_get_array(); Log\Redactor, Log\ReportsFailures.
  */
 
@@ -63,13 +60,13 @@ class Outbox
     public const STATUS_EXPIRED = 'expired';
     public const STATUS_HELD = 'held';
 
-    /** 2026-10-21 01:03 +03: a claimed row whose send ended without a verdict (Task 1.6 fix round 1), task 596. */
+    /** a claimed row whose send ended without a verdict. */
     public const STATUS_UNKNOWN = 'unknown';
 
     /** Seconds after which a row still "sending" is finalized as unknown by reap(). */
     public const CLAIM_TIMEOUT = 600;
 
-    /** json_encode() flags of every stored JSON (2026-10-21 01:03 +03: invalid UTF-8 substituted, task 596). */
+    /** json_encode() flags of every stored JSON. */
     private const JSON_FLAGS = JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE;
 
     /** Seconds until the next try, by the number of tries already made (PRD 6.2 step 13). */
@@ -80,7 +77,7 @@ class Outbox
 
     /**
      * The due rows: one range of the (status, retry_at) index, already in retry_at order.
-     * 2026-10-21 00:34 +03: one pattern for selectDue() and dueSql(), Task 1.6, task 596.
+     * one pattern for selectDue() and dueSql().
      */
     private const DUE_SQL = 'SELECT * FROM ?:kwtsms_outbox WHERE status = ?s AND retry_at <= ?i'
         . ' ORDER BY retry_at ASC, outbox_id ASC LIMIT ?i';
@@ -94,20 +91,19 @@ class Outbox
         'company_id' => 'i', 'storefront_id' => 'i', 'user_id' => 'i', 'actor_user_id' => 'i',
         'actor_company_id' => 'i', 'lang_code' => 's', 'audience' => 's', 'ip' => 's', 'country_iso' => 's',
         'caller' => 's', 'retry_of' => 'i', 'secret_values' => 'a',
-        // 2026-10-21 01:03 +03: the test flag of the original send, "1" or "0" (ruling R26), task 596.
+        // the test flag of the original send, "1" or "0".
         'test' => 's',
-        // 2026-10-21 05:08 +03: a row queued for after the response: "0" until kwtsms_send_pre ran on it, then "1"
-        // (Task 1.9 fix round 2 item 1), task 596.
+        // a row queued for after the response: "0" until kwtsms_send_pre ran on it, then "1"
         'hook_ran' => 's',
-        // 2026-10-22 19:08 +03: Task A6 (ruling R19), task 596. The ttl of the original send, seconds.
+        // The ttl of the original send, seconds.
         'ttl' => 'i',
-        // 2026-11-04 22:40 +03: Task M2.2a (P3-52 (2)), task 596. A retried staff code keeps its cap exemption.
+        // A retried staff code keeps its cap exemption.
         'staff_code' => 's',
-        // 2026-11-15 20:34 +03: Task M3.18 (G2), task 596. A queued vendor SMS keeps the mark, so the drain, which
+        // A queued vendor SMS keeps the mark, so the drain, which
         // asks for
         // the Sender ID again, still uses the vendor's own.
         'vendor_sender' => 's',
-        // 2026-11-16 13:22 +03: Task M3.7 (B7, P3-68), task 596. A deferred staff alert keeps the flag, so the drain
+        // A deferred staff alert keeps the flag, so the drain
         // sees the same context (the window is over by then).
         'staff_quiet' => 's',
     ];
@@ -167,7 +163,7 @@ class Outbox
                 'phones' => $phones_json,
                 'message' => $message_json,
                 'context' => $context_json,
-                // 2026-10-24 16:20 +03: Task M1.5 fix round 1 (M-B), task 596. The flag the stale query reads.
+                // (M-B). The flag the stale query reads.
                 'has_secret' => self::holdsSecret($context),
             ]);
         } catch (\Throwable $e) {
@@ -205,7 +201,7 @@ class Outbox
     /**
      * pending -> sending, only while the row is still due and still has the $attempts the caller read (a drain
      * working from an older snapshot gets false). The claim time is kept in retry_at while the row is sending.
-     * 2026-10-21 01:03 +03: conditional on retry_at and attempts (Task 1.6 fix round 1, critical 1), task 596.
+     * conditional on retry_at and attempts.
      */
     public function claim(int $id, int $attempts): bool
     {
@@ -219,7 +215,6 @@ class Outbox
     /**
      * Rows that can never be drained, finalized: sending for longer than CLAIM_TIMEOUT -> unknown (never resent),
      * held past expires_at -> expired. Secrets masked (D7).
-     * 2026-10-21 01:03 +03: added (Task 1.6 fix round 1, important 4), task 596.
      *
      * @return array<int,array<string,mixed>> The finalized rows, decoded, with their new status
      */
@@ -240,9 +235,8 @@ class Outbox
 
     /**
      * Deletes ONE chunk of the rows in a final state (done, expired, unknown) whose last retry time is before
-     * $before: the retention of the outbox (ruling R28, 30 days), run by the daily prune_logs job. A range of the
+     * $before: the retention of the outbox, run by the daily prune_logs job. A range of the
      * (status, retry_at) index. Pending, sending and held rows are never touched.
-     * 2026-10-21 01:57 +03: added, Task 1.7 fix round 1 item 5, task 596.
      *
      * @return int Rows deleted; fewer than $limit means none are left
      */
@@ -257,9 +251,8 @@ class Outbox
 
     /**
      * Back to pending for another try, one more attempt counted.
-     * 2026-10-21 01:03 +03: $expires_at moves the expiry (a drained row deferred for quiet hours), task 596.
-     * 2026-10-21 05:08 +03: the $message argument of fix round 1 is gone again: markHookRan() stores the hook's text
-     * (Task 1.9 fix round 2 item 1), task 596.
+     * $expires_at moves the expiry (a drained row deferred for quiet hours).
+     * the $message argument of is gone again: markHookRan() stores the hook's text
      *
      * @param array<int,mixed>|null $phones The numbers still to send (null = unchanged)
      */
@@ -294,7 +287,6 @@ class Outbox
     /**
      * The row being sent (status sending) takes the phones, text and context kwtsms_send_pre returned, with
      * context hook_ran "1", so no retry runs the hook again and every retry sends what it returned.
-     * 2026-10-21 05:08 +03: added, Task 1.9 fix round 2 item 1, task 596.
      *
      * @param array<int,mixed>    $phones
      * @param array<string,mixed> $context The stored context merged with the one the hook returned
@@ -311,7 +303,7 @@ class Outbox
                 }
             }
             $changes = ['phones' => $phones_json, 'message' => $message_json, 'context' => $context_json];
-            // 2026-10-24 16:20 +03: Task M1.5 fix round 1 (M-B), task 596. The merged context decides the flag.
+            // (M-B). The merged context decides the flag.
             $changes['has_secret'] = self::holdsSecret($context);
 
             return $this->updateRow($id, $changes, [self::STATUS_SENDING]) === 1;
@@ -329,7 +321,6 @@ class Outbox
 
     /**
      * A claimed row whose send failed after an API call may have reached kwtSMS: final, never resent.
-     * 2026-10-21 01:03 +03: added (Task 1.6 fix round 1), task 596.
      */
     public function markUnknown(int $id): bool
     {
@@ -365,7 +356,6 @@ class Outbox
      * @param array<string,mixed> $changes
      * @param string[]            $from_statuses
      * @param array<string,int>   $where         retry_at_max (retry_at <= value), attempts (attempts = value)
-     *                                           (2026-10-21 01:03 +03: added for the conditional claim, task 596)
      *
      * @return int Rows changed
      */
@@ -390,7 +380,7 @@ class Outbox
     /**
      * @param string[] $statuses
      *
-     * @return int Rows deleted. 2026-10-21 01:57 +03: added, task 596.
+     * @return int Rows deleted. added.
      */
     protected function deleteFinal(array $statuses, int $before, int $limit): int
     {
@@ -404,7 +394,7 @@ class Outbox
 
     /**
      * Rows sending since before $sending_before, and held rows whose expires_at has passed. Both read a range of
-     * the (status, retry_at) index. 2026-10-21 01:03 +03: added, task 596.
+     * the (status, retry_at) index. added.
      *
      * @return array<int,array<string,mixed>>
      */
@@ -412,9 +402,9 @@ class Outbox
     {
         $rows = db_get_array(
             'SELECT * FROM ?:kwtsms_outbox WHERE (status = ?s AND retry_at < ?i) OR (status = ?s AND expires_at <= ?i)'
-            // 2026-10-24 14:39 +03: Task M1.4 fix round 1 (minor 1), task 596. A pending row that holds a secret
+            // A pending row that holds a secret
             // (a code) past its expiry is finalized and masked here too, not only when a drain claims it.
-            // 2026-10-24 16:20 +03: Task M1.5 fix round 1 (M-B), task 596. Found through the has_secret flag and
+            // (M-B). Found through the has_secret flag and
             // idx_status_secret_expires; the leading-wildcard LIKE on context read every pending row (2 s on 200k
             // rows).
             . ' OR (status = ?s AND has_secret = 1 AND expires_at <= ?i)'
@@ -454,7 +444,7 @@ class Outbox
 
     /**
      * The exact query of due(), as SQL text with the table prefix, for EXPLAIN / ANALYZE only.
-     * 2026-10-21 00:34 +03: added (index evidence), Task 1.6, task 596.
+     * added (index evidence).
      */
     public function dueSql(int $now, int $limit): string
     {
@@ -490,7 +480,7 @@ class Outbox
                 $changes['message'] = (string) json_encode($masked, self::JSON_FLAGS);
                 unset($context['secret_values']);
                 $changes['context'] = (string) json_encode($context, self::JSON_FLAGS);
-                // 2026-10-24 16:20 +03: Task M1.5 fix round 1 (M-B), task 596. The secret is gone, so is the flag.
+                // (M-B). The secret is gone, so is the flag.
                 $changes['has_secret'] = 0;
             }
         }
@@ -500,7 +490,7 @@ class Outbox
 
     /**
      * 1 when the send context carries at least one secret value (a code), else 0: the has_secret column.
-     * 2026-10-24 16:20 +03: added, Task M1.5 fix round 1 (M-B), task 596.
+     * added (M-B).
      *
      * @param array<string,mixed> $context
      */

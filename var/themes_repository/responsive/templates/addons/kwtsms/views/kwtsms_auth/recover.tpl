@@ -1,13 +1,11 @@
 {*
  * FILE:      design/themes/responsive/templates/addons/kwtsms/views/kwtsms_auth/recover.tpl
- * CREATED:   2026-11-05 16:38 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The page "Recover your account with your mobile number": a phone field, the SMS code field
  *            (components/code_field.tpl, purpose recover: "Send code", the neutral answer, the resend countdown) and a
  *            "Verify and continue" button that posts the phone and the code to kwtsms_auth.recover; a link to the
  *            e-mail recovery.
- * WHY:       Task M2.3 (SafatMall B4). The page says nothing about accounts: whatever number is typed, the request gets
+ * WHY: The page says nothing about accounts: whatever number is typed, the request gets
  *            the same neutral answer (the server decides who can receive a code after the response).
  * USAGE:     Rendered by controllers/frontend/kwtsms_auth.php (mode recover, GET and a refused POST). Variable:
  *            kwtsms_phone (the number as posted). The form carries the session security hash automatically (core adds

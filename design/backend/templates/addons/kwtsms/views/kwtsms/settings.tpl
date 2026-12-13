@@ -1,7 +1,5 @@
 {*
 FILE:      design/backend/templates/addons/kwtsms/views/kwtsms/settings.tpl
-CREATED:   2026-10-21 02:02 +03
-TASK:      596
 AUTHOR:    kwtSMS
 WHAT:      The kwtSMS Settings page: status strip, kwtSMS account (login form or the connected view), Sender ID, sending
            switches and default country, limits, quiet hours, logs, cron, and the test SMS form with its result.
@@ -11,16 +9,16 @@ WHY:       PRD 6.1, 6.3, 6.14, 7 and 9. Native backend components only, under th
            connected view. Every value is auto-escaped (no nofilter); data for the script sits in data- attributes.
            Each action button is its own small form (forms never nest); the security hash is added to every form by
            the core output filter.
-           2026-10-21 03:18 +03, Task 1.10 fix round 1 item 7, task 596: every value placed into a __() placeholder is
+           every value placed into a __() placeholder is
            escaped here (|escape:"html"), because the core prints __() output as it is.
-           2026-10-22 16:17 +03, Task A3, task 596: the Sender ID per storefront block (one dropdown per storefront, only when the store has two
+           the Sender ID per storefront block (one dropdown per storefront, only when the store has two
            or more storefronts). Its controls sit under the Sender ID section but belong to their own small form through the
            form attribute (forms never nest), so the page Save button does not touch them.
 USAGE:     Rendered by kwtsms.settings (controllers/backend/kwtsms.php) with $kwtsms = Admin\SettingsPage::viewData()
            plus test_result, order_statuses, cron_command, cron_url; $kwtsms_nav = Admin\Navigation::sections().
 DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, kwtsms.* language variables.
 *}
-{* 2026-10-23 10:00 +03: Task A14 fix, task 596. The core Smarty runs with escape_html on and DROPS |escape:"html" inside an expression (a __() placeholder
+{* The core Smarty runs with escape_html on and DROPS |escape:"html" inside an expression (a __() placeholder
    array, a backtick interpolation): the value stayed raw. A storefront name printed raw in the Settings aria-label and the Templates hint
    (stored XSS, tests/Store/A14XssStoreTest). Every value placed into a __() placeholder now goes through |fn_html_escape, which escapes
    < > & and both quotes (tests/Unit/TemplateEscapeTest keeps the dropped modifier out). *}
@@ -81,7 +79,7 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
     {if $kwtsms.suspended}
         <div class="alert alert-error kwtsms-alert" id="kwtsms_suspended">
             <p>{__("kwtsms.settings.suspended", ["[reason]" => $kwtsms.suspended_text|fn_html_escape])}</p>
-            {* 2026-11-16 23:47 +03: Task M3.19 (G6), task 596. ERR024: the IP lockdown guidance. *}
+            {* ERR024: the IP lockdown guidance. *}
             {if $kwtsms.suspended_ip}<p id="kwtsms_ip_lockdown_suspended">{__("kwtsms.settings.ip_lockdown")}</p>{/if}
             <form action="{""|fn_url}" method="post" name="kwtsms_retry_form" class="kwtsms-inline-form">
                 <input type="submit" class="btn" name="dispatch[kwtsms.retry_gateway]" value="{__("kwtsms.settings.retry_now")}">
@@ -113,8 +111,8 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
                                readonly="readonly" autocomplete="off" dir="ltr" aria-readonly="true">
                     </div>
                 </div>
-                {* 2026-10-21 02:17 +03: the saved password is never rendered back; an empty, read-only field without a
-                   name says so (brief: the connected view shows an empty password field), Task 1.10, task 596. *}
+                {* the saved password is never rendered back; an empty, read-only field without a
+                   name says so (brief: the connected view shows an empty password field). *}
                 <div class="control-group">
                     <label class="control-label" for="kwtsms_connected_password">{__("kwtsms.settings.api_password")}:</label>
                     <div class="controls">
@@ -177,7 +175,7 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
                         <input type="password" id="kwtsms_gw_p" name="kwtsms_gw_p" value="" class="input-large kwtsms-ltr" dir="ltr"
                                autocomplete="new-password" autocapitalize="off" spellcheck="false" maxlength="200">
                         <p class="muted description">{__("kwtsms.settings.api_user_help")}</p>
-                        {* 2026-11-16 23:47 +03: Task M3.19 (G6), task 596. IP lockdown guidance next to the login. *}
+                        {* IP lockdown guidance next to the login. *}
                         <p class="muted description" id="kwtsms_ip_lockdown">{__("kwtsms.settings.ip_lockdown")}</p>
                     </div>
                 </div>
@@ -233,7 +231,7 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
             {/if}
         </section>
 
-        {* 2026-10-22 16:17 +03: Task A3, task 596. Sender ID per storefront. The controls use form="kwtsms_sf_senders_form" (the empty form
+        {* Sender ID per storefront. The controls use form="kwtsms_sf_senders_form" (the empty form
            after this one), their own Save button too. The test sender is never preselected; picking it shows the same warning as the
            main Sender ID, and the acknowledgement while test mode is off. *}
         {if $kwtsms.connected && $kwtsms.senders && $kwtsms.storefront_senders}
@@ -272,7 +270,7 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
             </div>
         </section>
         {elseif $kwtsms.storefront_senders}
-        {* 2026-10-23 08:30 +0300: cleanup CA2-2 (A3 M5), task 596. Not connected, or no Sender ID listed yet: say why the block is not usable
+        {* Not connected, or no Sender ID listed yet: say why the block is not usable
            instead of hiding it (storefront_senders is only filled when the store has two or more storefronts). *}
         <section class="kwtsms-section kwtsms-sf-senders" id="kwtsms_storefront_senders" aria-labelledby="kwtsms_sf_senders_title">
             <h4 class="subheader" id="kwtsms_sf_senders_title">{__("kwtsms.settings.sf_senders_title")}</h4>
@@ -337,7 +335,7 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
                             <option value="{$code}"{if $code|in_array:$s.customer_sms_countries} selected="selected"{/if}>{$label}</option>
                         {/foreach}
                     </select>
-                    {* 2026-10-24 15:29 +03: Task M1.5 (SafatMall C1, P3-15), task 596. Ticks the six GCC calling codes in the list above (backend.js); saved by the page's own Save. *}
+                    {* Ticks the six GCC calling codes in the list above (backend.js); saved by the page's own Save. *}
                     <p><button type="button" class="btn kwtsms-js-add-gcc" id="kwtsms_add_gcc" data-kwtsms-target="kwtsms_customer_countries" data-kwtsms-gcc="{$kwtsms.codes.gcc}" aria-describedby="kwtsms_add_gcc_help">{__("kwtsms.settings.add_gcc")}</button></p>
                     <p class="muted description" id="kwtsms_add_gcc_help">{__("kwtsms.settings.add_gcc_help")}</p>
                     <p class="muted description">{__("kwtsms.settings.customer_countries_help")}</p>
@@ -390,7 +388,7 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
             </div>
         </section>
 
-        {* 2026-11-06 22:06 +03: Task M2.11 (P3-41, P3-57), task 596. The send-failure spike alert: off by default; when on, more failed sends than the number below within 15 minutes raise a bell notice and an e-mail, and an SMS to the staff phones if the "Send failure alert" SMS is switched on in Notifications. *}
+        {* The send-failure spike alert: off by default; when on, more failed sends than the number below within 15 minutes raise a bell notice and an e-mail, and an SMS to the staff phones if the "Send failure alert" SMS is switched on in Notifications. *}
         <section class="kwtsms-section" id="kwtsms_fail_spike" aria-labelledby="kwtsms_fail_spike_title">
             <h4 class="subheader" id="kwtsms_fail_spike_title">{__("kwtsms.settings.fail_spike_title")}</h4>
             <div class="control-group">
@@ -410,7 +408,7 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
             </div>
         </section>
 
-        {* 2026-11-14 09:38 +03: Task M3.3 (B3, P3-65), task 596. The back-in-stock fan-out cap: at most this many subscribers get the SMS of one restock (1 to 500, at most half the kwtSMS queue limit of 1,000). The SMS itself is switched on per event in Notifications. *}
+        {* The back-in-stock fan-out cap: at most this many subscribers get the SMS of one restock (1 to 500, at most half the kwtSMS queue limit of 1,000). The SMS itself is switched on per event in Notifications. *}
         <section class="kwtsms-section" id="kwtsms_bis" aria-labelledby="kwtsms_bis_title">
             <h4 class="subheader" id="kwtsms_bis_title">{__("kwtsms.settings.bis_title")}</h4>
             <div class="control-group">
@@ -422,7 +420,7 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
             </div>
         </section>
 
-        {* 2026-11-15 20:55 +03: Task M3.18 (G2, P3-75), task 596. The vendor Sender ID switch (Multi-Vendor only). The Sender ID of each vendor is picked on the Vendor SMS page, from the synced list. *}
+        {* The vendor Sender ID switch (Multi-Vendor only). The Sender ID of each vendor is picked on the Vendor SMS page, from the synced list. *}
         {if $kwtsms.vendor_sender_ids_shown}
         <section class="kwtsms-section" id="kwtsms_vendor_senders" aria-labelledby="kwtsms_vendor_senders_title">
             <h4 class="subheader" id="kwtsms_vendor_senders_title">{__("kwtsms.settings.vendor_sender_ids_title")}</h4>
@@ -437,7 +435,7 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
         </section>
         {/if}
 
-        {* 2026-11-16 18:56 +03: Task M3.8 (B8, P3-69), task 596. One customer SMS per order per request: a shipment saved with a status change, or two status changes in one save, send the one that says the most. Default off. *}
+        {* One customer SMS per order per request: a shipment saved with a status change, or two status changes in one save, send the one that says the most. Default off. *}
         <section class="kwtsms-section" id="kwtsms_coalesce" aria-labelledby="kwtsms_coalesce_title">
             <h4 class="subheader" id="kwtsms_coalesce_title">{__("kwtsms.settings.coalesce_title")}</h4>
             <div class="control-group">
@@ -450,7 +448,7 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
             </div>
         </section>
 
-        {* 2026-11-16 23:59 +03: Task M3.21 (G9, P3-79), task 596. Ask a signed-in customer without a phone to add one (once per session, with a Later button). Needs the phone change code switch. Default off. *}
+        {* Ask a signed-in customer without a phone to add one (once per session, with a Later button). Needs the phone change code switch. Default off. *}
         <section class="kwtsms-section" id="kwtsms_phone_prompt" aria-labelledby="kwtsms_phone_prompt_title">
             <h4 class="subheader" id="kwtsms_phone_prompt_title">{__("kwtsms.settings.phone_prompt_title")}</h4>
             <div class="control-group">
@@ -502,7 +500,7 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
                 <div class="control-group">
                     <label class="control-label" for="kwtsms_{$retention}">{__("kwtsms.settings.field.`$retention`")}:</label>
                     <div class="controls">
-                        {* 2026-10-21 02:36 +03: field and unit on one line (the unit sat above the baseline), Task 1.10, task 596. *}
+                        {* field and unit on one line (the unit sat above the baseline). *}
                         <span class="kwtsms-with-unit">
                             <input type="number" id="kwtsms_{$retention}" name="kwtsms_settings[{$retention}]" value="{$s.$retention}" min="0" max="3650" step="1" class="input-mini" dir="ltr">
                             <span class="kwtsms-unit">{__("kwtsms.settings.days")}</span>
@@ -538,7 +536,7 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
             </div>
         </section>
     </form>
-    {* 2026-10-22 16:17 +03: Task A3, task 596. The form of the Sender ID per storefront controls above (form attribute). *}
+    {* The form of the Sender ID per storefront controls above (form attribute). *}
     {if $kwtsms.connected && $kwtsms.senders && $kwtsms.storefront_senders}
         <form action="{""|fn_url}" method="post" name="kwtsms_sf_senders_form" id="kwtsms_sf_senders_form" class="kwtsms-inline-form"></form>
     {/if}
@@ -558,7 +556,7 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
         </div>
     </div>
 
-    {* 2026-10-23 15:15 +03: Task M1.1a (P3-23), task 596. Shell of the "Phone and codes" section: its own form (Config mode
+    {* Shell of the "Phone and codes" section: its own form (Config mode
        update_codes, POST, redirect back to #kwtsms_codes). Each later task of Milestone 1 adds its own fields inside the form
        as kwtsms_codes[<setting id>]. The Turnstile secret key is never rendered back: its field is empty and an empty post
        keeps the stored key. *}
@@ -566,7 +564,7 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
         <h4 class="subheader" id="kwtsms_codes_title">{__("kwtsms.settings.codes_title")}</h4>
         <p class="muted description" id="kwtsms_codes_help">{__("kwtsms.settings.codes_help")}</p>
         <form action="{""|fn_url}" method="post" name="kwtsms_codes_form" id="kwtsms_codes_form" class="form-horizontal form-edit" autocomplete="off">
-            {* 2026-10-29 02:16 +03: Task M1.11 (P3-14, P3-8, P3-36, P3-38, P3-R5), task 596. The section is laid out in four groups (Phone rules, Codes, Limits, CAPTCHA). The persistent warnings sit on top: $kwtsms.codes_warnings (SettingsPage::codesWarnings()), each under its own condition; the transactional Sender ID notice is always there. *}
+            {* The section is laid out in four groups (Phone rules, Codes, Limits, CAPTCHA). The persistent warnings sit on top: $kwtsms.codes_warnings (SettingsPage::codesWarnings()), each under its own condition; the transactional Sender ID notice is always there. *}
             <div class="kwtsms-codes-warnings" id="kwtsms_codes_warnings">
                 {foreach $kwtsms.codes_warnings as $w}
                     <div class="alert {if $w.level == "danger"}alert-error{elseif $w.level == "info"}alert-info{else}alert-warning{/if} kwtsms-codes-warning" id="kwtsms_warn_{$w.id}" data-kwtsms-level="{$w.level}" role="{if $w.level == "info"}note{else}alert{/if}">{$w.text}{if $w.link_url} <a href="{$w.link_url}">{$w.link_text}</a>{/if}</div>
@@ -576,7 +574,7 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
             <fieldset class="kwtsms-codes-group" id="kwtsms_codes_phone" aria-labelledby="kwtsms_codes_phone_title">
                 <legend class="kwtsms-codes-group__title" id="kwtsms_codes_phone_title">{__("kwtsms.settings.codes_group_phone")}</legend>
                 <p class="muted description">{__("kwtsms.settings.codes_phone_countries_note")} <a href="#kwtsms_customer_countries">{__("kwtsms.settings.codes_phone_countries_link")}</a></p>
-            {* 2026-10-24 15:29 +03: Task M1.5 (SafatMall C3, P3-15), task 596. The server-side phone check switch (default OFF). The hidden N is posted when the box is cleared. *}
+            {* The server-side phone check switch (default OFF). The hidden N is posted when the box is cleared. *}
             <div class="control-group">
                 <span class="control-label">{__("kwtsms.settings.field.phone_country_check")}:</span>
                 <div class="controls">
@@ -585,7 +583,7 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
                     <p class="muted description" id="kwtsms_phone_country_check_help">{__("kwtsms.settings.phone_country_check_help")}</p>
                 </div>
             </div>
-            {* 2026-11-06 07:37 +03: Task M2.5 (SafatMall C2, P3-55), task 596. The country selector on the storefront phone fields (default OFF); the save refuses it while the check above is off. *}
+            {* The country selector on the storefront phone fields (default OFF); the save refuses it while the check above is off. *}
             <div class="control-group">
                 <span class="control-label">{__("kwtsms.settings.field.phone_country_selector")}:</span>
                 <div class="controls">
@@ -594,7 +592,7 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
                     <p class="muted description" id="kwtsms_phone_country_selector_help">{__("kwtsms.settings.phone_country_selector_help")}</p>
                 </div>
             </div>
-            {* 2026-11-06 18:35 +03: Task M2.6 (SafatMall F4, P3-56), task 596. Vendors confirm their SMS number with a code (default OFF, Multi-Vendor only); root approval stays as an override. *}
+            {* Vendors confirm their SMS number with a code (default OFF, Multi-Vendor only); root approval stays as an override. *}
             {if $kwtsms.codes.vendor_phone_self_verify_shown}
             <div class="control-group">
                 <span class="control-label">{__("kwtsms.settings.field.vendor_phone_self_verify")}:</span>
@@ -605,7 +603,7 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
                 </div>
             </div>
             {/if}
-            {* 2026-10-24 17:15 +03: Task M1.6 (SafatMall C4, P3-31), task 596. One account per phone (default OFF). While the phone index is being built the state line reads "Starts after indexing: n of m customers". *}
+            {* One account per phone (default OFF). While the phone index is being built the state line reads "Starts after indexing: n of m customers". *}
             <div class="control-group">
                 <span class="control-label">{__("kwtsms.settings.field.phone_unique")}:</span>
                 <div class="controls">
@@ -619,7 +617,7 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
 
             <fieldset class="kwtsms-codes-group" id="kwtsms_codes_codes" aria-labelledby="kwtsms_codes_codes_title">
                 <legend class="kwtsms-codes-group__title" id="kwtsms_codes_codes_title">{__("kwtsms.settings.codes_group_codes")}</legend>
-            {* 2026-10-28 11:07 +03: Task M1.10a (SafatMall B1, P3-28), task 596. The registration code switch and the mandatory phone switch (both default OFF). The hidden N is posted when a box is cleared. *}
+            {* The registration code switch and the mandatory phone switch (both default OFF). The hidden N is posted when a box is cleared. *}
             <div class="control-group">
                 <span class="control-label">{__("kwtsms.settings.field.register_code")}:</span>
                 <div class="controls">
@@ -636,7 +634,7 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
                     <p class="muted description" id="kwtsms_register_phone_required_help">{__("kwtsms.settings.register_phone_required_help")}</p>
                 </div>
             </div>
-            {* 2026-10-28 20:27 +03: Task M1.10b (SafatMall B5, P3-17), task 596. The phone change code switch and the notice to the old number switch (both default OFF). The hidden N is posted when a box is cleared. *}
+            {* The phone change code switch and the notice to the old number switch (both default OFF). The hidden N is posted when a box is cleared. *}
             <div class="control-group">
                 <span class="control-label">{__("kwtsms.settings.field.phone_change_code")}:</span>
                 <div class="controls">
@@ -653,7 +651,7 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
                     <p class="muted description" id="kwtsms_phone_change_notice_help">{__("kwtsms.settings.phone_change_notice_help")}</p>
                 </div>
             </div>
-            {* 2026-10-23 21:33 +03: Task M1.3 (P3-2, P3-3, P3-29), task 596. Code lifetime, wrong-attempt limits, resend
+            {* Code lifetime, wrong-attempt limits, resend
                waits and the per-IP verify limit. Numbers: id => [min, max, help key]; the waits are one text field. *}
             {foreach [
                 "otp_expiry_seconds" => [60, 900, "otp_expiry_help"],
@@ -676,7 +674,7 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
                     <p class="muted description">{__("kwtsms.settings.otp_resend_help")}</p>
                 </div>
             </div>
-            {* 2026-10-24 12:38 +03: Task M1.4 (SafatMall I3; P3-13, P3-24), task 596. What a code feature does when SMS codes cannot be sent (gateway down, balance, pilot mode, sender): pause (refuse) or continue (let the form through, unverified, and alert). *}
+            {* What a code feature does when SMS codes cannot be sent (gateway down, balance, pilot mode, sender): pause (refuse) or continue (let the form through, unverified, and alert). *}
             <div class="control-group">
                 <label class="control-label" for="kwtsms_otp_unreachable">{__("kwtsms.settings.field.otp_unreachable")}:</label>
                 <div class="controls">
@@ -691,7 +689,7 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
 
             <fieldset class="kwtsms-codes-group" id="kwtsms_codes_limits" aria-labelledby="kwtsms_codes_limits_title">
                 <legend class="kwtsms-codes-group__title" id="kwtsms_codes_limits_title">{__("kwtsms.settings.codes_group_limits")}</legend>
-            {* 2026-10-23 19:58 +03: Task M1.2 (P3-6, P3-7, P3-26), task 596. Per-IP request limits, the store hourly cap and
+            {* Per-IP request limits, the store hourly cap and
                the trusted proxy list. Values come from $kwtsms.codes (SettingsPage::codesViewData()). *}
             {foreach ["cap_ip_hour" => 10000, "cap_ip_day" => 10000] as $cap => $cap_max}
                 <div class="control-group">
@@ -709,7 +707,7 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
                     <p class="muted description">{__("kwtsms.settings.cap_ip_verify_help")}</p>
                 </div>
             </div>
-                {* 2026-10-29 02:16 +03: Task M1.11, task 596. The per-phone request cap moved here from the CAPTCHA thresholds block (Task M1.8a). *}
+                {* The per-phone request cap moved here from the CAPTCHA thresholds block. *}
                 <div class="control-group">
                     <label class="control-label" for="kwtsms_cap_phone_hour">{__("kwtsms.settings.field.cap_phone_hour")}:</label>
                     <div class="controls">
@@ -724,7 +722,7 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
                     <p class="muted description">{__("kwtsms.settings.cap_store_hour_help")}</p>
                 </div>
             </div>
-            {* 2026-10-29 20:06 +03: Task 596 (branch review I2a, ruling P3-R15). The store-wide daily cap of code SMS. *}
+            {* The store-wide daily cap of code SMS. *}
             <div class="control-group">
                 <label class="control-label" for="kwtsms_cap_code_day">{__("kwtsms.settings.field.cap_code_day")}:</label>
                 <div class="controls">
@@ -743,7 +741,7 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
 
             <fieldset class="kwtsms-codes-group" id="kwtsms_codes_captcha" aria-labelledby="kwtsms_codes_captcha_title">
                 <legend class="kwtsms-codes-group__title" id="kwtsms_codes_captcha_title">{__("kwtsms.settings.codes_group_captcha")}</legend>
-                {* 2026-10-29 02:16 +03: Task M1.11, task 596. The three thresholds after which a code request needs a CAPTCHA token (Task M1.8a). id => [min, max, help key]. The Turnstile section follows this form. *}
+                {* The three thresholds after which a code request needs a CAPTCHA token. id => [min, max, help key]. The Turnstile section follows this form. *}
                 {foreach [
                     "captcha_after_ip" => [1, 1000, ""],
                     "captcha_after_subject" => [1, 1000, ""],
@@ -766,13 +764,13 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
         </form>
     </section>
 
-    {* 2026-11-04 18:21 +03: Task M2.0 (1.3.0 data model), task 596. Shell of the "Sign-in and security" section: no field yet. Each task of
+    {* (1.3.0 data model). Shell of the "Sign-in and security" section: no field yet. Each task of
        Milestone 2 adds its own control inside this section (sign-in and recovery by code, two-step sign-in, checkout
        verification), saved through Config mode update_codes. Nothing is on by default. *}
     <section class="kwtsms-section" id="kwtsms_signin" aria-labelledby="kwtsms_signin_title">
         <h4 class="subheader" id="kwtsms_signin_title">{__("kwtsms.settings.signin_title")}</h4>
         <p class="muted description" id="kwtsms_signin_help">{__("kwtsms.settings.signin_help")}</p>
-        {* 2026-11-04 19:14 +03: Task M2.1 (SafatMall B2, P3-58), task 596. The sign-in by code switch (default OFF): its own form, saved through update_codes, back to #kwtsms_signin. While it is ON the number of accounts with a verified phone is shown: only those accounts can sign in this way. *}
+        {* The sign-in by code switch (default OFF): its own form, saved through update_codes, back to #kwtsms_signin. While it is ON the number of accounts with a verified phone is shown: only those accounts can sign in this way. *}
         <form action="{""|fn_url}" method="post" name="kwtsms_signin_form" id="kwtsms_signin_form" class="form-horizontal form-edit" autocomplete="off">
             <input type="hidden" name="kwtsms_anchor" value="kwtsms_signin">
             <div class="control-group">
@@ -780,12 +778,12 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
                 <div class="controls">
                     <input type="hidden" name="kwtsms_codes[login_code]" value="N">
                     <label class="checkbox"><input type="checkbox" id="kwtsms_login_code" name="kwtsms_codes[login_code]" value="Y"{if $kwtsms.codes.login_code == "Y"} checked="checked"{/if} aria-describedby="kwtsms_login_code_help"> {__("kwtsms.settings.login_code_label")}</label>
-                    {* 2026-11-04 19:54 +03: Task M2.1 (e2e AA contrast), task 596: the verified-accounts note below is a plain description paragraph, not an alert-info box (3.14:1 measured). *}
+                    {* (e2e AA contrast): the verified-accounts note below is a plain description paragraph, not an alert-info box (3.14:1 measured). *}
                     <p class="muted description" id="kwtsms_login_code_help">{__("kwtsms.settings.login_code_help")}</p>
                     {if $kwtsms.codes.login_code == "Y"}<p class="description" id="kwtsms_login_verified_note" role="status">{__("kwtsms.settings.signin_verified_note", ["[n]" => $kwtsms.codes.login_verified|fn_html_escape])}</p>{/if}
                 </div>
             </div>
-            {* 2026-11-04 22:50 +03: Task M2.2a (SafatMall B3, P3-48, P3-52), task 596. The three two-step sign-in switches (default Off). "Required" for administrators is disabled until its safeguards exist (M2.2b); the break-glass constant shows a red note. *}
+            {* The three two-step sign-in switches (default Off). "Required" for administrators is disabled until its safeguards exist; the break-glass constant shows a red note. *}
             {if $kwtsms.codes.twofa_break_glass}<div class="alert alert-error" id="kwtsms_twofa_break_glass" role="alert">{__("kwtsms.settings.twofa_break_glass")}</div>{/if}
             <fieldset class="kwtsms-twofa-settings" id="kwtsms_twofa_settings">
                 <legend class="kwtsms-legend">{__("kwtsms.settings.twofa_title")}</legend>
@@ -799,7 +797,7 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
                         </select>
                     </div>
                 </div>
-                {* 2026-11-05 02:31 +03: Task M2.2a fix 1 (M2), task 596. "Required" for vendors is disabled until M2.2b, like administrators. *}
+                {* "Required" for vendors is disabled until M2.2b, like administrators. *}
                 {if $kwtsms.codes.twofa_vendors_shown}
                 <div class="control-group">
                     <label class="control-label" for="kwtsms_twofa_vendors">{__("kwtsms.settings.field.twofa_vendors")}:</label>
@@ -807,12 +805,12 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
                         <select name="kwtsms_codes[twofa_vendors]" id="kwtsms_twofa_vendors" class="input-xlarge" style="min-width: 22em; max-width: 100%;">
                             <option value="off"{if $kwtsms.codes.twofa_vendors == "off"} selected="selected"{/if}>{__("kwtsms.settings.twofa_off")}</option>
                             <option value="optional"{if $kwtsms.codes.twofa_vendors == "optional"} selected="selected"{/if}>{__("kwtsms.settings.twofa_optional")}</option>
-                            {* 2026-11-05 07:34 +03: Task M2.2b, task 596. Vendors can be required without a proof: a vendor administrator cannot lock a store out. *}
+                            {* Vendors can be required without a proof: a vendor administrator cannot lock a store out. *}
                             <option value="required"{if $kwtsms.codes.twofa_vendors == "required"} selected="selected"{/if}>{__("kwtsms.settings.twofa_required")}</option>
                         </select>
                     </div>
                 </div>
-                {* 2026-11-05 11:35 +03: Task M2.2b fix 1 (review M2), task 596. Before "Required" for vendors is saved: the vendor administrators without a mobile number (name, company) and a tick. No proof code. *}
+                {* Before "Required" for vendors is saved: the vendor administrators without a mobile number (name, company) and a tick. No proof code. *}
                 {if $kwtsms.codes.twofa_vendors != "required" && $kwtsms.codes.twofa_vendors_without_mobile}
                 <div class="control-group" id="kwtsms_twofa_vendors_without">
                     <span class="control-label">{__("kwtsms.settings.twofa_vend_without_title")}:</span>
@@ -839,7 +837,7 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
                         <p class="muted description" id="kwtsms_twofa_admins_help">{__("kwtsms.settings.twofa_admins_help")}</p>
                     </div>
                 </div>
-                {* 2026-11-05 07:34 +03: Task M2.2b (SafatMall B3, P3-52 (1)), task 596. The guard of "Required" for administrators: shown while Required is not yet saved. A code sent to the signed-in root administrator's own mobile number proves the number works; administrators without a mobile number are listed and need a tick. The save is refused server-side without all of it. *}
+                {* The guard of "Required" for administrators: shown while Required is not yet saved. A code sent to the signed-in root administrator's own mobile number proves the number works; administrators without a mobile number are listed and need a tick. The save is refused server-side without all of it. *}
                 {if $kwtsms.codes.twofa_admins != "required"}
                 <div class="control-group" id="kwtsms_twofa_proof">
                     <span class="control-label">{__("kwtsms.settings.twofa_proof_title")}:</span>
@@ -866,7 +864,7 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
                 </div>
                 {/if}
             </fieldset>
-            {* 2026-11-05 16:34 +03: Task M2.3 (SafatMall B4, P3-58), task 596. The recovery by code switch (default OFF), saved with the same form through update_codes. While it is ON the same verified-accounts count is shown: only those accounts can recover with a code. *}
+            {* The recovery by code switch (default OFF), saved with the same form through update_codes. While it is ON the same verified-accounts count is shown: only those accounts can recover with a code. *}
             <div class="control-group">
                 <span class="control-label">{__("kwtsms.settings.field.recover_code")}:</span>
                 <div class="controls">
@@ -876,7 +874,7 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
                     {if $kwtsms.codes.recover_code == "Y"}<p class="description" id="kwtsms_recover_verified_note" role="status">{__("kwtsms.settings.signin_verified_note", ["[n]" => $kwtsms.codes.signin_verified|fn_html_escape])}</p>{/if}
                 </div>
             </div>
-            {* 2026-11-05 20:58 +03: Task M2.4 (SafatMall B6, P3-54), task 596. The SMS code before an order is placed (default Off): the mode, and for the cash on delivery mode the payments that count; both saved with the same form through update_codes. The hidden empty value keeps "nothing ticked" posting an empty list. *}
+            {* The SMS code before an order is placed (default Off): the mode, and for the cash on delivery mode the payments that count; both saved with the same form through update_codes. The hidden empty value keeps "nothing ticked" posting an empty list. *}
             <div class="control-group">
                 <label class="control-label" for="kwtsms_checkout_code">{__("kwtsms.settings.field.checkout_code")}:</label>
                 <div class="controls">
@@ -907,7 +905,7 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
         </form>
     </section>
 
-    {* 2026-10-24 21:11 +03: Task M1.7b (PRD 6.15, P3-R7, P3-32), task 596. The "CAPTCHA (Cloudflare Turnstile)" section: its own
+    {* The "CAPTCHA (Cloudflare Turnstile)" section: its own
        form (Config mode update_codes; Check keys is the POST mode turnstile_check), redirect back to #kwtsms_turnstile. The
        secret key is never rendered back: its field is empty, autocomplete="new-password", and an empty post keeps the saved
        key. *}
@@ -926,7 +924,7 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
                 <span class="control-label">{__("kwtsms.settings.field.turnstile_enabled")}:</span>
                 <div class="controls">
                     <input type="hidden" name="kwtsms_codes[turnstile_enabled]" value="N">
-                    {* 2026-10-24 22:31 +03: Task M1.7b, task 596. A plain label with an inline checkbox (not Bootstrap's .checkbox, whose negative margin put the box over the first letters of the right-to-left field label). *}
+                    {* A plain label with an inline checkbox (not Bootstrap's .checkbox, whose negative margin put the box over the first letters of the right-to-left field label). *}
                     <label for="kwtsms_turnstile_enabled"><input type="checkbox" id="kwtsms_turnstile_enabled" name="kwtsms_codes[turnstile_enabled]" value="Y"{if $ts.enabled == "Y"} checked="checked"{/if} aria-describedby="kwtsms_turnstile_enabled_help" style="margin: 0 0.5em; margin-inline: 0 0.5em;"> {__("kwtsms.turnstile.enabled_label")}</label>
                     <p class="muted description" id="kwtsms_turnstile_enabled_help">{__("kwtsms.turnstile.enabled_help")}</p>
                 </div>
@@ -981,14 +979,14 @@ DEPENDS:   components/navigation.tpl, styles.less, js/addons/kwtsms/backend.js, 
             <div class="control-group">
                 <label class="control-label cm-required" for="kwtsms_test_phone">{__("kwtsms.test_sms.phone")}:</label>
                 <div class="controls">
-                    {* 2026-11-18 11:59 +03: placeholder example number is 5000 0000 (the old one was a real person's number), task 596 *}
+                    {* placeholder example number is 5000 0000 (the old one was a real person's number) *}
                     <input type="text" id="kwtsms_test_phone" name="kwtsms_test[phone]" value="" class="input-medium" dir="ltr"
                            inputmode="tel" autocomplete="off" maxlength="32" placeholder="5000 0000">
                     <label class="checkbox"><input type="checkbox" id="kwtsms_test_intl" name="kwtsms_test[intl]" value="Y"> {__("kwtsms.test_sms.intl")}</label>
                     <p class="muted description">{__("kwtsms.test_sms.intl_help", ["[country]" => $kwtsms.default_country_label|fn_html_escape])}</p>
                 </div>
             </div>
-            {* 2026-11-16 23:47 +03: Task M3.19 (P3-77), task 596. The number again and the permission tick; the server checks both. *}
+            {* The number again and the permission tick; the server checks both. *}
             <div class="control-group">
                 <label class="control-label cm-required" for="kwtsms_test_phone_confirm">{__("kwtsms.test_sms.phone_confirm")}:</label>
                 <div class="controls">

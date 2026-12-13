@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Templates/TemplateTransfer.php
- * CREATED:   2026-11-16 23:30 +03
- * TASK:      596 (Task M3.10, B10, P3-71)
  * AUTHOR:    kwtSMS
  * WHAT:      Export of every stored template body to a JSON file, and the import of such a file in two steps: preview()
  *            (a dry run: counts new / changed / unchanged / refused, with a reason per refused row, writes nothing)
@@ -43,7 +41,7 @@ class TemplateTransfer
     public const MAX_ROWS = 5000;
 
     /**
-     * 2026-11-17 00:30 +03: Task M3.10 fix round 1 (review I2), task 596. The most rows a preview lists (every row that
+     * The most rows a preview lists (every row that
      * is not "unchanged"). A file with more is refused whole (too_many_changes): apply writes only rows the admin saw.
      */
     public const MAX_SHOWN = 300;
@@ -76,7 +74,7 @@ class TemplateTransfer
     }
 
     /**
-     * 2026-11-17 07:00 +03: M3.10b item 2, task 596. A php.ini size ("8M", "512K", "1G", plain bytes) in
+     * M3.10b item 2. A php.ini size ("8M", "512K", "1G", plain bytes) in
      * bytes; -1, 0, empty and
      * unreadable values are "no limit" (PHP_INT_MAX).
      */
@@ -92,7 +90,7 @@ class TemplateTransfer
     }
 
     /**
-     * 2026-11-17 07:00 +03: M3.10b item 2, task 596. The effective size limit of the import upload: the smaller of
+     * M3.10b item 2. The effective size limit of the import upload: the smaller of
      * post_max_size and
      * upload_max_filesize, never above MAX_BYTES. The import form's script refuses a larger file before it is sent
      * (core answers an over-size POST before the add-on guard runs, and a large upload stalls).
@@ -108,7 +106,7 @@ class TemplateTransfer
     public function export(): string
     {
         $out = [];
-        // 2026-11-17 07:07 +03: M3.10b item 1 change, task 596. Only a stored row the Templates page does not
+        // M3.10b item 1 change. Only a stored row the Templates page does not
         // list for this store (event or receiver not listed, language not installed, storefront unknown) is
         // left out. A listed row stays even if its body would be refused on import: the backup holds
         // everything the admin can see.
@@ -156,7 +154,7 @@ class TemplateTransfer
     /**
      * Dry run: what an import of this file would do. Writes nothing.
      *
-     * 2026-11-17 00:30 +03: Task M3.10 fix round 1 (review I1), task 596. 'fingerprints' = key => sha1 of the stored
+     * 'fingerprints' = key => sha1 of the stored
      * body of every new or changed row (and of every unknown-placeholder row) at preview time: the write set apply()
      * is limited to.
      *
@@ -183,7 +181,7 @@ class TemplateTransfer
      * Writes the new and changed rows of the file the preview was made from. Refuses the whole file when its sha256 is
      * not the one previewed. Rows are re-evaluated at write time (the store may have changed since the preview).
      *
-     * 2026-11-17 00:30 +03: Task M3.10 fix round 1 (review I1, I2), task 596. $fingerprints is the preview's write set
+     * $fingerprints is the preview's write set
      * (key => sha1 of the stored body then): a row not in it is skipped (not_previewed), a row whose stored body is no
      * longer that one is skipped (changed_since_preview). $keep lists the row keys whose unknown placeholders the
      * admin accepted one by one (it replaces the old single yes for every row).
@@ -259,7 +257,7 @@ class TemplateTransfer
         if (strlen($json) > self::MAX_BYTES) {
             return $none('too_large');
         }
-        // 2026-11-17 00:30 +03: Task M3.10 fix round 1 (M3), task 596. A leading UTF-8 BOM is dropped before
+        // A leading UTF-8 BOM is dropped before
         // decoding; the sha stays on the original bytes.
         if (strncmp($json, "\xEF\xBB\xBF", 3) === 0) {
             $json = substr($json, 3);

@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Orders/Coalescer.php
- * CREATED:   2026-11-16 18:40 +03
- * TASK:      596 (M3.8, B8, P3-69)
  * AUTHOR:    kwtSMS
  * WHAT:      Holds the customer (receiver C) SMS of one order that the same request produces (a shipment saved with a
  *            status change, two status changes, an edit plus a status) and, at the end of the request, hands back
@@ -35,7 +33,7 @@ class Coalescer
     /** @var callable|null */
     private $record;
 
-    /** @var int 2026-11-16 21:30 +03: Task M3.8 fix round 1 M1, task 596. Held orders that trigger an early flush. */
+    /** @var int M1. Held orders that trigger an early flush. */
     private $cap;
 
     /** @var array<int,array<int,array{event_id:string,phones:array,text:string,context:array,actor:array}>> order id => entries */
@@ -51,13 +49,13 @@ class Coalescer
         $this->cap = max(1, $cap);
     }
 
-    /** 2026-11-16 21:30 +03: M3.8 fix round 1 M1, task 596. True when the held orders reached the cap: flush early. */
+    /** M3.8 M1. True when the held orders reached the cap: flush early. */
     public function full(): bool
     {
         return count($this->held) >= $this->cap;
     }
 
-    /** 2026-11-16 21:30 +03: M3.8 fix round 1 M2, task 596. Held SMS count (all orders), for the flush log line. */
+    /** M3.8 M2. Held SMS count (all orders), for the flush log line. */
     public function count(): int
     {
         $n = 0;
@@ -95,7 +93,7 @@ class Coalescer
         array $actor = []
     ): void {
         $this->held[$order_id][] = [
-            // 2026-11-16 21:30 +03: M3.8 fix round 1 I2, task 596. The actor of THIS SMS: its winner sends in its mode.
+            // M3.8 I2. The actor of THIS SMS: its winner sends in its mode.
             'actor' => $actor,
             'event_id' => $event_id,
             'phones' => $phones,
@@ -123,7 +121,7 @@ class Coalescer
                     $win = $i;
                 }
             }
-            // 2026-11-16 21:30 +03: M3.8 fix round 1 M3 (coordinator ruling), task 596. Shipment SMS are never
+            // M3.8 M3. Shipment SMS are never
             // coalesced with each other (different tracking numbers): every shipment of the order wins; a status
             // or edit text still loses to a shipment.
             $all_ship = self::rank($entries[$win]['event_id']) === 3;

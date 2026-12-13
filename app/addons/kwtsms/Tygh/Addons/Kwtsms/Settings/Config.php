@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Settings/Config.php
- * CREATED:   2026-10-20 21:45 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The add-on's typed settings (one getter per PRD 9 setting) and the only code that writes them:
  *            save($mode, $values) writes the keys that mode may write, each validated and cast, and returns
@@ -15,13 +13,13 @@
  *            stored as fn_encrypt_text('kwtsms1:' . $password) and password() requires that prefix after
  *            decrypting, so a changed crypt key (or a tampered value) reads as "log in again", never as a
  *            wrong password sent to the gateway.
- * USAGE:     $config = new Config(new CsCartSettingsBackend(), $gatewayState);   (wired in Task 1.6)
+ * USAGE:     $config = new Config(new CsCartSettingsBackend(), $gatewayState);
  *            $config->capRecipientHour();                                   // int, default 5
  *            $rejected = $config->save('save_settings', $_REQUEST['kwtsms_settings']);   // e.g. ['sender_id']
  *            $config->save('login', ['api_username' => $u, 'api_password' => $p]);       // both or neither
  *            $key = $config->regenerateCronKey();
  *            Modes and their keys: Config::MODE_KEYS. Defaults (equal to addon.xml): Config::defaults().
- *            2026-10-20 21:45 +03, decisions beyond the brief: mode "logout" (PRD 6.1 Disconnect) may only
+ *            decisions beyond the brief: mode "logout" (PRD 6.1 Disconnect) may only
  *            clear api_username, api_password, sender_id and set enabled to N; credentialsState() reports
  *            none / ok / relogin_required; limits of the numeric keys are listed in SPECS.
  * DEPENDS:   Settings\SettingsBackendInterface, Gateway\GatewayState, Sms\PhoneNormalizer (country list),
@@ -36,8 +34,7 @@ use Tygh\Addons\Kwtsms\Sms\PhoneNormalizer;
 
 class Config implements ConfigInterface
 {
-    // 2026-10-21 03:19 +03: safeMessage() for the reason of a refused write (no query, no value), Task 1.10 fix
-    // round 1 item 14 (carry from Task 1.4), task 596.
+    // safeMessage() for the reason of a refused write (no query, no value) fix
     use ReportsFailures;
 
     /** Prepended to the password before encryption and required after decryption. */
@@ -82,11 +79,10 @@ class Config implements ConfigInterface
         'retention_debug_days' => '30',
         'cron_url_enabled' => 'N',
         'cron_key' => '',
-        // 2026-10-22 13:15 +03: recipients one vendor may SMS per calendar month (P2-6); equals addon.xml,
-        // Task A1, task 596.
+        // recipients one vendor may SMS per calendar month; equals addon.xml,
         'vendor_monthly_quota' => '100',
-        // 2026-10-23 15:12 +03: the phone and SMS-code settings of 1.2.0 (P3 data model); equals addon.xml. Every
-        // feature switch is N: nothing turns on by itself. Task M1.1a, task 596.
+        // the phone and SMS-code settings of 1.2.0 (P3 data model); equals addon.xml. Every
+        // feature switch is N: nothing turns on by itself.
         'phone_country_check' => 'N',
         'phone_unique' => 'N',
         'register_code' => 'N',
@@ -99,16 +95,16 @@ class Config implements ConfigInterface
         'otp_phone_fail_ceiling' => '20',
         'otp_resend_waits' => '60,120,300',
         'otp_unreachable' => 'pause',
-        // 2026-10-24 23:49 +03: Task M1.8a (P3-35, kwtsms.com test checklist 6B), task 596. 20 -> 5 and 100 -> 20: a
+        // 20 -> 5 and 100 -> 20: a
         // block after 3 to 5 different numbers from one device. Existing stores keep the values they saved. Equals
         // addon.xml.
         'cap_ip_hour' => '5',
         'cap_ip_day' => '20',
-        // 2026-10-24 23:49 +03: Task M1.8a (P3-34), task 596. At most 5 code SMS to one phone per hour, all IPs.
+        // At most 5 code SMS to one phone per hour, all IPs.
         'cap_phone_hour' => '5',
         'cap_ip_verify_hour' => '30',
         'cap_store_hour' => '0',
-        // 2026-10-29 20:06 +03: Task 596 (branch review I2a, ruling P3-R15). Code SMS per store and day, checked
+        // Code SMS per store and day, checked
         // before cap_store_day.
         'cap_code_day' => '300',
         'captcha_after_ip' => '3',
@@ -118,7 +114,7 @@ class Config implements ConfigInterface
         'turnstile_enabled' => 'N',
         'turnstile_site_key' => '',
         'turnstile_secret' => '',
-        // 2026-11-04 18:19 +03: Task M2.0 (1.3.0 data model), task 596. Sign-in and security: every feature OFF. Equals
+        // (1.3.0 data model). Sign-in and security: every feature OFF. Equals
         // addon.xml.
         'login_code' => 'N',
         'twofa_customers' => 'off',
@@ -131,7 +127,7 @@ class Config implements ConfigInterface
         'vendor_phone_self_verify' => 'N',
         'fail_spike_alert' => 'N',
         'fail_spike_threshold' => '10',
-        // 2026-11-12 02:02 +03: task 596 M3.0 (PLAN-1.4.0 "Data model"). The four 1.4.0 settings, every feature OFF;
+        // M3.0 (PLAN-1.4.0 "Data model"). The four 1.4.0 settings, every feature OFF;
         // the task that builds each feature adds its Settings field and its MODE_KEYS entry. Equals addon.xml.
         'bis_max_recipients' => '500',
         'coalesce_customer_sms' => 'N',
@@ -140,17 +136,17 @@ class Config implements ConfigInterface
     ];
 
     /**
-     * 2026-10-23 15:12 +03: the storage_data key of the phone index backfill state (P3-31). Named here so the
-     * uninstall list of addon.xml and its parity test stay exact from 1.2.0 on; the backfill (Task M1.6) reads and
-     * writes it. Task M1.1a, task 596.
+     * the storage_data key of the phone index backfill state. Named here so the
+     * uninstall list of addon.xml and its parity test stay exact from 1.2.0 on; the backfill reads and
+     * writes it.
      */
     public const KEY_PHONE_INDEX_STATE = 'kwtsms_phone_index_state';
 
     /**
      * Which keys each save mode may write, in the order they are validated and written. enabled comes
      * last so that a sender_id saved in the same request counts when "configured" is checked.
-     * 2026-10-20 22:18 +03: no mode names cron_key. The key is written by regenerateCronKey() alone, so a caller
-     * can never choose one (Task 1.4 fix round 1, task 596).
+     * no mode names cron_key. The key is written by regenerateCronKey() alone, so a caller
+     * can never choose one.
      *
      * @var array<string, string[]>
      */
@@ -163,17 +159,17 @@ class Config implements ConfigInterface
             'mve_customer_new_order', 'mve_admin_new_order', 'mve_customer_status_scope', 'mve_vendor_triggered_sms',
             'log_level', 'retention_messages_days', 'retention_attempts_days', 'retention_debug_days',
             'cron_url_enabled',
-            // 2026-11-06 22:06 +03: Task M2.11 (P3-41, P3-57), task 596. The send-failure spike alert: next to the low
+            // The send-failure spike alert: next to the low
             // balance alert in the Settings form.
             'fail_spike_alert', 'fail_spike_threshold',
-            // 2026-11-14 09:37 +03: Task M3.3 (P3-65), task 596. The back-in-stock fan-out cap (1..500).
+            // The back-in-stock fan-out cap (1.500).
             'bis_max_recipients',
-            // 2026-11-15 20:55 +03: Task M3.18 (G2, P3-75), task 596. The vendor Sender ID switch.
+            // The vendor Sender ID switch.
             'vendor_sender_ids',
-            // 2026-11-17 00:05 +03: Task M3.8 fix round 1 (controller note), task 596. The same-order customer SMS
+            // (controller note). The same-order customer SMS
             // switch: without this key save_settings dropped it and the Settings form never stored it.
             'coalesce_customer_sms',
-            // 2026-11-16 23:59 +03: Task M3.21 (G9, P3-79), task 596. Ask a customer without a phone to add one.
+            // Ask a customer without a phone to add one.
             'missing_phone_prompt',
             'enabled',
         ],
@@ -183,49 +179,49 @@ class Config implements ConfigInterface
         'update_integrations' => [
             'mve_customer_new_order', 'mve_admin_new_order', 'mve_customer_status_scope', 'mve_vendor_triggered_sms',
         ],
-        // 2026-10-22 22:22 +03: Task A8 (SafatMall F4, P2-6), task 596. The Vendor SMS page writes the monthly quota.
+        // The Vendor SMS page writes the monthly quota.
         'update_vendor_quotas' => ['vendor_monthly_quota'],
-        // 2026-10-23 15:12 +03: Task M1.1a (P3-23), task 596. The "Phone and codes" section of Settings. Only the
+        // The "Phone and codes" section of Settings. Only the
         // keys listed here are writable; each later task of Milestone 1 adds the keys of its own fields. The Turnstile
         // secret is first because the save rule for an empty post (keep the stored secret) is part of this task.
-        // 2026-10-23 19:56 +03: Task M1.2 (P3-6, P3-7, P3-26), task 596. The per-IP request limits, the store hourly
+        // The per-IP request limits, the store hourly
         // cap and the trusted proxy list.
-        // 2026-10-23 21:32 +03: Task M1.3 (P3-2, P3-3, P3-29), task 596. The code lifetime, the wrong-attempt limits,
+        // The code lifetime, the wrong-attempt limits,
         // the resend waits and the per-IP verify limit.
-        // 2026-10-24 12:38 +03: Task M1.4 (P3-13), task 596. otp_unreachable: pause or continue when codes cannot be
+        // otp_unreachable: pause or continue when codes cannot be
         // sent.
-        // 2026-10-24 15:28 +03: Task M1.5 (C3, P3-15), task 596. phone_country_check: the server-side phone rule
+        // phone_country_check: the server-side phone rule
         // switch.
-        // 2026-10-24 17:14 +03: Task M1.6 (C4, P3-31), task 596. phone_unique: one account per phone (starts after the
+        // phone_unique: one account per phone (starts after the
         // phone index is built).
-        // 2026-10-24 21:10 +03: Task M1.7b (PRD 6.15), task 596. turnstile_enabled and turnstile_site_key: the other
+        // (PRD 6.15). turnstile_enabled and turnstile_site_key: the other
         // two fields of the "CAPTCHA (Cloudflare Turnstile)" section.
         'update_codes' => [
             'turnstile_enabled', 'turnstile_site_key', 'turnstile_secret', 'cap_ip_hour', 'cap_ip_day',
             'cap_store_hour', 'cap_code_day', 'trusted_proxies',
             'otp_expiry_seconds', 'otp_max_attempts', 'otp_lockout_seconds', 'otp_phone_fail_ceiling',
             'otp_resend_waits', 'cap_ip_verify_hour', 'otp_unreachable', 'phone_country_check', 'phone_unique',
-            // 2026-10-24 23:49 +03: Task M1.8a (P3-34, SafatMall E2), task 596. The per-phone request cap and the three
+            // The per-phone request cap and the three
             // thresholds after which the code request needs a CAPTCHA token.
             'cap_phone_hour', 'captcha_after_ip', 'captcha_after_subject', 'captcha_after_store',
-            // 2026-10-28 11:07 +03: Task M1.10a (SafatMall B1, P3-28), task 596. The registration code and the
+            // The registration code and the
             // mandatory phone.
             'register_code', 'register_phone_required',
-            // 2026-10-28 20:27 +03: Task M1.10b (SafatMall B5, P3-17), task 596. The phone change code and the
+            // The phone change code and the
             // notice to the old number.
             'phone_change_code', 'phone_change_notice',
-            // 2026-11-04 19:15 +03: Task M2.1 (SafatMall B2), task 596. Sign-in with a phone and an SMS code.
+            // Sign-in with a phone and an SMS code.
             'login_code',
-            // 2026-11-04 22:49 +03: Task M2.2a (SafatMall B3, P3-48), task 596. The three two-step sign-in switches.
+            // The three two-step sign-in switches.
             'twofa_customers', 'twofa_vendors', 'twofa_admins',
-            // 2026-11-05 16:38 +03: Task M2.3 (SafatMall B4), task 596. Recovery by an SMS code.
+            // Recovery by an SMS code.
             'recover_code',
-            // 2026-11-05 20:57 +03: Task M2.4 (SafatMall B6, P3-54), task 596. The SMS code before an order and the
+            // The SMS code before an order and the
             // cash on delivery payments.
             'checkout_code', 'checkout_cod_payment_ids',
-            // 2026-11-06 07:36 +03: Task M2.5 (SafatMall C2, P3-55), task 596. The storefront country selector.
+            // The storefront country selector.
             'phone_country_selector',
-            // 2026-11-06 18:30 +03: Task M2.6 (SafatMall F4, P3-56), task 596. Vendors confirm their SMS number with a
+            // Vendors confirm their SMS number with a
             // code (Multi-Vendor).
             'vendor_phone_self_verify',
         ],
@@ -266,11 +262,10 @@ class Config implements ConfigInterface
         'retention_messages_days' => ['int', 0, 3650],
         'retention_attempts_days' => ['int', 0, 3650],
         'retention_debug_days' => ['int', 0, 3650],
-        // 2026-10-22 13:15 +03: 0 = vendor SMS off; no save mode names it until the Vendor SMS page (Task A8),
-        // Task A1, task 596.
+        // 0 = vendor SMS off; no save mode names it until the Vendor SMS page,
         'vendor_monthly_quota' => ['int', 0, 100000],
         'cron_url_enabled' => ['flag'],
-        // 2026-10-23 15:12 +03: Task M1.1a, task 596. Ranges of the 1.2.0 settings (P3 data model). The three
+        // Ranges of the 1.2.0 settings (P3 data model). The three
         // captcha_after_* ranges are mine (the plan gives defaults only): 1 up to 1000 per IP and subject, 100000 for
         // the store window. 'waits' = 1 to 5 whole numbers (min, max, count) that never decrease; 'proxies' = a list
         // of IPs or CIDR blocks; 'sitekey' = the public Turnstile site key.
@@ -288,17 +283,17 @@ class Config implements ConfigInterface
         'otp_unreachable' => ['enum', ['pause', 'continue']],
         'cap_ip_hour' => ['int', 1, 10000],
         'cap_ip_day' => ['int', 1, 10000],
-        'cap_phone_hour' => ['int', 1, 100], // 2026-10-24 23:49 +03: Task M1.8a (P3-34), task 596
+        'cap_phone_hour' => ['int', 1, 100],
         'cap_ip_verify_hour' => ['int', 5, 10000],
         'cap_store_hour' => ['int', 0, 100000],
-        'cap_code_day' => ['int', 1, 1000000], // 2026-10-29 20:06 +03: Task 596 (I2a, P3-R15)
+        'cap_code_day' => ['int', 1, 1000000],
         'captcha_after_ip' => ['int', 1, 1000],
         'captcha_after_subject' => ['int', 1, 1000],
         'captcha_after_store' => ['int', 1, 100000],
         'trusted_proxies' => ['proxies'],
         'turnstile_enabled' => ['flag'],
         'turnstile_site_key' => ['sitekey'],
-        // 2026-11-04 18:19 +03: Task M2.0 (1.3.0 data model, P3-48, P3-54, P3-57), task 596. No save mode names these
+        // No save mode names these
         // keys yet: each feature task adds its key to MODE_KEYS['update_codes']. The 2FA switch values are P3-48
         // (customers have no "required", Open 4); 'paymentids' = a comma list of positive whole numbers.
         'login_code' => ['flag'],
@@ -312,7 +307,7 @@ class Config implements ConfigInterface
         'vendor_phone_self_verify' => ['flag'],
         'fail_spike_alert' => ['flag'],
         'fail_spike_threshold' => ['int', 1, 10000],
-        // 2026-11-12 02:02 +03: task 596 M3.0. The 1.4.0 settings (validated on save once a mode names them).
+        // M3.0. The 1.4.0 settings (validated on save once a mode names them).
         'bis_max_recipients' => ['int', 1, self::BIS_MAX_RECIPIENTS_CAP],
         'coalesce_customer_sms' => ['flag'],
         'vendor_sender_ids' => ['flag'],
@@ -320,13 +315,13 @@ class Config implements ConfigInterface
     ];
 
     /**
-     * 2026-11-12 02:02 +03: task 596 M3.0 (P3-65). The hard cap of one back-in-stock fan-out, below the kwtSMS queue
+     * M3.0. The hard cap of one back-in-stock fan-out, below the kwtSMS queue
      * limit of 1,000 messages: a stored value above it reads as the cap.
      */
     public const BIS_MAX_RECIPIENTS_CAP = 500;
 
     private const TIME_PATTERN = '/^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/D';
-    /** 2026-10-23 17:13 +03: the one site key pattern, read and write side (fix round 1, I1, task 596). */
+    /** the one site key pattern, read and write side. */
     private const SITE_KEY_PATTERN = '/^[0-9A-Za-z_\-]{1,100}$/D';
     private const USERNAME_PATTERN = '/^[\x21-\x7E]{1,100}$/D';
     private const MAX_PASSWORD_LENGTH = 200;
@@ -347,8 +342,7 @@ class Config implements ConfigInterface
 
     /**
      * @var array<string, string> key => why the settings store refused the last write of it (class, safe message,
-     *                            file:line; never the value). 2026-10-21 03:19 +03: added, Task 1.10 fix round 1
-     *                            item 14, task 596.
+     *                            file:line; never the value). added
      */
     private $write_errors = [];
 
@@ -372,7 +366,7 @@ class Config implements ConfigInterface
     }
 
     /**
-     * 2026-10-23 17:16 +03: fix round 1, finding M7, task 596. The one rule for "this posted secret field is empty,
+     * The one rule for "this posted secret field is empty,
      * keep the stored secret": a string that is empty after trim(). Config::save() and SettingsPage::saveCodes()
      * both call it, so they cannot disagree about what was saved.
      *
@@ -457,8 +451,8 @@ class Config implements ConfigInterface
 
     public function password(): string
     {
-        // 2026-10-23 15:12 +03: the decrypt-and-check-prefix steps moved to prefixedSecret(), shared with
-        // turnstileSecret() (Task M1.1a, task 596). Behaviour unchanged.
+        // the decrypt-and-check-prefix steps moved to prefixedSecret(), shared with
+        // turnstileSecret(). Behaviour unchanged.
         return $this->prefixedSecret('api_password');
     }
 
@@ -546,9 +540,9 @@ class Config implements ConfigInterface
     }
 
     /**
-     * 2026-10-22 13:15 +03: monthly recipient quota per vendor (P2-6). 100 when the setting object is absent (an
+     * monthly recipient quota per vendor. 100 when the setting object is absent (an
      * upgrade that has not created it yet) or holds anything but a whole number from 0 to 100000; 0 is a real value
-     * (vendor SMS off). Task A1, task 596.
+     * (vendor SMS off).
      */
     public function vendorMonthlyQuota(): int
     {
@@ -587,8 +581,8 @@ class Config implements ConfigInterface
         return preg_match('/^[0-9a-f]{32}$/D', $key) === 1 ? $key : '';
     }
 
-    // ------------------------------------------------------------------ phone and codes (2026-10-23 15:12 +03,
-    // Task M1.1a, task 596). A stored value that is out of range or malformed reads as the default.
+    // ------------------------------------------------------------------ phone and codes
+    // ). A stored value that is out of range or malformed reads as the default.
 
     public function phoneCountryCheck(): bool
     {
@@ -660,7 +654,7 @@ class Config implements ConfigInterface
         return $this->number('cap_ip_day');
     }
 
-    // 2026-10-24 23:49 +03: Task M1.8a (P3-34), task 596. Code SMS to one phone per hour (all IPs, all purposes).
+    // Code SMS to one phone per hour (all IPs, all purposes).
     public function capPhoneHour(): int
     {
         return $this->number('cap_phone_hour');
@@ -676,7 +670,7 @@ class Config implements ConfigInterface
         return $this->number('cap_store_hour');
     }
 
-    // 2026-10-29 20:06 +03: Task 596 (branch review I2a, ruling P3-R15). Code SMS the whole store may send per day
+    // Code SMS the whole store may send per day
     // (default 300).
     public function capCodeDay(): int
     {
@@ -700,13 +694,12 @@ class Config implements ConfigInterface
 
     public function trustedProxies(): array
     {
-        // 2026-10-23 17:13 +03: the split and the valid-entry filter are proxyEntries(), shared with normalize()
-        // (fix round 1, finding I1, Task M1.1a, task 596).
+        // the split and the valid-entry filter are proxyEntries(), shared with normalize()
         return array_values(array_filter($this->proxyEntries($this->raw('trusted_proxies')), [$this, 'isIpOrCidr']));
     }
 
     /**
-     * 2026-10-23 17:13 +03: fix round 1, I1, task 596. The unique entries of a proxy list split on commas, semicolons
+     * The unique entries of a proxy list split on commas, semicolons
      * and white space, valid or not.
      *
      * @return string[]
@@ -735,8 +728,8 @@ class Config implements ConfigInterface
         return $this->prefixedSecret('turnstile_secret');
     }
 
-    // ------------------------------------------------------------------ sign-in and security (2026-11-04 18:19 +03,
-    // Task M2.0, task 596). A stored value that is out of range or malformed reads as the default (OFF).
+    // ------------------------------------------------------------------ sign-in and security
+    // ). A stored value that is out of range or malformed reads as the default (OFF).
 
     public function loginCode(): bool
     {
@@ -802,7 +795,7 @@ class Config implements ConfigInterface
     }
 
     /**
-     * 2026-11-12 02:02 +03: task 596 M3.0 (P3-65). 1..500; a value above 500 reads as 500 (the cap is never exceeded),
+     * M3.0. 1.500; a value above 500 reads as 500 (the cap is never exceeded),
      * 0, a negative, a non-number or a value longer than 9 digits reads as the default 500.
      */
     public function bisMaxRecipients(): int
@@ -815,19 +808,19 @@ class Config implements ConfigInterface
         return (int) self::DEFAULTS['bis_max_recipients'];
     }
 
-    /** 2026-11-12 02:02 +03: task 596 M3.0 (B8, M3.8 builds it). */
+    /** M3.0 (B8, M3.8 builds it). */
     public function coalesceCustomerSms(): bool
     {
         return $this->flag('coalesce_customer_sms');
     }
 
-    /** 2026-11-12 02:02 +03: task 596 M3.0 (G2, M3.18 builds it). */
+    /** M3.0 (G2, M3.18 builds it). */
     public function vendorSenderIds(): bool
     {
         return $this->flag('vendor_sender_ids');
     }
 
-    /** 2026-11-12 02:02 +03: task 596 M3.0 (G9, M3.21 builds it). */
+    /** M3.0 (G9, M3.21 builds it). */
     public function missingPhonePrompt(): bool
     {
         return $this->flag('missing_phone_prompt');
@@ -874,7 +867,7 @@ class Config implements ConfigInterface
                 if (!array_key_exists($key, $values)) {
                     continue;
                 }
-                // 2026-10-23 15:12 +03: Task M1.1a, task 596. The Turnstile secret key is stored like the API password
+                // The Turnstile secret key is stored like the API password
                 // (prefix kwtsms1:, encrypted). The settings form never shows it, so an empty post means "keep the
                 // stored one" (not a write and not a rejection); only a new non-empty value replaces it.
                 if ($mode === 'update_codes' && $key === 'turnstile_secret') {
@@ -887,8 +880,8 @@ class Config implements ConfigInterface
                         ? $this->normalizeClear($key, $values[$key])
                         : $this->normalize($key, $values[$key]);
                 }
-                // 2026-10-20 22:26 +03: enabled = Y is refused when the same request empties the sender or asks
-                // for one that was refused or could not be saved, task 596 (Task 1.4 fix round 1).
+                // enabled = Y is refused when the same request empties the sender or asks
+                // for one that was refused or could not be saved.
                 if (
                     $key === 'enabled'
                     && $stored === 'Y'
@@ -901,17 +894,17 @@ class Config implements ConfigInterface
                     $failed[$key] = true;
                     continue;
                 }
-                // 2026-10-22 14:53 +03: the global Sender ID before this write, for the ban below. Task A2, task 596.
+                // the global Sender ID before this write, for the ban below.
                 $previous_sender = $key === 'sender_id' ? $this->senderId() : '';
-                // 2026-10-20 22:16 +03: a write the backend refuses is a rejected key, not a saved one, task 596.
+                // a write the backend refuses is a rejected key, not a saved one.
                 if (!$this->tryWrite($key, $stored)) {
                     $failed[$key] = true;
                     continue;
                 }
-                // 2026-10-21 01:58 +03: the ERR008 ban lasts only until another Sender ID (or none) is saved
-                // (PRD 6.1), so saving a different value forgets it, Task 1.7 fix round 1 item 3, task 596.
-                // 2026-10-22 14:53 +03: clears only the ban of the Sender ID that was replaced; a storefront
-                // Sender ID's ban stays (per-sender map), task A2, task 596.
+                // the ERR008 ban lasts only until another Sender ID (or none) is saved
+                // (PRD 6.1), so saving a different value forgets it.
+                // clears only the ban of the Sender ID that was replaced; a storefront
+                // Sender ID's ban stays (per-sender map).
                 if ($key === 'sender_id' && $stored !== $previous_sender) {
                     $this->state->clearSenderBan($previous_sender);
                 }
@@ -924,7 +917,7 @@ class Config implements ConfigInterface
     }
 
     /**
-     * 2026-10-20 22:18 +03: writes the new key straight to the backend (task 596). The backend throws a
+     * writes the new key straight to the backend. The backend throws a
      * RuntimeException that names the key only when it cannot save it; the old key stays.
      */
     public function regenerateCronKey(): string
@@ -962,7 +955,7 @@ class Config implements ConfigInterface
             return;
         }
 
-        // 2026-10-20 22:16 +03: a refused write leaves the old pair, task 596. The username goes first; when the
+        // a refused write leaves the old pair. The username goes first; when the
         // password then fails, the old username is put back so the pair never mixes old and new.
         $old_username = $this->backend->read('api_username');
         if (!$this->tryWrite('api_username', $username)) {
@@ -987,9 +980,8 @@ class Config implements ConfigInterface
         try {
             $this->backend->write($key, $value);
         } catch (\Exception $e) {
-            // 2026-10-21 03:19 +03: the backend's reason is logged (one error_log line: key, class, message without
-            // any query or digit run, file:line; never the value) and kept for lastWriteError(), Task 1.10 fix round 1
-            // item 14 (carry from Task 1.4), task 596.
+            // the backend's reason is logged (one error_log line: key, class, message without
+            // any query or digit run, file:line; never the value) and kept for lastWriteError()
             $reason = get_class($e) . ': ' . $this->safeMessage($e->getMessage())
                 . ' in ' . basename($e->getFile()) . ':' . $e->getLine();
             $this->write_errors[$key] = $reason;
@@ -1003,7 +995,7 @@ class Config implements ConfigInterface
 
     /**
      * Why the settings store refused the last write of $key in this request, or null (it was not refused). Never
-     * holds the value. 2026-10-21 03:19 +03: added, Task 1.10 fix round 1 item 14, task 596.
+     * holds the value. added.
      */
     public function lastWriteError(string $key): ?string
     {
@@ -1053,7 +1045,7 @@ class Config implements ConfigInterface
             case 'codes':
                 $codes = $this->tokens($value, '/^[0-9]{1,4}$/D', true);
 
-                // 2026-10-20 22:26 +03: every code is a calling code of the phone rules table, task 596.
+                // every code is a calling code of the phone rules table.
                 return ($codes === null || $codes === [] || array_filter($codes, [$this, 'isCountryCode']) !== $codes)
                     ? null
                     : implode(',', $codes);
@@ -1069,7 +1061,7 @@ class Config implements ConfigInterface
                 $text = is_string($value) ? strtolower(trim($value)) : null;
 
                 return ($text !== null && preg_match('/^(?:[a-z]{2})?$/D', $text) === 1) ? $text : null;
-            // 2026-10-23 17:13 +03: fix round 1, finding I1 (Task M1.1a, task 596). The write side of the three list
+            // The write side of the three list
             // specs, on the same checks the getters use: parseWaits(), isIpOrCidr() and SITE_KEY_PATTERN.
             case 'waits':
                 $waits = is_string($value) ? $this->parseWaits(trim($value)) : null;
@@ -1083,7 +1075,7 @@ class Config implements ConfigInterface
 
                 // One invalid entry refuses the whole list (like the calling-code list); an empty list is allowed.
                 return array_filter($entries, [$this, 'isIpOrCidr']) === $entries ? implode("\n", $entries) : null;
-            // 2026-11-04 18:19 +03: Task M2.0 (P3-54), task 596. Payment ids: positive whole numbers; one bad entry
+            // Payment ids: positive whole numbers; one bad entry
             // refuses the whole list, an empty list is allowed.
             case 'paymentids':
                 $ids = $this->tokens($value, '/^[1-9][0-9]{0,9}$/D', false);
@@ -1161,7 +1153,7 @@ class Config implements ConfigInterface
      * Admin numbers: separated by commas, semicolons or line breaks; each one is checked by
      * PhoneNormalizer::validateInput() with the default country as hint (a local number gets the country code,
      * a landline or a malformed number is refused) and stored normalized, without repeats. One bad number
-     * refuses the whole list. 2026-10-20 22:26 +03, task 596 (Task 1.4 fix round 1).
+     * refuses the whole list.
      *
      * @param mixed $value
      */
@@ -1274,9 +1266,9 @@ class Config implements ConfigInterface
     // ------------------------------------------------------------------ helpers
 
     /**
-     * 2026-10-23 15:12 +03: the plain value of a secret stored as fn_encrypt_text('kwtsms1:' . $secret), or '' when
+     * the plain value of a secret stored as fn_encrypt_text('kwtsms1:' . $secret), or '' when
      * none is saved, it cannot be decrypted or it lacks the prefix (a changed crypt key or a tampered value reads as
-     * "not set", never as a wrong secret sent out). Shared by password() and turnstileSecret(), Task M1.1a, task 596.
+     * "not set", never as a wrong secret sent out). Shared by password() and turnstileSecret().
      */
     private function prefixedSecret(string $key): string
     {
@@ -1299,9 +1291,9 @@ class Config implements ConfigInterface
     }
 
     /**
-     * 2026-10-23 15:12 +03: "30,60,120" to [30, 60, 120] when it holds 1 to the allowed count whole numbers inside the
+     * "30,60,120" to [30, 60, 120] when it holds 1 to the allowed count whole numbers inside the
      * range of the otp_resend_waits spec that never decrease; null for anything else (empty item, text, sign, too
-     * many, out of range, decreasing). Task M1.1a, task 596.
+     * many, out of range, decreasing).
      *
      * @return int[]|null
      */

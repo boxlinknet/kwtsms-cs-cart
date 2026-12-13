@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Events/GiftCertificateSmsData.php
- * CREATED:   2026-11-14 13:26 +03
- * TASK:      596 M3.4
  * AUTHOR:    kwtSMS
  * WHAT:      The data_class of the gift_certificates.gift_certificate.status_changed.<status> and
  *            gift_certificates.gift_certificate.updated declarations (schemas/kwtsms/events.php), receiver C only.
@@ -14,7 +12,7 @@
  *            {currency} and {gc_status} (the name of the certificate status in the language of the SMS), and returns
  *            secret_values = [the generated code], so the code is masked in every stored copy even when a merchant
  *            types it into a text by hand.
- * WHY:       Task M3.4 (B4, P3-63). The core payload has the certificate row only; the purchaser is the customer of
+ * WHY: The core payload has the certificate row only; the purchaser is the customer of
  *            the order that bought it, not the e-mail recipient. The certificate code is a bearer secret: it is never a
  *            placeholder, a dedupe key or a path (EventDeclaration refuses gift_cert_code), and the sender, recipient
  *            and message of the certificate (typed by a customer) never become text.
@@ -103,8 +101,7 @@ final class GiftCertificateSmsData implements DeclaredSmsData, PayloadEnricher
         if (!is_scalar($id) || is_bool($id) || (int) $id <= 0) {
             throw new \RuntimeException('gift certificate payload without a certificate id');
         }
-        // 2026-11-14 15:41 +03: ruling B, a payload without the certificate code cannot be masked, so no SMS goes
-        // (the code is a secret and a merchant may have typed it into the text), task 596 M3.4 review.
+        // (the code is a secret and a merchant may have typed it into the text) M3.4 review.
         $code = $cert['gift_cert_code'] ?? null;
         if (!is_scalar($code) || is_bool($code) || trim((string) $code) === '') {
             throw new \RuntimeException('gift certificate payload without a certificate code');

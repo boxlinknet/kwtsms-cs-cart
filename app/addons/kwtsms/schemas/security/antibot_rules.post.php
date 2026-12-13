@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/schemas/security/antibot_rules.post.php
- * CREATED:   2026-10-24 23:05 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      While Turnstile is the active antibot driver, the core rule of auth.login always ends a request that
  *            failed the CAPTCHA with a redirect: to the posted redirect_url (a local address) or to auth.login_form.
@@ -25,7 +23,7 @@ try {
         $kwtsms_driver instanceof \Tygh\Addons\Kwtsms\Antibot\TurnstileDriver
         && isset($schema['auth']['login']['rewrite_controller_status'])
     ) {
-        // 2026-10-29 20:35 +03: Task 596 (4.20.1 hardening item 3, branch review M3). The location is a string computed
+        // The location is a string computed
         // here, not a Closure: core 4.21.2 calls a callable location, other versions may not.
         $schema['auth']['login']['rewrite_controller_status'] = [
             CONTROLLER_STATUS_REDIRECT,

@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Upgrade/PostRefresh.php
- * CREATED:   2026-11-04 14:44 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The content step of the REFRESH package (a store on 1.2.0 release candidate N takes the later 1.2.0 build;
  *            tools/build-upgrade-package.sh --from 1.2.0 --to 1.2.0 --from-ref v1.2.0-rc.1), run by
@@ -12,7 +10,7 @@
  *            wording (an edited one stays), (2) missing language variables are added (INSERT IGNORE), the originals
  *            are refreshed. It writes no setting, switch, template, credential, scenario tick or version, and it runs
  *            no migration.
- * WHY:       Task RC2-refresh. The Upgrade Center request has the OLD kwtsms classes loaded (func.php calls
+ * WHY: The Upgrade Center request has the OLD kwtsms classes loaded (func.php calls
  *            PostUpgrade::selfHeal() on the admin before_dispatch hook, which autoloads the old PostUpgrade), so a new
  *            version of PostUpgrade cannot take effect in that request, and the old one ticks the SMS code CAPTCHA
  *            scenario again. This is a NEW class name, autoloaded from the new files the package copied, so it is the

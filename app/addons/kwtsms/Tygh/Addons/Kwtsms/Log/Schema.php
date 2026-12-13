@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Log/Schema.php
- * CREATED:   2026-10-20 21:25 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The shape of the three log tables in one place: database table, primary key, every column with
  *            its type and limit, defaults, the columns a list may filter on, and the columns a list never
@@ -30,8 +28,8 @@ final class Schema
     private const INT = 4294967295;
     private const SMALL = 65535;
     private const TEXT = 65535;
-    // 2026-10-20 21:33 +03: the columns are mediumtext, but the raw request and response are capped at 64 KB
-    // (PRD 6.8: a proxy error page must not fill the table), task 596. 2026-10-20 22:23 +03: a text cut at this
+    // the columns are mediumtext, but the raw request and response are capped at 64 KB
+    // (PRD 6.8: a proxy error page must not fill the table). a text cut at this
     // size ends with " [truncated, N bytes]" (RowCleaner::cut), so the detail view can show the truncated flag.
     private const RAW = 65535;
 
@@ -115,8 +113,8 @@ final class Schema
                 'outcome' => ['s', 32],
                 'reason' => ['s', 255],
                 'ip' => ['sn', 45],
-                // 2026-10-21 03:12 +03: the test flag of the send, last column (Task 1.11: the Dashboard counts
-                // skipped and deferred attempts for live and test separately, PRD 6.9), task 596.
+                // the test flag of the send, last column (: the Dashboard counts
+                // skipped and deferred attempts for live and test separately, PRD 6.9).
                 'is_test' => ['s', 1],
             ],
             'defaults' => ['is_test' => 'N'],
@@ -222,8 +220,8 @@ final class Schema
     }
 
     /**
-     * 2026-10-21 05:44 +03: the columns the Logs page text filter searches with LIKE (PRD 6.8: only with a date range
-     * of at most 31 days and at least 3 characters; the caller enforces that rule), Task 1.14, task 596.
+     * the columns the Logs page text filter searches with LIKE (PRD 6.8: only with a date range
+     * of at most 31 days and at least 3 characters; the caller enforces that rule).
      *
      * @return string[]
      */
@@ -240,9 +238,8 @@ final class Schema
     }
 
     /**
-     * 2026-10-21 05:44 +03: the messages table has no phone column (recipients is a list in a text column), so its
+     * the messages table has no phone column (recipients is a list in a text column), so its
      * "phone" filter is answered through the attempts of the send (exact match on the indexed kwtsms_attempts.phone),
-     * Task 1.14, task 596.
      */
     public static function hasPhoneLookup(string $table): bool
     {
@@ -252,8 +249,8 @@ final class Schema
     /**
      * Accepts created_from, created_to, "order" (tables that have both order_id and parent_order_id) and
      * the equality columns of filters(); anything else is a programming error, not request data.
-     * 2026-10-21 05:44 +03: also "text" (a LIKE on textColumns(), every table) and "phone" on the messages table
-     * (hasPhoneLookup()), Task 1.14, task 596.
+     * also "text" (a LIKE on textColumns(), every table) and "phone" on the messages table
+     * (hasPhoneLookup()).
      *
      * @param array<string, mixed> $filters
      *

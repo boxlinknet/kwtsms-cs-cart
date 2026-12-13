@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Upgrade/Shipped130Terms.php
- * CREATED:   2026-11-17 07:50 +03
- * TASK:      596 M3.13 round 3
  * AUTHOR:    kwtSMS
  * WHAT:      The 1.3.0 text (EN and AR) of every language variable whose value 1.4.0 changed, except the two kept in
  *            PostUpgrade140::SHIPPED_1_3_0, keyed name => lang => text. Includes the Arabic rename to the kwtSMS

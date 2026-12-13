@@ -2,12 +2,10 @@
 
 /*
  * FILE:      upgrades/1.3.0/migrations/20261104190000_kwtsms_1_3_0.php
- * CREATED:   2026-11-04 18:18 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Phinx migration that takes a 1.2.0 install of the kwtSMS add-on to 1.3.0 (sign-in and security): creates
  *            kwtsms_twofa and kwtsms_backup_codes. DDL only.
- * WHY:       Milestone 2 (PRD 8, amended by Task M2.0). The Upgrade Center runs migrations BEFORE it copies the package
+ * WHY:       Milestone 2. The Upgrade Center runs migrations BEFORE it copies the package
  *            files (P2-R6), so this file must not need any 1.3.0 add-on code: the settings, the language variables and
  *            the version are set by scripts/post.php (PostUpgrade130::run()), which runs after the copy. The migration
  *            creates no row (no kwtsms_twofa row, ever, PRD 13), turns no feature on and holds nobody at login. The

@@ -2,12 +2,10 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Vendors/VendorQuota.php
- * CREATED:   2026-10-22 22:16 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The monthly SMS quota of a Multi-Vendor vendor: how many recipients its V messages may reach in a calendar
  *            month (store time zone), what it has used, and whether one more send fits.
- * WHY:       Phase 2 Task A8 (SafatMall F4, ruling P2-6): vendor SMS cost the marketplace credits, so each vendor has a
+ * WHY:       Phase 2: vendor SMS cost the marketplace credits, so each vendor has a
  *            monthly number of recipients: the setting vendor_monthly_quota (default 100), or a plan limit from
  *            ?:kwtsms_vendor_quotas when the vendor_plans add-on is active and the vendor's plan has a row; 0 = vendor
  *            SMS off. The quota is soft: sends already in flight are not counted (the message row is written when the
@@ -75,20 +73,20 @@ class VendorQuota
             return false;
         }
 
-        // 2026-10-23 05:50 +03: Task CA1-5 (A8 M1), task 596. The vendor's V rows waiting in the outbox count too
+        // The vendor's V rows waiting in the outbox count too
         // (pending, sending, held); a drained row passes its own outbox id and counts only the rows queued before it.
         $queued = $this->queuedRecipients($company_id, max(0, $before_outbox_id));
 
         return $this->used($company_id, $this->monthStart()) + $queued + max(0, $recipients) <= $limit;
     }
 
-    /** 2026-11-17 15:30 +03: FIX-A round 2, task 596. Customer events whose sends count against the vendor quota. */
+    /** Customer events whose sends count against the vendor quota. */
     public const COUNTED_CUSTOMER_EVENTS = [
         'product.back_in_stock', 'vendor_communication.message_received', 'vendor_communication.order_message_received',
     ];
 
     /**
-     * 2026-11-17 15:30 +03: FIX-A round 2, task 596. The LIKE terms (already quoted) that match the outbox context of
+     * The LIKE terms (already quoted) that match the outbox context of
      * COUNTED_CUSTOMER_EVENTS.
      */
     protected function countedEventLike(): string
@@ -102,7 +100,7 @@ class VendorQuota
     }
 
     /**
-     * 2026-11-17 15:12 +03: FIX-A (branch review 1.4.0 security I1), task 596. Recipients still free in this month's
+     * Recipients still free in this month's
      * limit (sent + waiting in the outbox counted); 0 for a limit of 0. The back-in-stock fan-out trims to it.
      */
     public function remaining(int $company_id): int
@@ -116,7 +114,7 @@ class VendorQuota
     }
 
     /**
-     * 2026-11-17 15:50 +03: FIX-A round 3, task 596. Recipients a customer fan-out may still use: only the
+     * Recipients a customer fan-out may still use: only the
      * non-reserved part of the monthly limit (limit * (100 - $reserve_percent) / 100, rounded down) minus what is used
      * (sent + waiting). The reserve stays for the order and public-form V texts.
      */
@@ -135,7 +133,7 @@ class VendorQuota
     }
 
     /**
-     * 2026-11-14 07:42 +03: Task M3.2 review I2 (b), task 596. True when the vendor has used (sent + waiting in the
+     * review I2 (b). True when the vendor has used (sent + waiting in the
      * outbox) at least $percent of its monthly limit, so a public-form V SMS leaves the rest to order and other V SMS.
      * A limit of 0 reads as reached.
      */
@@ -151,7 +149,7 @@ class VendorQuota
     }
 
     /**
-     * 2026-11-14 07:42 +03: Task M3.2 review I2 (c), task 596. The status of the vendor company (A active), '' when the
+     * review I2 (c). The status of the vendor company (A active), '' when the
      * row cannot be read (no such company, a failing query): the caller refuses that as platform_missing.
      */
     public function companyStatus(int $company_id): string
@@ -217,7 +215,7 @@ class VendorQuota
         return (string) \Tygh\Registry::get('addons.vendor_plans.status') === 'A';
     }
 
-    /** @return mixed 2026-11-14 07:42 +03: Task M3.2 review I2, task 596. companies.status, false when no row. */
+    /** @return mixed review I2. companies.status, false when no row. */
     protected function readCompanyStatus(int $company_id)
     {
         return db_get_field('SELECT status FROM ?:companies WHERE company_id = ?i', $company_id);
@@ -240,7 +238,7 @@ class VendorQuota
      */
     protected function sumRecipients(int $company_id, int $since, array $statuses): int
     {
-        // 2026-11-17 15:30 +03: FIX-A round 2, task 596. The vendor-owned customer texts (COUNTED_CUSTOMER_EVENTS)
+        // The vendor-owned customer texts (COUNTED_CUSTOMER_EVENTS)
         // use the same counter as the V rows.
         return (int) db_get_field(
             'SELECT COALESCE(SUM(recipient_count), 0) FROM ?:kwtsms_messages'
@@ -257,7 +255,7 @@ class VendorQuota
 
     /**
      * Recipients of the vendor's V rows that are still in the outbox (pending, sending or held); with
-     * $before_outbox_id > 0 only the rows with a smaller outbox id. 2026-10-23 05:50 +03: added, Task CA1-5, task 596.
+     * $before_outbox_id > 0 only the rows with a smaller outbox id. added.
      * The outbox keeps the company in its JSON context and only live rows are in the table, so the match is a LIKE
      * on the rows the status index already narrows.
      */
@@ -272,7 +270,7 @@ class VendorQuota
             $before_outbox_id,
             '%"receiver":"V"%',
             '%"receiver":"C"%',
-            // 2026-11-17 15:30 +03: FIX-A round 2, task 596. The waiting vendor-owned customer texts count too.
+            // The waiting vendor-owned customer texts count too.
             $this->countedEventLike(),
             '%"company_id":' . $company_id . ',%',
             '%"company_id":' . $company_id . '}%'

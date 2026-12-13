@@ -1,7 +1,5 @@
 {*
 FILE:      design/backend/templates/addons/kwtsms/views/kwtsms/help.tpl
-CREATED:   2026-10-21 04:43 +03
-TASK:      596
 AUTHOR:    kwtSMS
 WHAT:      The kwtSMS Help page (English and Arabic through language variables): what the add-on does, the kwtSMS account and
            Sender ID, the setup steps, the go-live checklist, SMS switches and Notify boxes, placeholders, what an SMS costs,
@@ -17,20 +15,19 @@ USAGE:     Rendered by kwtsms.help (controllers/backend/kwtsms.php) with $kwtsms
            $kwtsms_nav = Admin\Navigation::sections().
 DEPENDS:   components/{navigation,help_page_link,help_ext_link}.tpl, help.less, kwtsms.help.* and kwtsms.nav.* language
            variables.
-CHANGED:   2026-10-29 04:23 +03: Task M1.12, task 596. Release 1.2.0: sections SMS codes, phone numbers, limits and proxies,
            CAPTCHA for codes, when the store can't send SMS and upgrading; lines on the opt-out box and on test mode with codes;
            the go-live line for the CAPTCHA provider.
-           2026-11-07 02:46 +03: Task M2.7 (1.3.0), task 596. Sections: sign-in and recovery by code, two-step sign-in (with
+           (1.3.0). Sections: sign-in and recovery by code, two-step sign-in (with
            the break-glass commands), the code before an order, country selector, vendor phone confirmation (Multi-Vendor),
            send failure alert.
 *}
-{* 2026-10-23 13:16 +03: final review A, Important 2, task 596. Every value in a __() placeholder array now passes |fn_html_escape (values that never had a modifier too); tests/Unit/TemplateEscapeTest enforces it. *}
-{* 2026-10-23 10:00 +03: Task A14 fix, task 596. The core Smarty runs with escape_html on and DROPS |escape:"html" inside an expression (a __() placeholder
+{* Every value in a __() placeholder array now passes |fn_html_escape (values that never had a modifier too); tests/Unit/TemplateEscapeTest enforces it. *}
+{* The core Smarty runs with escape_html on and DROPS |escape:"html" inside an expression (a __() placeholder
    array, a backtick interpolation): the value stayed raw. A storefront name printed raw in the Settings aria-label and the Templates hint
    (stored XSS, tests/Store/A14XssStoreTest). Every value placed into a __() placeholder now goes through |fn_html_escape, which escapes
    < > & and both quotes (tests/Unit/TemplateEscapeTest keeps the dropped modifier out). *}
 {$h = $kwtsms_help}
-{* 2026-10-23 04:23 +03: Task A13, task 596: the topic list comes from HelpPage::viewData() (vendors only in Multi-Vendor). *}
+{* the topic list comes from HelpPage::viewData() (vendors only in Multi-Vendor). *}
 {$topics = $h.topics}
 {capture name="mainbox"}
 <div class="kwtsms-page kwtsms-help" id="kwtsms_help_page">
@@ -62,7 +59,6 @@ CHANGED:   2026-10-29 04:23 +03: Task M1.12, task 596. Release 1.2.0: sections S
                     <li>{__("kwtsms.help.overview.li4")}</li>
                 </ul>
                 <p>{__("kwtsms.help.overview.p2")}</p>
-                {* 2026-10-22 23:56 +03: Task A8 fix round 1 (M8), task 596 *}
                 <p>{__("kwtsms.help.overview.p3")}</p>
             </section>
 
@@ -113,7 +109,7 @@ CHANGED:   2026-10-29 04:23 +03: Task M1.12, task 596. Release 1.2.0: sections S
                     <li>{__("kwtsms.help.golive.g4")} {include file="addons/kwtsms/views/kwtsms/components/help_page_link.tpl" mode="settings" anchor="kwtsms_general" pages=$h.pages}</li>
                     <li>{__("kwtsms.help.golive.g5")} {include file="addons/kwtsms/views/kwtsms/components/help_page_link.tpl" mode="dashboard" pages=$h.pages}</li>
                     <li>{__("kwtsms.help.golive.g6")} {include file="addons/kwtsms/views/kwtsms/components/help_page_link.tpl" mode="integrations" pages=$h.pages}</li>
-                    {* 2026-10-29 04:14 +03: Task M1.12, task 596. The CAPTCHA line for SMS codes. *}
+                    {* The CAPTCHA line for SMS codes. *}
                     <li>{__("kwtsms.help.golive.g7")} {include file="addons/kwtsms/views/kwtsms/components/help_page_link.tpl" mode="settings" anchor="kwtsms_turnstile" pages=$h.pages}</li>
                 </ul>
             </section>
@@ -129,15 +125,13 @@ CHANGED:   2026-10-29 04:23 +03: Task M1.12, task 596. Release 1.2.0: sections S
                 </ol>
                 <p>{__("kwtsms.help.switches.p1")}</p>
                 <p>{__("kwtsms.help.switches.p2")} {include file="addons/kwtsms/views/kwtsms/components/help_page_link.tpl" mode="admin_alerts" pages=$h.pages}</p>
-                {* 2026-10-22 20:28 +03: Task A6 fix round 1 (P2-R12), task 596. *}
                 <p>{__("kwtsms.help.switches.p3")}</p>
-                {* 2026-10-23 04:23 +03: Task A13, task 596 *}
                 <p>{__("kwtsms.help.switches.p4")}</p>
-                {* 2026-10-24 23:02 +03: Task M1.7b fix round 1 (ruling P3-R9), task 596. The Turnstile login rule. *}
+                {* The Turnstile login rule. *}
                 <p>{__("kwtsms.help.switches.p5")}</p>
             </section>
 
-            {* ---- storefronts (2026-10-23 04:23 +03: Task A13, task 596) -------------------------------------- *}
+            {* ---- storefronts -------------------------------------- *}
             <section class="kwtsms-section kwtsms-help__section" id="kwtsms_help_storefronts" aria-labelledby="kwtsms_help_storefronts_title">
                 <h4 class="subheader" id="kwtsms_help_storefronts_title">{__("kwtsms.help.storefronts.title")}</h4>
                 <p>{__("kwtsms.help.storefronts.p1")} {include file="addons/kwtsms/views/kwtsms/components/help_page_link.tpl" mode="settings" pages=$h.pages} {include file="addons/kwtsms/views/kwtsms/components/help_page_link.tpl" mode="templates" pages=$h.pages}</p>
@@ -157,7 +151,7 @@ CHANGED:   2026-10-29 04:23 +03: Task M1.12, task 596. Release 1.2.0: sections S
             </section>
             {/if}
 
-            {* ---- 2026-10-29 04:14 +03: Task M1.12, task 596. The 1.2.0 sections: SMS codes, phones, limits, CAPTCHA, when SMS cannot be sent. ---- *}
+            {* ----. The 1.2.0 sections: SMS codes, phones, limits, CAPTCHA, when SMS cannot be sent. ---- *}
             <section class="kwtsms-section kwtsms-help__section" id="kwtsms_help_codes" aria-labelledby="kwtsms_help_codes_title">
                 <h4 class="subheader" id="kwtsms_help_codes_title">{__("kwtsms.help.codes.title")}</h4>
                 <p>{__("kwtsms.help.codes.intro")} {include file="addons/kwtsms/views/kwtsms/components/help_page_link.tpl" mode="settings" anchor="kwtsms_codes" pages=$h.pages}</p>
@@ -169,11 +163,11 @@ CHANGED:   2026-10-29 04:23 +03: Task M1.12, task 596. Release 1.2.0: sections S
                 <p id="kwtsms_help_codes_register">{__("kwtsms.help.codes.p6")}</p>
                 <p id="kwtsms_help_codes_change">{__("kwtsms.help.codes.p7")}</p>
                 <p id="kwtsms_help_codes_notice">{__("kwtsms.help.codes.p8")} {include file="addons/kwtsms/views/kwtsms/components/help_page_link.tpl" mode="templates" pages=$h.pages}</p>
-                {* 2026-11-05 02:37 +03: Task M2.2a fix 1 (M3, I2), task 596. Two-step sign-in, its break-glass, commerceml and the REST API. *}
+                {* Two-step sign-in, its break-glass, commerceml and the REST API. *}
                 <p id="kwtsms_help_codes_twofa">{__("kwtsms.help.codes.p9")} {include file="addons/kwtsms/views/kwtsms/components/help_page_link.tpl" mode="settings" anchor="kwtsms_signin" pages=$h.pages}</p>
                 <p id="kwtsms_help_codes_breakglass">{__("kwtsms.help.codes.p10")}</p>
                 <p id="kwtsms_help_codes_api">{__("kwtsms.help.codes.p11")}</p>
-                {* 2026-11-08 00:09 +03: M2.10 (4.20.1 guards), task 596. What the red "this CS-Cart can't carry it" notes mean. *}
+                {* M2.10 (4.20.1 guards). What the red "this CS-Cart can't carry it" notes mean. *}
                 <p id="kwtsms_help_codes_rednotes">{__("kwtsms.help.codes.p12")}</p>
             </section>
 
@@ -184,7 +178,7 @@ CHANGED:   2026-10-29 04:23 +03: Task M1.12, task 596. Release 1.2.0: sections S
                 <p>{__("kwtsms.help.phones.p3")}</p>
                 <p>{__("kwtsms.help.phones.p4")}</p>
                 <p id="kwtsms_help_phones_busy">{__("kwtsms.help.phones.p5")}</p>
-                {* 2026-11-04 21:20 +03: review fix M5 of Task M2.1, task 596. The accepted enumeration path of the register code. *}
+                {* The accepted enumeration path of the register code. *}
                 <p id="kwtsms_help_phones_inuse">{__("kwtsms.help.phones.p6")}</p>
             </section>
 
@@ -193,10 +187,10 @@ CHANGED:   2026-10-29 04:23 +03: Task M1.12, task 596. Release 1.2.0: sections S
                 <p>{__("kwtsms.help.limits.p1")} {include file="addons/kwtsms/views/kwtsms/components/help_page_link.tpl" mode="settings" anchor="kwtsms_codes" pages=$h.pages}</p>
                 <p id="kwtsms_help_limits_proxies">{__("kwtsms.help.limits.p2")}</p>
                 <p>{__("kwtsms.help.limits.p3")}</p>
-                {* 2026-10-29 20:10 +03: Task 596 (branch review I1, I2). The code daily cap and the old-number notice limit. *}
+                {* The code daily cap and the old-number notice limit. *}
                 <p id="kwtsms_help_limits_code_cap">{__("kwtsms.help.limits.p4")}</p>
                 <p id="kwtsms_help_limits_notice">{__("kwtsms.help.limits.p5")}</p>
-                {* 2026-11-17 00:30 +03: task M3.22 P2, task 596. The per-customer daily limit of gift certificate and vendor reply SMS. *}
+                {* task M3.22 P2. The per-customer daily limit of gift certificate and vendor reply SMS. *}
                 <p id="kwtsms_help_limits_customer_cap">{__("kwtsms.help.limits.p6")}</p>
             </section>
 
@@ -219,7 +213,7 @@ CHANGED:   2026-10-29 04:23 +03: Task M1.12, task 596. Release 1.2.0: sections S
                 <p>{__("kwtsms.help.unreachable.p3")}</p>
             </section>
 
-            {* ---- 2026-11-07 02:46 +03: Task M2.7 (1.3.0), task 596. The 1.3.0 sections: sign-in and recovery by code, two-step sign-in, the code before an order, the country selector, vendor phone confirmation (Multi-Vendor), the send failure alert. ---- *}
+            {* ---- (1.3.0). The 1.3.0 sections: sign-in and recovery by code, two-step sign-in, the code before an order, the country selector, vendor phone confirmation (Multi-Vendor), the send failure alert. ---- *}
             <section class="kwtsms-section kwtsms-help__section" id="kwtsms_help_signin" aria-labelledby="kwtsms_help_signin_title">
                 <h4 class="subheader" id="kwtsms_help_signin_title">{__("kwtsms.help.signin.title")}</h4>
                 <p>{__("kwtsms.help.signin.p1")} {include file="addons/kwtsms/views/kwtsms/components/help_page_link.tpl" mode="settings" anchor="kwtsms_signin" pages=$h.pages}</p>
@@ -241,7 +235,7 @@ CHANGED:   2026-10-29 04:23 +03: Task M1.12, task 596. Release 1.2.0: sections S
                 <pre class="kwtsms-pre" id="kwtsms_help_twofa_const" dir="ltr" tabindex="0">define('KWTSMS_2FA_OFF', true);</pre>
                 <p>{__("kwtsms.help.twofa.p6")}</p>
                 <pre class="kwtsms-pre" id="kwtsms_help_twofa_cli" dir="ltr" tabindex="0">php {$h.cron.root}/{$h.cron.admin_index} --dispatch=kwtsms_twofa.cli_reset --user_id=ID</pre>
-                {* 2026-11-07 07:11 +03: Task M2.7, task 596. The three type options are pre blocks (dir=ltr), not words inside the sentence. *}
+                {* The three type options are pre blocks (dir=ltr), not words inside the sentence. *}
                 <p>{__("kwtsms.help.twofa.p7")}</p>
                 <pre class="kwtsms-pre" id="kwtsms_help_twofa_types" dir="ltr" tabindex="0">--types=admins
 --types=vendors
@@ -258,7 +252,7 @@ CHANGED:   2026-10-29 04:23 +03: Task M1.12, task 596. Release 1.2.0: sections S
                 <p>{__("kwtsms.help.checkoutcode.p3")}</p>
                 <p id="kwtsms_help_checkoutcode_repay">{__("kwtsms.help.checkoutcode.p4")}</p>
                 <p>{__("kwtsms.help.checkoutcode.p5")}</p>
-                {* 2026-11-07 02:57 +03: Task M2.7 (1.3.0, Open 10), task 596. Two add-ons that both ask for a checkout code: switch one off. *}
+                {* (1.3.0, Open 10). Two add-ons that both ask for a checkout code: switch one off. *}
                 <p id="kwtsms_help_checkoutcode_other">{__("kwtsms.help.checkoutcode.p6")}</p>
             </section>
 
@@ -283,7 +277,7 @@ CHANGED:   2026-10-29 04:23 +03: Task M1.12, task 596. Release 1.2.0: sections S
                 <p>{__("kwtsms.help.spike.p2")} {include file="addons/kwtsms/views/kwtsms/components/help_page_link.tpl" mode="templates" pages=$h.pages}</p>
             </section>
 
-            {* 2026-11-17 07:29 +03: Task M3.13, task 596. The 1.4.0 sections. *}
+            {* The 1.4.0 sections. *}
             <section class="kwtsms-section kwtsms-help__section" id="kwtsms_help_events" aria-labelledby="kwtsms_help_events_title">
                 <h4 class="subheader" id="kwtsms_help_events_title">{__("kwtsms.help.events.title")}</h4>
                 <p>{__("kwtsms.help.events.p1")} {include file="addons/kwtsms/views/kwtsms/components/help_page_link.tpl" mode="integrations" pages=$h.pages}</p>
@@ -369,7 +363,7 @@ CHANGED:   2026-10-29 04:23 +03: Task M1.12, task 596. Release 1.2.0: sections S
                 <p>{__("kwtsms.help.optout.p1")}</p>
                 <p>{__("kwtsms.help.optout.p2")}</p>
                 <p>{__("kwtsms.help.optout.p3")} {include file="addons/kwtsms/views/kwtsms/components/help_page_link.tpl" mode="logs" pages=$h.pages}</p>
-                {* 2026-10-29 04:14 +03: Task M1.12 (M1.11s), task 596. The box hides itself when no customer order SMS is on. *}
+                {* The box hides itself when no customer order SMS is on. *}
                 <p id="kwtsms_help_optout_hidden">{__("kwtsms.help.optout.p4")}</p>
             </section>
 
@@ -379,7 +373,7 @@ CHANGED:   2026-10-29 04:23 +03: Task M1.12, task 596. Release 1.2.0: sections S
                 <p>{__("kwtsms.help.recovery.p1")} {include file="addons/kwtsms/views/kwtsms/components/help_page_link.tpl" mode="templates" pages=$h.pages}</p>
                 <p>{__("kwtsms.help.recovery.p2")}</p>
                 <p>{__("kwtsms.help.recovery.p3")}</p>
-                {* 2026-11-05 20:43 +03: M2.3-fix item 4 (security review Minor), task 596: recovery by code and two-step. *}
+                {* M2.3-fix item 4: recovery by code and two-step. *}
                 <p>{__("kwtsms.help.recovery.p4")}</p>
             </section>
 
@@ -419,7 +413,7 @@ CHANGED:   2026-10-29 04:23 +03: Task M1.12, task 596. Release 1.2.0: sections S
 
                 <h5 class="kwtsms-subtitle">{__("kwtsms.help.costs.low_title")}</h5>
                 <p>{__("kwtsms.help.costs.low_p1")} {include file="addons/kwtsms/views/kwtsms/components/help_page_link.tpl" mode="dashboard" pages=$h.pages}</p>
-                {* 2026-10-21 17:25 +03: clearing the Attempts log also resets the sending limits counted from it (final review M4), task 596 *}
+                {* clearing the Attempts log also resets the sending limits counted from it *}
                 <p id="kwtsms_help_limits_clear">{__("kwtsms.help.costs.limits_clear")}</p>
             </section>
 
@@ -431,7 +425,7 @@ CHANGED:   2026-10-29 04:23 +03: Task M1.12, task 596. Release 1.2.0: sections S
                 <pre class="kwtsms-pre" id="kwtsms_help_cron_line" dir="ltr" tabindex="0">{$h.cron.line}</pre>
                 <p>{__("kwtsms.help.cron.p3", ["[script]" => $h.cron.admin_index|fn_html_escape])} {include file="addons/kwtsms/views/kwtsms/components/help_page_link.tpl" mode="settings" anchor="kwtsms_cron" pages=$h.pages}</p>
                 <p>{__("kwtsms.help.cron.p4")}</p>
-                {* 2026-10-21 16:56 +03: when order SMS go out on a host without PHP-FPM or LiteSpeed (final review I2), task 596 *}
+                {* when order SMS go out on a host without PHP-FPM or LiteSpeed *}
                 <p id="kwtsms_help_cron_host">{__("kwtsms.help.cron.host_p1")}</p>
 
                 <h5 class="kwtsms-subtitle">{__("kwtsms.help.cron.url_title")}</h5>
@@ -458,7 +452,7 @@ CHANGED:   2026-10-29 04:23 +03: Task M1.12, task 596. Release 1.2.0: sections S
                 <p>{__("kwtsms.help.test.p1")}</p>
                 <p>{__("kwtsms.help.test.p2")} {include file="addons/kwtsms/views/kwtsms/components/help_page_link.tpl" mode="dashboard" pages=$h.pages}</p>
                 <p>{__("kwtsms.help.test.p3")} {include file="addons/kwtsms/views/kwtsms/components/help_page_link.tpl" mode="settings" anchor="kwtsms_general" pages=$h.pages}</p>
-                {* 2026-10-29 04:14 +03: Task M1.12, task 596. Test mode and SMS codes. *}
+                {* Test mode and SMS codes. *}
                 <p id="kwtsms_help_test_codes">{__("kwtsms.help.test.p4")}</p>
             </section>
 
@@ -485,7 +479,7 @@ CHANGED:   2026-10-29 04:23 +03: Task M1.12, task 596. Release 1.2.0: sections S
                 </ol>
             </section>
 
-            {* ---- 2026-10-29 04:14 +03: Task M1.12 (M1.11s), task 596. Upgrading: no new SMS, the Upgrade Center login wall, a broken .po. ---- *}
+            {* ----. Upgrading: no new SMS, the Upgrade Center login wall, a broken .po. ---- *}
             <section class="kwtsms-section kwtsms-help__section" id="kwtsms_help_upgrade" aria-labelledby="kwtsms_help_upgrade_title">
                 <h4 class="subheader" id="kwtsms_help_upgrade_title">{__("kwtsms.help.upgrade.title")}</h4>
                 <p>{__("kwtsms.help.upgrade.p1")}</p>

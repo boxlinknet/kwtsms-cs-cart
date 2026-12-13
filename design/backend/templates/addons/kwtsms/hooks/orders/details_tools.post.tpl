@@ -1,12 +1,10 @@
 {*
 FILE:      design/backend/templates/addons/kwtsms/hooks/orders/details_tools.post.tpl
-CREATED:   2026-10-23 02:18 +03
-TASK:      596
 AUTHOR:    kwtSMS
 WHAT:      The "Send SMS" entry of the Tools menu on the admin order page and the dialog it opens: one phone (the
            customer's, editable), one text with the live character, page and credit counter, the test-mode note, and the
            Send button.
-WHY:       Phase 2 Task A11. An administrator contacts the customer from the order. Hook orders:details_tools (CS-Cart
+WHY:       Phase 2 An administrator contacts the customer from the order. Hook orders:details_tools (CS-Cart
            4.21.2 views/orders/details.tpl, inside the tools_list capture; post position appends after the core items).
            $kwtsms_order_send is assigned by controllers/backend/orders.post.php only to an administrator the kwtSMS
            gate would let send (root on All storefronts, gateway privilege, view_orders for this order). The form posts
@@ -16,7 +14,7 @@ USAGE:     Rendered by core on orders.details.
 DEPENDS:   $kwtsms_order_send (Admin\OrderSmsSender::dialogData()), counter.js, backend.js, ordersms.less, kwtsms.order_sms.*
            and kwtsms.templates.* language variables.
 *}
-{* 2026-10-23 13:16 +03: final review A, Important 2, task 596. Every value in a __() placeholder array now passes |fn_html_escape (values that never had a modifier too); tests/Unit/TemplateEscapeTest enforces it. *}
+{* Every value in a __() placeholder array now passes |fn_html_escape (values that never had a modifier too); tests/Unit/TemplateEscapeTest enforces it. *}
 {if $kwtsms_order_send}
     {$d = $kwtsms_order_send}
     <li><a class="cm-dialog-opener cm-dialog-auto-size" id="kwtsms_order_sms_open" data-ca-target-id="kwtsms_order_sms_dialog" data-ca-dialog-title="{__("kwtsms.order_sms.title")}">{__("kwtsms.order_sms.button")}</a>
@@ -45,7 +43,7 @@ DEPENDS:   $kwtsms_order_send (Admin\OrderSmsSender::dialogData()), counter.js, 
                 <div><dt>{__("kwtsms.templates.counter_encoding")}</dt><dd id="kwtsms_order_count_enc">-</dd></div>
             </dl>
             <p class="kwtsms-order-sms-over hidden" id="kwtsms_order_sms_over" role="alert"></p>
-            {* 2026-10-23 08:36 +0300: cleanup CA2-6 (A11 minor 5), task 596. Shown by backend.js while the text holds a {...} token. *}
+            {* Shown by backend.js while the text holds a {...} token. *}
             <p class="kwtsms-order-sms-braces hidden" id="kwtsms_order_sms_braces" role="status">{__("kwtsms.order_sms.braces")}</p>
             {if $d.test_mode}
                 <p class="kwtsms-order-sms-test" id="kwtsms_order_sms_test_note"><strong>{__("kwtsms.order_sms.test_mode")}</strong> {__("kwtsms.test_sms.test_note")}</p>

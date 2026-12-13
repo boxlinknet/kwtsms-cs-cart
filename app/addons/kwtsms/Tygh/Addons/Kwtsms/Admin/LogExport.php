@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Admin/LogExport.php
- * CREATED:   2026-10-21 05:52 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      CSV export of the Messages log with the current filters of the Logs page, streamed in chunks of 1,000
  *            rows, UTF-8 with a byte order mark (Arabic opens correctly in spreadsheet programs).
@@ -12,11 +10,11 @@
  *            (same LogFilters map, same search horizon), read newest first by created_at and message id without an
  *            offset (keyset), and never the raw request or reply. The stored text is exported as stored, so a masked
  *            row (OTP code, reset link) stays ******.
- *            2026-10-21 08:08 +03, Task 1.14 fix round 1 (item 8): when the search horizon cut the period, the file
+ *            when the search horizon cut the period, the file
  *            ends with a NOTE line that says so and from when; before each further chunk the time left under
  *            max_execution_time is checked, and an export that runs out stops after a whole chunk with a NOTE line
  *            "export truncated at N rows" instead of a file cut mid-row by a fatal error.
- *            2026-10-21 14:11 +03, cleanup 2 item 5, task 596: a last column reason_label holds the plain-language
+ *            cleanup 2 item 5: a last column reason_label holds the plain-language
  *            text of the api_code (LogsPage::reasonLabel(), in the language of the admin who exports); status and
  *            api_code stay raw.
  * USAGE:     $rows = $export->stream($_REQUEST, static function (string $line): void { echo $line; });
@@ -46,9 +44,8 @@ class LogExport
         'storefront_id', 'company_id', 'sender', 'recipients', 'recipient_count', 'numbers_accepted', 'message',
         'masked', 'lang_code', 'encoding', 'pages', 'is_test', 'status', 'api_code', 'code_source', 'api_msg_id',
         'points_charged', 'balance_after', 'duration_ms',
-        // 2026-10-21 14:11 +03: last, so no column moves: the plain-language reason of the api_code in the language
+        // last, so no column moves: the plain-language reason of the api_code in the language
         // of the export (the raw status and api_code stay as they are, stable for spreadsheets). Cleanup 2 item 5,
-        // task 596.
         'reason_label',
     ];
 
@@ -56,8 +53,7 @@ class LogExport
     private const FORMULA_START = ['=', '+', '-', '@', "\t", "\r"];
 
     /**
-     * 2026-10-21 08:08 +03: the last lines of a cut file (English, like the column names), fix round 1 item 8,
-     * task 596.
+     * the last lines of a cut file (English, like the column names),
      */
     public const NOTE_HORIZON = 'NOTE: search horizon applied: only the newest %s rows of the period were searched,'
         . ' from %s (Kuwait time). Narrow the period to export older rows.';
@@ -126,8 +122,7 @@ class LogExport
         $last_id = 0;
         $truncated = false;
         while (true) {
-            // 2026-10-21 08:08 +03: the first chunk always goes; before each further one, the time left is checked
-            // (fix round 1, item 8), task 596.
+            // the first chunk always goes; before each further one, the time left is checked
             if ($last_time !== null && $this->outOfTime()) {
                 $truncated = true;
                 break;
@@ -164,7 +159,7 @@ class LogExport
             }
         }
 
-        // 2026-10-21 08:08 +03: a cut file says so in its last lines (fix round 1, item 8), task 596.
+        // a cut file says so in its last lines.
         if ($plan['horizon'] !== null) {
             $write(self::line([sprintf(
                 self::NOTE_HORIZON,
@@ -183,8 +178,8 @@ class LogExport
     }
 
     /**
-     * 2026-10-21 08:08 +03: true when the request has used its time budget (wall time since the request started, which
-     * is never less than the CPU time max_execution_time counts on Linux). Fix round 1, item 8, task 596.
+     * true when the request has used its time budget (wall time since the request started, which
+     * is never less than the CPU time max_execution_time counts on Linux). Fix round 1.
      */
     protected function outOfTime(): bool
     {
@@ -200,8 +195,8 @@ class LogExport
     }
 
     /**
-     * 2026-10-21 08:08 +03: seconds an export may run under a max_execution_time (0 = no limit): the limit minus a
-     * margin for the last lines, never under one second. Fix round 1, item 8, task 596.
+     * seconds an export may run under a max_execution_time (0 = no limit): the limit minus a
+     * margin for the last lines, never under one second. Fix round 1.
      */
     public static function budget(int $max_execution_time): float
     {
@@ -226,9 +221,8 @@ class LogExport
             } elseif ($column === 'kwtsms_time') {
                 $out[] = LogsPage::kuwaitTime((int) $row['created_at']);
             } elseif ($column === 'reason_label') {
-                // 2026-10-21 14:11 +03: a message row has no reason column; its reason is the code kwtSMS answered with
+                // a message row has no reason column; its reason is the code kwtSMS answered with
                 // (the text of that code, in the language of the export), empty when there is none. Cleanup 2 item 5,
-                // task 596.
                 $out[] = $this->page->reasonLabel((string) ($row['api_code'] ?? ''), '');
             } else {
                 $out[] = (string) ($row[$column] ?? '');

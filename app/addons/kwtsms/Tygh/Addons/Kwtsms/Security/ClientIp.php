@@ -2,14 +2,12 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Security/ClientIp.php
- * CREATED:   2026-10-23 19:49 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The address of the visitor, for the per-IP limits of the SMS code requests: REMOTE_ADDR, and only when
  *            REMOTE_ADDR is inside the configured trusted proxy list the right-most X-Forwarded-For entry that is not
  *            itself a trusted proxy. bucketKey() turns an address into the name part of a rate-limit bucket (an IPv4
  *            address as it is, an IPv6 address as its /64 prefix).
- * WHY:       Task M1.2 (ruling P3-7, SafatMall E1). Core fn_get_ip() trusts HTTP_X_FORWARDED_FOR, HTTP_CLIENT_IP,
+ * WHY: Core fn_get_ip() trusts HTTP_X_FORWARDED_FOR, HTTP_CLIENT_IP,
  *            HTTP_VIA and eight more client headers, so a script could pick any address per request and walk around a
  *            per-IP limit (SMS pumping). Here a header counts only behind a proxy the administrator named.
  * USAGE:     ClientIp::resolve($_SERVER, ['10.0.0.0/8', '2001:db8::/32']);   // '203.0.113.9'
@@ -119,7 +117,7 @@ class ClientIp
     }
 
     /**
-     * 2026-10-23 20:47 +03: Task M1.2 fix round 1 (minor 4), task 596. A forwarded hop can carry a port
+     * A forwarded hop can carry a port
      * ("198.51.100.7:51234", "[2001:db8::1]:443", "[2001:db8::1]"), as some cloud load balancers send it. The port is
      * removed (it must be 0..65535) before the address is validated; anything else is returned as it is and fails
      * validation. A bare IPv6 address has colons but no brackets: it is never cut.
@@ -177,7 +175,7 @@ class ClientIp
             return null;
         }
         // A trusted IPv4-mapped IPv6 address means the IPv4 address, as canonical() reads the client.
-        // 2026-10-23 20:48 +03: Task M1.2 fix round 1 (review minor 5), task 596. A mapped CIDR (::ffff:10.0.0.0/104)
+        // A mapped CIDR (::ffff:10.0.0.0/104)
         // folds too (the prefix loses its 96 mapped bits), so it matches the IPv4 client; a mapped block shorter than
         // /96 covers more than IPv4 and stays a 16-byte IPv6 block.
         $mapped = strlen($packed) === 16 && substr($packed, 0, 12) === "\0\0\0\0\0\0\0\0\0\0\xff\xff";

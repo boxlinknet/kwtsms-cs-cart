@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Notifications/OrderPlacedIdProvider.php
- * CREATED:   2026-10-21 01:55 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Unique event id of a kwtsms.order_placed dispatch: kwtsms.order_placed.p<order or parent id> for a plain
  *            order or a whole checkout, kwtsms.order_placed.o<child id> for one suborder.

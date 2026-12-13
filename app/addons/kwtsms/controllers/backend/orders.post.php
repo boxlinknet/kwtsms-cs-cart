@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/controllers/backend/orders.post.php
- * CREATED:   2026-10-21 05:56 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Adds the read-only "SMS" tab to the admin order page (orders.details): every SMS attempt of the order
  *            and of
@@ -14,14 +12,14 @@
  *            Shown only when Admin\RequestGate would let this administrator open kwtsms.logs (root administrator on All
  *            storefronts, privilege view_kwtsms_logs), so a vendor or a storefront-bound administrator never sees SMS
  *            rows. GET only; nothing is written. A failure is logged and the order page renders without the tab.
- *            2026-10-23 02:14 +03, Task A11, task 596: also assigns the manual SMS dialog data (kwtsms_order_send)
+ *            also assigns the manual SMS dialog data (kwtsms_order_send)
  *            and the last result (kwtsms_order_send_result) for hooks/orders/details_tools.post.tpl and
  *            tabs_extra.post.tpl.
  * USAGE:     Runs after core's orders controller for every backend orders.* request; acts on GET orders.details only.
  * DEPENDS:   Admin\{RequestGate,OrderSmsTab}, Tygh::$app['kwtsms.logs.store'] and ['kwtsms.logs.debug'].
  */
 
-use Tygh\Addons\Kwtsms\Admin\OrderSmsSender; // 2026-10-23 02:14 +03: Task A11, task 596
+use Tygh\Addons\Kwtsms\Admin\OrderSmsSender;
 use Tygh\Addons\Kwtsms\Admin\OrderSmsTab;
 use Tygh\Addons\Kwtsms\Admin\RequestGate;
 use Tygh\Registry;
@@ -53,7 +51,7 @@ $kwtsms_denied = RequestGate::deny(
     null
 );
 
-// 2026-10-23 02:14 +03: Task A11, task 596. The manual SMS dialog: only to an administrator the gate would let POST
+// The manual SMS dialog: only to an administrator the gate would let POST
 // kwtsms.send_order_sms (root on All storefronts, manage_kwtsms_gateway; the same string stands in for both security
 // hashes because nothing is posted here) who may also view this order. Nothing is written; a failure is logged and the
 // order page renders without the button.

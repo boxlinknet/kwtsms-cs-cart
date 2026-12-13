@@ -2,8 +2,6 @@
 
 /*
  * FILE:      upgrades/1.4.1/migrations/20261127054800_kwtsms_1_4_1.php
- * CREATED:   2026-11-27 05:43 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Phinx migration of the kwtSMS 1.4.1 upgrade packages. It changes nothing: 1.4.1 has no schema change.
  * WHY:       1.4.1 only adds CS-Cart and Multi-Vendor 4.22.1 support (addon.xml core_version max). The package gates

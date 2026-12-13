@@ -2,14 +2,12 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Auth/TwoFactorPolicy.php
- * CREATED:   2026-11-04 22:38 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
- * WHAT:      Who is asked for an SMS code after the password (P3-48, P3-52 (5)): requirement($user) answers none, code,
+ * WHAT:      Who is asked for an SMS code after the password: requirement($user) answers none, code,
  *            enroll, refuse or let_in; typeSwitch($user) names the switch (off, optional, required) of the account's
  *            type. The constant KWTSMS_2FA_OFF (config.local.php) answers none for everybody and reads nothing.
- * WHY:       Task M2.2a (SafatMall B3). One policy for every second-step source: the sign-in hold, the completion of
- *            the code page and (M2.1 review ruling) the sign-in by code. A switch that is off costs no database read
+ * WHY: One policy for every second-step source: the sign-in hold, the completion of
+ *            the code page and the sign-in by code. A switch that is off costs no database read
  *            and never holds anybody; every other branch that cannot give a code fails closed ('refuse') except the
  *            last root administrator (let_in, so the store can always be reached).
  * USAGE:     $policy = Tygh::$app['kwtsms.twofa_policy'];
@@ -82,7 +80,7 @@ class TwoFactorPolicy
     }
 
     /**
-     * 2026-11-05 02:15 +03: Task M2.2a fix 1 (I1), task 596. True only when the break-glass constant is set or every
+     * True only when the break-glass constant is set or every
      * switch was READ and is off. Each switch is read on its own, so one that cannot be read is not off: the hook
      * calls this after anyOn() threw, and a login goes to core only when this proves there is nothing to hold.
      */
@@ -170,7 +168,7 @@ class TwoFactorPolicy
     }
 
     /**
-     * 2026-11-05 07:27 +03: Task M2.2b (P3-52 (5)), task 596. True only for a root administrator (user_type A, is_root
+     * True only for a root administrator (user_type A, is_root
      * Y, company 0)
      * while no OTHER active root administrator has an enrolled row: the one case where a user who needs a code and
      * cannot get one is let in with the password only (the caller raises twofa_degraded). Never true for a staff
@@ -189,7 +187,7 @@ class TwoFactorPolicy
     }
 
     /**
-     * 2026-11-05 07:27 +03: Task M2.2b (P3-52 (4)), task 596. True when the break-glass constant is set while at least
+     * True when the break-glass constant is set while at least
      * one switch is
      * on: the state the alert twofa_disabled_by_config and the red Settings banner report. Settings only, no database.
      */

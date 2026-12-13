@@ -2,12 +2,10 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Storefronts/StorefrontRules.php
- * CREATED:   2026-10-22 14:53 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The per-storefront switches: whether a storefront has turned an event and receiver OFF for itself, and
  *            the list of storefronts for the admin pages.
- * WHY:       Phase 2 ruling P2-1 (SafatMall A0): the core switch on Administration > Notifications stays the master
+ * WHY:       Phase 2 ruling P2-1: the core switch on Administration > Notifications stays the master
  *            ON/OFF for all storefronts; a storefront can only turn an event OFF for itself. No row follows the
  *            master. A row with enabled = 'N' is an override; there is never a row with 'Y'.
  * USAGE:     $rules = Tygh::$app['kwtsms.storefront_rules'];

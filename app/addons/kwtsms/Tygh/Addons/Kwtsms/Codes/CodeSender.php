@@ -2,13 +2,11 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Codes/CodeSender.php
- * CREATED:   2026-10-24 12:37 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Sends the two code and security texts through SmsService: the code SMS (template otp.code plus the Web OTP
  *            last line "@<storefront host> #<code>") and the notice to the OLD number after a phone change
  *            (template security.phone_changed).
- * WHY:       Task M1.4 (SafatMall G2, H2; rulings P3-9, P3-12, P3-17, P3-37, decision D7). A code SMS is never deferred
+ * WHY: A code SMS is never deferred
  *            by quiet hours (source "otp"), carries a ttl equal to the code lifetime (a deferred code expires with its
  *            code), names the store, and ends with the line Android and Chrome use to fill the code in automatically
  *            (Web OTP). The code goes into the send context secret_values, so SmsService masks it in every local copy:
@@ -70,10 +68,10 @@ class CodeSender
     /** @var callable|null (int $outbox_id): bool, finalizes and masks a waiting outbox row (Outbox::markExpired) */
     private $cancel;
 
-    /** @var callable|null 2026-11-17 01:10 +03: task M3.22 fix round 1 (I2), task 596. See heldOutcome(). */
+    /** @var callable|null task M3.22. See heldOutcome(). */
     private $cap_check;
 
-    /** @var AttemptLog|null 2026-10-24 23:51 +03: Task M1.8a (M1.4 review minor 4), task 596. no_template rows. */
+    /** @var AttemptLog|null. no_template rows. */
     private $attempts;
 
     /**
@@ -82,9 +80,7 @@ class CodeSender
      *                                      ("https://shop.example.com/en/")
      * @param callable      $brand          (int $storefront_id, string $lang): string, the SMS brand name
      * @param callable|null $clock          Returns the current Unix time (tests); null = time()
-     * @param callable|null $cancel         (int $outbox_id): bool, cancels a waiting row (2026-10-24 14:40 +03,
-     * Task M1.4
-     *                                      fix round 1, minor 2, task 596)
+     * @param callable|null $cancel         (int $outbox_id): bool, cancels a waiting row
      */
     public function __construct(
         callable $send,
@@ -96,7 +92,7 @@ class CodeSender
         ?callable $clock = null,
         ?callable $cancel = null,
         ?AttemptLog $attempts = null,
-        // 2026-11-17 01:10 +03: task M3.22 fix round 1 (I2), task 596. () => array{outcome,reason}: the store caps now.
+        // task M3.22. () => array{outcome,reason}: the store caps now.
         ?callable $cap_check = null
     ) {
         $this->cap_check = $cap_check;
@@ -130,7 +126,7 @@ class CodeSender
     }
 
     /**
-     * 2026-11-17 01:10 +03: task M3.22 fix round 1 (I2), task 596. The outcome a code SMS would get from the store
+     * task M3.22. The outcome a code SMS would get from the store
      * caps, without sending or counting anything: for a number another account holds (CodeRequest silent path). A cap
      * that cannot be read answers failed/exception, as a real send would.
      *
@@ -162,7 +158,7 @@ class CodeSender
         int $storefront_id,
         int $user_id,
         string $ip,
-        // 2026-11-04 22:40 +03: Task M2.2a (P3-52 (2)), task 596. true for the code of a staff account (administrator
+        // true for the code of a staff account (administrator
         // or vendor):
         // the Web OTP line carries the admin host, and the send context marks it so cap_code_day counts it but never
         // refuses it.
@@ -176,7 +172,7 @@ class CodeSender
                 $storefront_id
             );
             if ($resolved === null || trim((string) $resolved['body']) === '') {
-                // 2026-10-24 23:51 +03: Task M1.8a (M1.4 review minor 4), task 596. The Logs show why no code left.
+                // The Logs show why no code left.
                 $this->noTemplateRow($phone, 'otp.' . $purpose, $storefront_id, $user_id, $ip);
 
                 return $this->answer('no_template', 'no_template', $purpose);
@@ -188,14 +184,14 @@ class CodeSender
                 'minutes' => (string) (int) ceil($ttl / 60),
             ]);
             // The Web OTP line: "@host #code", always the last line, never editable.
-            // 2026-11-04 22:40 +03: Task M2.2a, task 596. A staff code is typed on the admin host: that is the Web OTP
+            // A staff code is typed on the admin host: that is the Web OTP
             // origin.
-            // 2026-11-06 23:54 +03: M2.6-fix M4, task 596. A vendor_phone code is typed in the vendor panel (backend
+            // M2.6-fix M4. A vendor_phone code is typed in the vendor panel (backend
             // host) but keeps the caps: only the host follows the panel, $staff stays false.
             $host = ($staff || $purpose === CodeRequest::PURPOSE_VENDOR_PHONE)
                 ? self::hostOf($this->staffHost())
                 : self::hostOf((string) call_user_func($this->storefront_url, $storefront_id));
-            // 2026-10-24 14:40 +03: Task M1.4 fix round 1 (minor 5), task 596. No host, no line (never "@ #code").
+            // No host, no line (never "@ #code").
             if ($host !== '') {
                 $text .= "\n@" . $host . ' #' . $code;
             }
@@ -213,7 +209,7 @@ class CodeSender
                 'ip' => $ip,
                 'lang_code' => $lang,
             ];
-            // 2026-11-04 22:42 +03: Task M2.2a (P3-52 (2)), task 596. Counted by cap_code_day, never refused by it.
+            // Counted by cap_code_day, never refused by it.
             if ($staff) {
                 $context['staff_code'] = '1';
             }
@@ -226,7 +222,7 @@ class CodeSender
     }
 
     /**
-     * 2026-11-04 22:40 +03: Task M2.2a, task 596. The host a staff code is typed on (config.current_host of the
+     * The host a staff code is typed on (config.current_host of the
      * request).
      */
     protected function staffHost(): string
@@ -235,7 +231,7 @@ class CodeSender
     }
 
     /**
-     * Sends the notice "your number was changed" to the OLD number (B5, P3-17). No code, no link, no new number.
+     * Sends the notice "your number was changed" to the OLD number. No code, no link, no new number.
      *
      * @return array{outcome:string,reason:string}
      */
@@ -250,7 +246,6 @@ class CodeSender
                 $storefront_id
             );
             if ($resolved === null || trim((string) $resolved['body']) === '') {
-                // 2026-10-24 23:51 +03: Task M1.8a (M1.4 review minor 4), task 596.
                 $this->noTemplateRow($old_phone, Defaults::EVENT_PHONE_CHANGED, $storefront_id, $user_id, '');
 
                 return $this->answer('no_template', 'no_template', $purpose);
@@ -281,7 +276,7 @@ class CodeSender
     }
 
     /**
-     * 2026-10-24 23:51 +03: Task M1.8a (M1.4 review minor 4), task 596. The attempt row of a text that could not be
+     * The attempt row of a text that could not be
      * built (every language of the template is empty): outcome and reason no_template, so "every skipped SMS writes
      * an attempt row" holds. Never holds a code or a text. A failed write is the log's own business (it returns 0).
      */
@@ -325,7 +320,7 @@ class CodeSender
         }
 
         $answer = $this->answer((string) $recipients[0]['outcome'], (string) $recipients[0]['reason'], $purpose);
-        // 2026-10-24 14:40 +03: Task M1.4 fix round 1 (minor 2), task 596. A deferred code waits in the outbox:
+        // A deferred code waits in the outbox:
         // name the row so
         // the caller can cancel it once the customer was told codes are unavailable.
         if ((int) $recipients[0]['outbox_id'] > 0) {
@@ -336,7 +331,7 @@ class CodeSender
     }
 
     /**
-     * 2026-10-24 14:40 +03: Task M1.4 fix round 1 (minor 2), task 596. Cancels the outbox row of a deferred code
+     * Cancels the outbox row of a deferred code
      * SMS: the
      * row becomes final (expired) and its text is masked, so a code the customer was told will not come never arrives.
      * False when there is no row, no cancel callable, or the row is already final.

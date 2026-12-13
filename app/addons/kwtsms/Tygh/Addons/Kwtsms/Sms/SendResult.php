@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Sms/SendResult.php
- * CREATED:   2026-10-21 00:06 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The answer of SmsService::send(): one entry per recipient (raw input, normalized number, canonical
  *            outcome, reason, code, attempt / message / outbox ids), the msg-ids, points charged, balance after,

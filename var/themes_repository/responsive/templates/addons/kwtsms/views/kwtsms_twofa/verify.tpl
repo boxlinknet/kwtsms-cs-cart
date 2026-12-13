@@ -1,11 +1,9 @@
 {*
  * FILE:      design/themes/responsive/templates/addons/kwtsms/views/kwtsms_twofa/verify.tpl
- * CREATED:   2026-11-04 22:48 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The storefront code page of the second step: "Enter the code we sent to +965****3402.", the code field,
  *            the Sign in button, "Send a new code" and "Cancel and sign in again".
- * WHY:       Task M2.2a (SafatMall B3). Shown after a correct password when the account needs an SMS code. The page
+ * WHY: Shown after a correct password when the account needs an SMS code. The page
  *            names only the masked 2FA phone of the account that gave the password (no enumeration concern).
  * USAGE:     Rendered by controllers/frontend/kwtsms_twofa.php (GET verify). Variable kwtsms_twofa: masked, sent,
  *            seconds_left, requirement. Each form carries the session security hash (core adds it to POST forms); the
@@ -13,7 +11,7 @@
  * DEPENDS:   Language variables kwtsms.twofa.*.
  *}
 <div class="ty-login kwtsms-twofa" style="max-width: 28em;">
-{* 2026-11-07 02:40 +03: Task M2.7 (ruling 22:04), task 596. The masked number is its own bdi dir=ltr element: the isolate characters of masked_ltr did not survive and +965****1234 read reversed in Arabic. *}
+{* The masked number is its own bdi dir=ltr element: the isolate characters of masked_ltr did not survive and +965****1234 read reversed in Arabic. *}
 <p class="kwtsms-twofa__intro">{__("kwtsms.twofa.intro")|fn_html_escape} <bdi dir="ltr" class="kwtsms-twofa__number">{$kwtsms_twofa.masked}</bdi></p>
     {if !$kwtsms_twofa.sent}<p class="kwtsms-twofa__note" id="kwtsms_twofa_not_sent" role="status">{__("kwtsms.twofa.not_sent")|fn_html_escape}</p>{/if}
     <form name="kwtsms_twofa_form" id="kwtsms_twofa_form" action="{""|fn_url}" method="post" class="kwtsms-twofa__form">

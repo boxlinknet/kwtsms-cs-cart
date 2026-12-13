@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Upgrade/PostUpgrade.php
- * CREATED:   2026-10-23 17:33 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The content step of the 1.2.0 upgrade, run by upgrades/1.2.0/scripts/post.php after the Upgrade Center
  *            copied the files: (1) from 1.0.0 the 1.1.0 content step first (Kwtsms110::runContent(), which writes
@@ -14,12 +12,12 @@
  * WHY:       Phase 3 Milestone 1 (PRD 8 and 13). The migration (Kwtsms120) is DDL only because migrations run before
  *            the file copy (P2-R6); settings, language files and the version need the 1.2.0 files. An upgrade changes
  *            no edited template, switch, setting or credential, writes no notification_settings row, turns no
- *            feature on, writes no phone-index row and no kwtsms_phone_index_state key (P3-31): the index backfill
+ *            feature on, writes no phone-index row and no kwtsms_phone_index_state key: the index backfill
  *            starts only when an admin turns a phone feature on. Every step is idempotent.
- *            2026-10-24 23:03 +03: M1.7b fix round 1 (review M4), task 596. The one setting it does change: the Image
- *            verification scenario kwtsms_sms_code is ticked (P3-36), in the global list and in every storefront
+ *            M1.7b. The one setting it does change: the Image
+ *            verification scenario kwtsms_sms_code is ticked, in the global list and in every storefront
  *            list; a retry after a failed step ticks it again.
- *            2026-10-23 18:31 +03: M1.1b fix round 1 (I1), task 596. Uploading the package again is NOT a retry: the
+ *            M1.1b. Uploading the package again is NOT a retry: the
  *            Upgrade Center refuses a package whose from_version differs from the addon.xml on disk, and by the time
  *            post.php runs the 1.2.0 files are on disk. So selfHeal() (called on the admin-area before_dispatch hook)
  *            runs this step again whenever the stored add-on version is behind the files.
@@ -45,10 +43,10 @@ class PostUpgrade
     /**
      * Language variables whose text changed between 1.1.0 and 1.2.0, with the value 1.1.0 shipped, per language
      * ('name' => ['en' => ..., 'ar' => ...]; another language was filled from the English text). A stored value that
-     * still equals it is the shipped one and is updated; an edited one stays (ruling P2-R17). None changed so far:
+     * still equals it is the shipped one and is updated; an edited one stays. None changed so far:
      * a later task that rewrites an existing text adds the old one here. ASCII only (\u{} escapes).
      *
-     * 2026-10-29 00:07 +03: Task M1.11s item 3 (SafatMall note 3), task 596. The password recovery default is shorter
+     * The password recovery default is shorter
      * in 1.2.0 (the 1.1.0 text ended in "Not you? Ignore."). Its name is a template language variable
      * (kwtsms.tpl.<event>.<receiver>), so the same map also drives refreshUneditedTemplateBodies().
      */
@@ -64,7 +62,7 @@ class PostUpgrade
     ];
 
     /**
-     * 2026-10-23 18:31 +03: M1.1b fix round 1 (I1), task 596. Copy of Kwtsms110::SHIPPED_1_0_0 (the four texts 1.0.0
+     * M1.1b. Copy of Kwtsms110::SHIPPED_1_0_0 (the four texts 1.0.0
      * shipped and 1.1.0 changed). Used only when a store at 1.0.0 is healed without the 1.1.0 migration file (the file
      * lives in the upgrade package, not in the add-on tree); a unit test compares it with the original.
      */
@@ -100,7 +98,7 @@ class PostUpgrade
         ],
     ];
 
-    /** The default templates 1.2.0 added (2026-10-29 20:10 +03: M1.13b fix round 1, task 596). */
+    /** The default templates 1.2.0 added. */
     private const TEMPLATES_1_2_0 = ['otp.code|C', 'security.phone_changed|C'];
 
     /** Name of the database lock that serializes post-upgrade runs (post.php and the self-heal). */
@@ -109,7 +107,7 @@ class PostUpgrade
     /** Seconds after a heal run (success or failure) during which the same admin session does not run it again. */
     public const HEAL_BACKOFF = 300;
 
-    /** Session key of the last heal run (2026-10-23 19:35 +03, M1.1b fix round 2, task 596). */
+    /** Session key of the last heal run. */
     private const HEAL_SESSION_KEY = 'kwtsms_heal_at';
 
     /** @var bool True once selfHeal() has looked at the version in this request */
@@ -124,7 +122,7 @@ class PostUpgrade
      */
     public static function run(string $from_version, ?callable $seeder = null): void
     {
-        // 2026-10-29 20:10 +03: M1.13b fix round 1 (branch review I3, ruling P3-R16), task 596. $seeder replaces the
+        // M1.13b. $seeder replaces the
         // template seed (a test injects a no-op to simulate a class that stayed old in the Upgrade Center request).
         SchemesManager::clearInternalCache(self::ADDON);
         $scheme = SchemesManager::getScheme(self::ADDON);
@@ -142,7 +140,7 @@ class PostUpgrade
                 }
                 SchemesManager::clearInternalCache(self::ADDON);
             } else {
-                // 2026-10-23 18:31 +03: M1.1b fix round 1 (I1), task 596. The self-heal has no migration file.
+                // M1.1b. The self-heal has no migration file.
                 // Everything
                 // else Kwtsms110::content() does (the vendor_monthly_quota setting, missing templates, missing
                 // language values) is covered by the generic steps below; only the refresh of the four 1.0.0 texts
@@ -153,7 +151,7 @@ class PostUpgrade
 
         self::addMissingSettings($scheme);
 
-        // 2026-10-29 19:47 +03: M1.13b fix round 1, task 596. No call of a func.php function: the Upgrade Center
+        // M1.13b. No call of a func.php function: the Upgrade Center
         // request has the OLD func.php loaded (its seed function would seed the old defaults), so the step uses the
         // classes, which autoload from the new files on disk.
         try {
@@ -174,16 +172,16 @@ class PostUpgrade
 
         self::languageValues($scheme);
 
-        // 2026-10-24 21:13 +03: Task M1.7b (P3-36), task 596. The CAPTCHA scenario of the SMS code request is
+        // The CAPTCHA scenario of the SMS code request is
         // ticked, so the mode is "always" by default. It adds one entry to the ticked list and changes nothing else;
         // no customer data is processed and no form of the 1.1.0 store changes (the scenario has no form yet).
-        // 2026-10-29 19:47 +03: M1.13b fix round 1, task 596. Through the class (autoloaded from the new files), not
+        // M1.13b. Through the class (autoloaded from the new files), not
         // fn_kwtsms_tick_sms_code_scenario(), which the old func.php of the Upgrade Center request does not have.
         if (!SmsCodeScenario::tick()) {
             throw new \RuntimeException('the image verification scenario kwtsms_sms_code was not ticked');
         }
 
-        // 2026-10-29 20:10 +03: M1.13b fix round 1 (branch review I3, ruling P3-R16), task 596. A kwtsms class that the
+        // M1.13b. A kwtsms class that the
         // old code loaded earlier in the Upgrade Center request stays old, so the seed above can have left out the
         // 1.2.0 templates. The version is set only when they exist; otherwise the step fails and a fresh request
         // repairs it.
@@ -196,9 +194,9 @@ class PostUpgrade
     }
 
     /**
-     * 2026-10-29 20:20 +03: M1.13b fix round 1 (M1.14 static report), task 596. The stored add-on version through the
+     * M1.13b (M1.14 static report). The stored add-on version through the
      * core function when this CS-Cart has it (4.21.2 does), else a direct read of the ?:addons row (the same table the
-     * core function reads), so a core without the function cannot fatal the step (SafatMall runs 4.20.1).
+     * core function reads), so a core without the function cannot fatal the step.
      */
     private static function storedVersion(): string
     {
@@ -223,7 +221,6 @@ class PostUpgrade
     /**
      * The default templates 1.2.0 added ("event_id|receiver") that the store lacks: no template row, or a row without a
      * description. A fixed list on purpose: Defaults::events() may itself be a stale in-memory class.
-     * 2026-10-29 20:10 +03: M1.13b fix round 1 (branch review I3, ruling P3-R16), task 596.
      *
      * @return string[]
      */
@@ -260,9 +257,9 @@ class PostUpgrade
      */
     public static function runReported(string $from_version, ?callable $step = null): bool
     {
-        // 2026-10-23 17:37 +03: Task M1.1b, task 596. $step lets a test prove the failure path (like
+        // $step lets a test prove the failure path (like
         // Kwtsms110::runContent).
-        // 2026-10-23 18:31 +03: M1.1b fix round 1 (I1), task 596. One run at a time: post.php and a self-heal from an
+        // M1.1b. One run at a time: post.php and a self-heal from an
         // admin request can overlap (the Upgrade Center takes several requests); the second one leaves the work to the
         // first (non-blocking lock).
         $locked = $step === null;
@@ -283,7 +280,7 @@ class PostUpgrade
             } catch (\Throwable $inner) {
                 error_log('kwtsms: the debug log write failed: ' . get_class($inner));
             }
-            // 2026-10-23 17:41 +03: Task M1.1b, task 596. The notice is escaped like every notice (package gate).
+            // The notice is escaped like every notice (package gate).
             if (function_exists('fn_set_notification') && function_exists('fn_html_escape')) {
                 fn_set_notification(
                     'E',
@@ -308,7 +305,7 @@ class PostUpgrade
      * The retry. The add-on files are 1.2.0 (this class is one of them); when the stored add-on version is behind,
      * a post-upgrade step failed or has not run, so it runs again with the stored version as $from. Idempotent;
      * once per request; nothing when the version is current (one indexed query).
-     * 2026-10-23 19:35 +03: M1.1b fix round 2 (N1), task 596. Only a store administrator (session auth user_type 'A'
+     * M1.1b. Only a store administrator (session auth user_type 'A'
      * with a user id) can trigger it: the hook fires before core's login check, so an anonymous visitor of the admin
      * login page and a vendor user (user_type 'V') must not. After a run, success or failure, the session is stamped
      * and the heal is skipped for HEAL_BACKOFF seconds, so a failure that persists runs and notifies once per admin
@@ -322,7 +319,6 @@ class PostUpgrade
      */
     public static function selfHeal(bool $once = true, ?array $auth = null, ?int $now = null): bool
     {
-        // 2026-10-23 18:31 +03: M1.1b fix round 1 (I1), task 596.
         if ($once && self::$healChecked) {
             return false;
         }
@@ -337,13 +333,13 @@ class PostUpgrade
         }
         self::$healChecked = true;
         $from = self::storedVersion();
-        // 2026-10-29 20:10 +03: M1.13b fix round 1 (review I3, ruling P3-R16), task 596. A store whose version is
+        // M1.13b. A store whose version is
         // already current but whose 1.2.0 templates are missing (a stale class seeded the old set) is repaired too.
-        // 2026-11-04 18:20 +03: Task M2.0 (P3-60), task 596. The files are 1.3.0 now: a stored version below 1.3.0
+        // The files are 1.3.0 now: a stored version below 1.3.0
         // (1.0.0, 1.1.0 or 1.2.0, final or any rc) is finished by PostUpgrade130, which runs the 1.2.0 content first
         // for 1.0.0 / 1.1.0 and the rc wording refresh for 1.2.0; a 1.3.0 store with a template missing is repaired by
         // it too (it never writes a version below 1.3.0).
-        // 2026-11-12 02:03 +03: task 596 M3.0 (P3-80). The files are 1.4.0 now: a stored version below 1.4.0 is
+        // M3.0. The files are 1.4.0 now: a stored version below 1.4.0 is
         // finished by PostUpgrade140, which runs the 1.3.0 step first for a store still below 1.3.0; a 1.4.0 store
         // with a template missing (its own list or the 1.3.0 one) is repaired by it too.
         if (
@@ -399,7 +395,7 @@ class PostUpgrade
         if (self::missingSettings($scheme) === []) {
             return;
         }
-        // 2026-10-29 20:20 +03: M1.13b fix round 1 (M1.14 static report), task 596. These three core functions have
+        // M1.13b (M1.14 static report). These three core functions have
         // no equivalent direct write: a core without them fails the step with a message (reported, retried), never
         // a fatal.
         $needed = ['fn_update_addon_settings', 'fn_get_addon_settings_values', 'fn_get_addon_settings_vendor_values'];
@@ -422,7 +418,7 @@ class PostUpgrade
 
     /**
      * Inserts the language variables the store lacks (INSERT IGNORE: an edited value stays; REPLACE INTO would
-     * overwrite it, spike of Task A1) and refreshes the originals.
+     * overwrite it, spike of) and refreshes the originals.
      *
      * @param object $scheme The add-on scheme
      *
@@ -431,7 +427,7 @@ class PostUpgrade
     private static function languageValues($scheme): void
     {
         self::refreshUneditedValues((array) $scheme->getLanguageValues(false));
-        // 2026-10-29 00:07 +03: Task M1.11s item 3, task 596. The stored template texts follow, same rule.
+        // The stored template texts follow, same rule.
         self::refreshUneditedTemplateBodies((array) $scheme->getLanguageValues(false));
         foreach (array_chunk((array) $scheme->getLanguageValues(false), 500) as $chunk) {
             db_query('INSERT IGNORE INTO ?:language_values ?m', $chunk);
@@ -442,7 +438,7 @@ class PostUpgrade
     }
 
     /**
-     * 2026-10-29 00:07 +03: Task M1.11s item 3 (SafatMall note 3), task 596. The SMS template texts are stored in
+     * The SMS template texts are stored in
      * kwtsms_template_descriptions (seeded once from the language variables, INSERT IGNORE), so a new shipped default
      * does not reach a store by itself. A stored body is replaced by the 1.2.0 text only where it still equals the
      * 1.1.0 shipped one AND its row is not marked edited (is_edited N); an edited text, or any other text, stays.
@@ -471,7 +467,7 @@ class PostUpgrade
                 continue;
             }
             $updated += (int) db_query(
-                // 2026-10-29 03:23 +03: wrapped to 120 columns, no change in the SQL, task 596.
+                // wrapped to 120 columns, no change in the SQL.
                 'UPDATE ?:kwtsms_template_descriptions d INNER JOIN ?:kwtsms_templates t'
                 . ' ON t.template_id = d.template_id'
                 . ' SET d.body = ?s WHERE t.event_id = ?s AND t.receiver = ?s AND d.lang_code = ?s AND d.body = ?s'
@@ -497,7 +493,7 @@ class PostUpgrade
      *
      * @return int Number of values updated
      *
-     * 2026-10-29 03:23 +03: docblock moved back onto this method (another method sat between), task 596.
+     * docblock moved back onto this method (another method sat between).
      */
     public static function refreshUneditedValues(array $rows, ?array $shipped = null): int
     {

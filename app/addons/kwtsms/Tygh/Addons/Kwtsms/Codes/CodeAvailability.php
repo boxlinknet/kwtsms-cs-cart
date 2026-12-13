@@ -2,12 +2,10 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Codes/CodeAvailability.php
- * CREATED:   2026-10-24 12:36 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Whether a code SMS can be sent for a storefront right now (state()), what a send result means for a code
  *            request (classify()), and the admin alert that follows a "not sendable" state (alert()).
- * WHY:       Task M1.4 (SafatMall I3; rulings P3-13, P3-14, P3-24, PRD 6.12 "OTP blocked with KWT-SMS"). A code
+ * WHY: A code
  *            feature must never skip its verification silently: when SMS sending is off-line the request is paused or
  *            (setting otp_unreachable = continue) let through with an alert, and a per-number outcome (rate limit,
  *            number not covered) is never a reason to bypass. This class is the one place that names those states, so
@@ -15,7 +13,7 @@
  * USAGE:     $av = Tygh::$app['kwtsms.code_availability'];
  *            $av->state(1);   // 'ok' | 'off' | 'gateway' | 'balance' | 'pilot' | 'sender'
  *              off      global sending is OFF (enabled = N) and no code feature is ON: forms behave like core
- *              sending_off  sending is OFF while a code feature is ON (2026-10-24 14:36 +03, fix round 1, P3-R5): not
+ *              sending_off  sending is OFF while a code feature is ON: not
  *                       sendable, follows otp_unreachable and raises the alert; gate() gives the action
  *              gateway  the breaker is open, sending is suspended, or the add-on is not configured
  *              balance  the cached balance is under 1 credit (a known balance; an unknown one is "not configured")
@@ -42,15 +40,15 @@ class CodeAvailability
     public const BALANCE = 'balance';
     public const PILOT = 'pilot';
     public const SENDER = 'sender';
-    /** 2026-10-24 14:36 +03: Task M1.4 fix round 1 (I2, P3-R5), task 596. Sending OFF while a code feature is ON. */
+    /** Sending OFF while a code feature is ON. */
     public const SENDING_OFF = 'sending_off';
 
     /** The reasons alert() names; any other value is raised as "other". */
-    // 2026-10-24 23:52 +03: Task M1.8a (P3-24, M1.4 carry), task 596. rejected (kwtSMS refused the text) and template
+    // rejected (kwtSMS refused the text) and template
     // (the code text is missing or empty) join, so no not-sendable result is reported as "the cause is unknown".
     public const ALERT_REASONS = [
         'gateway', 'balance', 'pilot', 'sender', 'sending_off', 'daily_cap', 'rejected', 'template', 'other',
-        // 2026-10-29 20:07 +03: Task 596 (branch review I2a, ruling P3-R15). The code SMS daily cap (setting
+        // The code SMS daily cap (setting
         // cap_code_day).
         'code_cap',
     ];
@@ -63,7 +61,7 @@ class CodeAvailability
     /** Outcomes where the gateway took the number. */
     private const SENT_OUTCOMES = ['accepted', 'test_queued', 'partial_accept'];
 
-    /** Outcomes about this number only (P3-10): never a bypass, never an alert. */
+    /** Outcomes about this number only: never a bypass, never an alert. */
     private const NUMBER_OUTCOMES = [
         'rate_limited', 'no_coverage', 'blocked_country', 'invalid', 'duplicate', 'no_phone',
     ];
@@ -99,11 +97,11 @@ class CodeAvailability
     public function state(int $storefront_id): string
     {
         if (!$this->config->enabled()) {
-            // 2026-10-24 14:36 +03: Task M1.4 fix round 1 (I2, ruling P3-R5: P3-24 wins over P3-13). With a code
+            // With a code
             // feature
             // ON, sending OFF is "not sendable" (never a silent skip of the verification); with none ON the forms
             // behave like core.
-            // 2026-11-04 18:20 +03: Task M2.0 (P3-59), task 596. codeFeaturesOn() replaces the registerCode() ||
+            // codeFeaturesOn() replaces the registerCode() ||
             // phoneChangeCode() test: every code feature of 1.3.0 counts.
             return $this->config->codeFeaturesOn() ? self::SENDING_OFF : self::OFF;
         }
@@ -132,7 +130,7 @@ class CodeAvailability
     }
 
     /**
-     * 2026-10-24 14:36 +03: Task M1.4 fix round 1 (I2), task 596. What a code feature does now: 'send' (ok), 'inactive'
+     * What a code feature does now: 'send' (ok), 'inactive'
      * (sending OFF and no code feature ON: forms behave like core), 'refuse' (not sendable, otp_unreachable =
      * pause, the
      * default) or 'bypass' (not sendable, otp_unreachable = continue). Refuse and bypass raise the admin alert with the
@@ -158,7 +156,7 @@ class CodeAvailability
      * What a send result means for the code request: sent (the gateway took it), number (this number only: rate
      * limit, no coverage, country, bad number), busy (the store hourly cap) or unsendable (everything else, including
      * every deferral and failure that is not about the number). $reason is the attempt reason; today it does not change
-     * the answer, it is part of the signature because a deferral is told by its reason (P3-13).
+     * the answer, it is part of the signature because a deferral is told by its reason.
      */
     public function classify(string $outcome, string $reason): string
     {
@@ -176,7 +174,7 @@ class CodeAvailability
     }
 
     /**
-     * 2026-10-24 23:52 +03: Task M1.8a (P3-24, M1.4 carry), task 596. The alert reason of a send result that classify()
+     * The alert reason of a send result that classify()
      * calls unsendable. Every canonical outcome has a named reason; only an outcome nobody knows is "other".
      */
     public function reasonFor(string $outcome, string $reason): string
@@ -185,7 +183,7 @@ class CodeAvailability
             case 'blocked_balance':
                 return 'balance';
             case 'blocked_daily_cap':
-                // 2026-10-29 20:07 +03: Task 596 (I2a, P3-R15). Its own reason for the code cap.
+                // Its own reason for the code cap.
                 return $reason === 'cap_code_day' ? 'code_cap' : 'daily_cap';
             case 'blocked_pilot':
                 return 'pilot';
@@ -215,7 +213,7 @@ class CodeAvailability
     }
 
     /**
-     * 2026-10-29 20:07 +03: Task 596 (branch review I2b, ruling P3-R15). Whether a not-sendable send result may
+     * Whether a not-sendable send result may
      * become a "continue"
      * bypass: only when the gateway side failed. A refusal by one of the add-on's own limits (the code cap, the
      * store cap, a busy cap lock) is never a bypass, or whoever pumps the limit also switches the verification off.
@@ -230,7 +228,7 @@ class CodeAvailability
     }
 
     /**
-     * Raises the admin alert otp_unavailable (bell and e-mail) for a reason, once per reason per 24 hours (P3-24).
+     * Raises the admin alert otp_unavailable (bell and e-mail) for a reason, once per reason per 24 hours.
      * Never throws: a failed alert must not break the request.
      */
     public function alert(string $reason): void

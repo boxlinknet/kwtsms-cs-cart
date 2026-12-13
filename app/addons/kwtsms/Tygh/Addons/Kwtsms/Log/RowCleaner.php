@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Log/RowCleaner.php
- * CREATED:   2026-10-20 21:33 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Turns an arbitrary array into a complete, safe row of one log table: unknown keys dropped,
  *            defaults applied, every value cast and limited by its column type, invalid UTF-8 repaired
@@ -109,9 +107,9 @@ class RowCleaner
     }
 
     /**
-     * 2026-10-20 22:24 +03: a text longer than its column is cut on a character boundary and ends with the
+     * a text longer than its column is cut on a character boundary and ends with the
      * visible ASCII marker " [truncated, N bytes]" (N = size of the cleaned text), the whole result within
-     * $limit bytes, so the PRD 6.8 detail view can show the truncated flag (Task 1.4 fix round 1, task 596).
+     * $limit bytes, so the PRD 6.8 detail view can show the truncated flag.
      */
     private static function cut(string $text, int $limit): string
     {

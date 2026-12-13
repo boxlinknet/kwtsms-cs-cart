@@ -2,13 +2,11 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Orders/ShipmentSmsData.php
- * CREATED:   2026-10-22 17:59 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The data_class of the order.shipment_updated declaration: turns the raw tracking number an admin typed
  *            into the {tracking_number} of the SMS (trimmed, spaces collapsed, at most 40 characters, printable ASCII
  *            only, else empty).
- * WHY:       Phase 2 Task A5 (SafatMall F2, ruling R4). The tracking number is free text. A control character would
+ * WHY:       Phase 2 The tracking number is free text. A control character would
  *            corrupt the message, and any non-GSM character would turn the whole SMS to Unicode and cut a page from
  *            160 to 70 characters.
  * USAGE:     'data_class' => ShipmentSmsData::class in schemas/kwtsms/events.php; OrderNotifier builds it with no
@@ -25,11 +23,11 @@ final class ShipmentSmsData implements DeclaredSmsData
     /** Longest tracking number put into an SMS, in characters. */
     public const MAX_LENGTH = 40;
 
-    /** Longest tracking URL put into an SMS, in characters (2026-10-22 task A5 fix round 1, task 596). */
+    /** Longest tracking URL put into an SMS, in characters. */
     public const MAX_URL = 200;
 
     /**
-     * 2026-10-22 18:37 +03: Task A5 fix round 1 (I1, M1), task 596. Besides the cleaned tracking number: carrier
+     * Besides the cleaned tracking number: carrier
      * and tracking_url
      * cleaned the same way (printable ASCII or empty, so no value turns a GSM-7 SMS into UCS-2), and shipment_info,
      * the sentence part the default texts use: carrier and tracking number are optional in core, so any
@@ -49,7 +47,7 @@ final class ShipmentSmsData implements DeclaredSmsData
         $tracking = self::trackingNumber(self::scalar($shipment['tracking_number'] ?? ''));
         $carrier = self::asciiText(self::scalar($info['name'] ?? ''), self::MAX_LENGTH);
         $url = self::asciiText(self::scalar($info['tracking_url'] ?? ''), self::MAX_URL);
-        // 2026-10-23 05:59 +03: Cleanup CA1-7 (A5), task 596. The language the template is rendered in (kwtsms_lang,
+        // The language the template is rendered in (kwtsms_lang,
         // set by OrderNotifier), else the order's own, as before.
         $lang = strtolower(self::scalar($data['kwtsms_lang'] ?? ($data['order_info']['lang_code'] ?? '')));
 
@@ -76,7 +74,6 @@ final class ShipmentSmsData implements DeclaredSmsData
 
     /**
      * The text with one final period: a value that already ends with "." does not give "X..".
-     * 2026-10-23 05:59 +03: added, Cleanup CA1-7 (A5), task 596.
      */
     private static function sentence(string $text): string
     {
@@ -84,7 +81,7 @@ final class ShipmentSmsData implements DeclaredSmsData
     }
 
     /**
-     * 2026-10-22 18:37 +03: Task A5 fix round 1 (M1), task 596. Printable ASCII only (control characters removed,
+     * Printable ASCII only (control characters removed,
      * white space
      * collapsed, cut to $max); a value with any non-ASCII character becomes '' (it would force UCS-2).
      */

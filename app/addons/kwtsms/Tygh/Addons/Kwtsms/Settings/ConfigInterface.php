@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Settings/ConfigInterface.php
- * CREATED:   2026-10-20 21:19 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Contract of the add-on's typed settings: one getter per PRD 9 setting, the decrypted API
  *            password, the credentials state, and the allow-listed save().
@@ -128,7 +126,6 @@ interface ConfigInterface
 
     /**
      * Recipients one vendor may SMS per calendar month; 0 = vendor SMS off, 100 when unset or invalid.
-     * 2026-10-22 13:15 +03: added (P2-6), Task A1, task 596.
      */
     public function vendorMonthlyQuota(): int;
 
@@ -148,7 +145,7 @@ interface ConfigInterface
 
     public function cronKey(): string;
 
-    // Phone and codes. 2026-10-23 15:12 +03: Task M1.1a (1.2.0), task 596. Every getter returns its default for an
+    // Phone and codes. (1.2.0). Every getter returns its default for an
     // absent setting, an out of range value or a malformed one.
 
     /** C3: country check on the phones of registration, checkout and profile. Default N. */
@@ -189,16 +186,16 @@ interface ConfigInterface
      */
     public function otpResendWaits(): array;
 
-    /** 'pause' or 'continue' (P3-13), default 'pause' */
+    /** 'pause' or 'continue', default 'pause' */
     public function otpUnreachable(): string;
 
-    /** 1..10000, default 5 (2026-10-24 23:49 +03: was 20, Task M1.8a, P3-35, task 596) */
+    /** 1.10000, default 5 */
     public function capIpHour(): int;
 
-    /** 1..10000, default 20 (2026-10-24 23:49 +03: was 100, Task M1.8a, P3-35, task 596) */
+    /** 1.10000, default 20 */
     public function capIpDay(): int;
 
-    /** 2026-10-24 23:49 +03: Task M1.8a (P3-34), task 596. Code SMS per phone and hour, 1..100, default 5 */
+    /** Code SMS per phone and hour, 1.100, default 5 */
     public function capPhoneHour(): int;
 
     /** 5..10000, default 30 */
@@ -237,7 +234,7 @@ interface ConfigInterface
      */
     public function turnstileSecret(): string;
 
-    // Sign-in and security. 2026-11-04 18:19 +03: Task M2.0 (1.3.0), task 596. Every getter returns its default (the
+    // Sign-in and security. (1.3.0). Every getter returns its default (the
     // feature OFF) for an absent setting, an out of range value or a malformed one.
 
     /** B2: sign in with a code sent to a verified phone. Default N. */
@@ -279,8 +276,8 @@ interface ConfigInterface
     public function failSpikeThreshold(): int;
 
     /**
-     * 2026-11-12 02:02 +03: task 596 M3.0. The 1.4.0 settings, all OFF by default.
-     * Back-in-stock recipients per fan-out: 1..500 (above 500 reads as 500), default 500 (P3-65).
+     * M3.0. The 1.4.0 settings, all OFF by default.
+     * Back-in-stock recipients per fan-out: 1.500 (above 500 reads as 500), default 500.
      */
     public function bisMaxRecipients(): int;
 
@@ -319,7 +316,7 @@ interface ConfigInterface
 
     /**
      * Replaces the cron key with 32 random hex characters. The only code that writes cron_key: no save()
-     * mode accepts a key a caller chose (2026-10-20 22:18 +03, Task 1.4 fix round 1, task 596).
+     * mode accepts a key a caller chose.
      *
      * @return string The new key
      *

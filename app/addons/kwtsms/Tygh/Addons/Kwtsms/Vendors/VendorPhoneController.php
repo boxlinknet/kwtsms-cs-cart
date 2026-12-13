@@ -2,12 +2,10 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Vendors/VendorPhoneController.php
- * CREATED:   2026-11-06 18:33 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The body of the vendor-panel controller kwtsms_vendor: phone (GET page), send_code (POST: a code to the
  *            company phone), verify (POST: the typed code confirms the number).
- * WHY:       Task M2.6 (SafatMall F4, P3-56). Order of every request: verb (405), mode (404), the feature
+ * WHY: Order of every request: verb (405), mode (404), the feature
  *            (Multi-Vendor, switch ON, a signed-in vendor administrator, not an "act as user" session: 404), the verb
  *            of the mode (404),
  *            the own constant-time check of the session security hash on every POST (403 before anything is read or

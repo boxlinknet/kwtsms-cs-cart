@@ -2,14 +2,12 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Phones/CountrySelector.php
- * CREATED:   2026-11-06 07:34 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The storefront phone country selector (C2): the countries it offers (the allowed ones of
  *            customer_sms_countries: ISO2, calling code, localized name), whether it is active (its switch AND the
  *            country check C3), the default country, the payload the browser script reads, and the allowed calling
  *            codes a posted kwtsms_cc[<field>] is checked against.
- * WHY:       Task M2.5 (P3-55, SafatMall C2). Customers should pick one of the countries the store really sends to.
+ * WHY: Customers should pick one of the countries the store really sends to.
  *            The list is only a convenience: the server re-reads the allowed list and decides (PhoneRules, the
  *            canonical form), never the browser.
  * USAGE:     $sel = new CountrySelector($config);  $sel->active();  $sel->countries('en');

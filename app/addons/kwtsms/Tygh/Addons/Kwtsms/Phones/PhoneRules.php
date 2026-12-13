@@ -2,19 +2,17 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Phones/PhoneRules.php
- * CREATED:   2026-10-24 15:29 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The server-side phone rule of AREA C (registration, checkout, profile): one typed phone becomes its
  *            canonical form, or is refused as invalid (not a mobile, wrong length, letters, e-mail) or as a country
  *            the store does not send to. Also the customer-facing text of each refusal and the GCC country set.
- * WHY:       Task M1.5 (SafatMall C3, P3-15). Core validates a phone in the browser only. The allowed countries are the
+ * WHY: Core validates a phone in the browser only. The allowed countries are the
  *            existing customer_sms_countries setting (C1); the check runs only when phone_country_check is ON and only
- *            on a new or changed phone (P3-21), which the callers decide.
+ *            on a new or changed phone, which the callers decide.
  * USAGE:     $r = (new PhoneRules($config))->check($posted_phone, $hint_cc);  // ['ok', 'phone', 'reason']
  *            $text = $rules->message($r['reason'], $config->customerSmsCountries());
  * DEPENDS:   Settings\ConfigInterface::customerSmsCountries(), Sms\PhoneNormalizer, Phones\PhoneFormat, __(),
- *            Admin\SettingsPage::localizeCountryOptions() and core country_descriptions (names, M1.5 fix round 1).
+ *            Admin\SettingsPage::localizeCountryOptions() and core country_descriptions.
  */
 
 namespace Tygh\Addons\Kwtsms\Phones;
@@ -38,7 +36,7 @@ final class PhoneRules
     private $names;
 
     /**
-     * 2026-10-24 16:26 +03: $names added, Task M1.5 fix round 1 (localized country names), task 596.
+     * $names added (localized country names).
      *
      * @param callable|null $names (string $lang): array<string,string>, ISO2 => country name in $lang (test seam)
      */
@@ -75,7 +73,7 @@ final class PhoneRules
     /**
      * The customer-facing text of a refusal ('' for any other reason).
      *
-     * 2026-10-24 16:26 +03: Task M1.5 fix round 1 (localized country names), task 596. The country names are those of
+     * (localized country names). The country names are those of
      * core's country descriptions in $lang (default: the current language), the English table where a name is missing.
      *
      * @param string[]    $allowed_cc Calling codes shown in the country text, e.g. ['965']

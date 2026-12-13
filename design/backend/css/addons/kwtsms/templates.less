@@ -1,7 +1,5 @@
 /*
 FILE:      design/backend/css/addons/kwtsms/templates.less
-CREATED:   2026-10-21 03:28 +03
-TASK:      596
 AUTHOR:    kwtSMS
 WHAT:      Styles of the kwtSMS Templates page: language tabs, the matrix with its switches and badges, the editor, and
            the SMS meter.
@@ -17,7 +15,7 @@ DEPENDS:   Nothing at build time.
 @kwt-brand: #FFA200;
 @kwt-brand-tint: #FFF1D6;
 @kwt-text: #434345;
-// 2026-10-21 09:01 +03: cleanup item 12, task 596. The old lighten(@kwt-text, 22%) was #7A7A7E, 4.27:1 on white. One muted grey for
+// The old lighten(@kwt-text, 22%) was #7A7A7E, 4.27:1 on white. One muted grey for
 // every add-on page: #666669, 5.72:1 on white and 5.35:1 on the #F7F7F8 wash.
 @kwt-muted: #666669;
 @kwt-accent: #79CCF2;
@@ -442,7 +440,7 @@ DEPENDS:   Nothing at build time.
         padding-inline-start: 18px;
     }
 
-    /* ---- Send a test of this template (2026-10-21 05:19 +03, Task 1.12 fix round 1 item 2) ---- */
+    /* ---- Send a test of this template ---- */
     .kwtsms-test__help {
         margin: 0 0 8px;
         font-size: 12px;
@@ -470,7 +468,7 @@ DEPENDS:   Nothing at build time.
         margin: 18px 0 0;
     }
 
-    /* ---- SMS brand name (2026-10-21 05:19 +03, Task 1.12 fix round 1 item 3, ruling R33) ---- */
+    /* ---- SMS brand name ---- */
     .kwtsms-brand {
         margin-block: 14px 18px;
         padding: 12px 14px 14px;
@@ -507,7 +505,7 @@ DEPENDS:   Nothing at build time.
         font-size: 12px;
         color: @kwt-muted;
     }
-    /* 2026-10-21 14:06 +03: the fallback line under the field (cleanup 2 item 3, task 596): full row width, its text starts
+    /* the fallback line under the field: full row width, its text starts
        under the input (label 200 px + 12 px gap), muted token (5.72:1 on white); on a phone the label and input stack, so it
        starts at the edge. */
     .kwtsms-brand__fallback {
@@ -517,7 +515,7 @@ DEPENDS:   Nothing at build time.
         padding-inline-start: 212px;
         font-size: 12px;
     }
-    /* 2026-10-21 06:00 +03: a full count is expected (the field stops at 20), so it is bold, not an error colour. */
+    /* a full count is expected (the field stops at 20), so it is bold, not an error colour. */
     .kwtsms-brand__row.is-full .kwtsms-brand__count {
         color: @kwt-text;
         font-weight: 600;
@@ -530,7 +528,7 @@ DEPENDS:   Nothing at build time.
         background: @kwt-brand-tint;
     }
 
-    /* 2026-10-22 16:17 +03: Task A3, task 596. The storefront selector (tabs like the languages), the read-only master state and the
+    /* The storefront selector (tabs like the languages), the read-only master state and the
        storefront's own control in a row, the badge of a row that uses the All storefronts text. */
     .kwtsms-storefronts {
         display: flex;
@@ -571,7 +569,7 @@ DEPENDS:   Nothing at build time.
         background: @kwt-accent-tint;
         box-shadow: inset 0 0 0 1px fade(@kwt-accent, 80%);
     }
-    // 2026-11-16 13:57 +03: Task M3.7 (B7, P3-68), task 596. The Conditions dialog of a row.
+    // The Conditions dialog of a row.
     .kwtsms-cond {
         margin-block-start: 6px;
     }
@@ -637,14 +635,14 @@ DEPENDS:   Nothing at build time.
         .kwtsms-brand__input {
             flex: 1 1 100%;
         }
-        // 2026-10-21 14:06 +03: cleanup 2 item 3, task 596: the stacked layout has no label column to align under.
+        // cleanup 2 item 3: the stacked layout has no label column to align under.
         .kwtsms-brand__fallback {
             padding-inline-start: 0;
         }
     }
 }
 
-/* 2026-11-29 01:56 +03: 1.4.2 defects (a) and (b), task 596. On a phone a row with a storefront switch form or a long note
+/* 1.4.2 defects (a) and (b). On a phone a row with a storefront switch form or a long note
    (class kwtsms-row--stack, set in templates.tpl) is one column: label, receiver, switch cell, text, actions. In the two-column
    card the auto switch column was wider than the card, so it overlapped the names (375 px, EN and AR). */
 @media (max-width: 599px) {
@@ -660,8 +658,8 @@ DEPENDS:   Nothing at build time.
     }
 }
 
-/* 2026-10-21 03:42 +03: below 980 px (768 with the admin menu open) a row is a small card instead of a five-column table row: the
-   text column had about 150 px and broke every word onto its own line. Task 1.12, task 596. */
+/* below 980 px (768 with the admin menu open) a row is a small card instead of a five-column table row: the
+   text column had about 150 px and broke every word onto its own line. */
 @media (max-width: 979px) {
     .kwtsms-page.kwtsms-templates {
         .kwtsms-editor__grid {
@@ -721,7 +719,7 @@ DEPENDS:   Nothing at build time.
         .kwtsms-switch-note {
             max-width: none;
         }
-        /* 2026-11-17 07:20 +03: Task M3.13 (parked from M3.1), task 596. The core floating SIDEBAR tab overlays the
+        /* (parked from M3.1). The core floating SIDEBAR tab overlays the
            inline-end edge at this width and clipped the "No switch here" note: keep the note clear of the tab and let
            it break anywhere. The tester opens the 375 px screenshots (EN and AR) to confirm. */
         .kwtsms-switch-note {
@@ -750,7 +748,7 @@ DEPENDS:   Nothing at build time.
     }
 }
 
-/* 2026-11-17 12:05 +03: tester 4 fix, task 596. The import preview table scrolls sideways inside its own box
+/* tester 4 fix. The import preview table scrolls sideways inside its own box
    (EN 375 px clipped the last column); direction-neutral, works in RTL too. */
 .kwtsms-page.kwtsms-templates .kwtsms-import__preview .table-responsive-wrapper {
     overflow-x: auto;
@@ -760,7 +758,7 @@ DEPENDS:   Nothing at build time.
 .kwtsms-page.kwtsms-templates .kwtsms-import__preview .kwtsms-import__table {
     min-width: 480px;
 }
-/* 2026-11-17 17:37 +03: tester 4, task 596. The confirm form is .kwtsms-inline-form (inline-block, shrink-to-fit), so it grew
+/* tester 4. The confirm form is .kwtsms-inline-form (inline-block, shrink-to-fit), so it grew
    to the table's min-width and the box never had to scroll (the page itself overflowed at 375). A block form takes the
    width of its container and the table scrolls inside the box. */
 .kwtsms-page.kwtsms-templates .kwtsms-import__preview .kwtsms-inline-form {

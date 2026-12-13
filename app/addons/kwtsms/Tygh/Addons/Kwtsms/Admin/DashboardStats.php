@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Admin/DashboardStats.php
- * CREATED:   2026-10-21 03:12 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Every database read of the Dashboard (PRD 6.9): the counters for today, 7 and 30 days (live and test
  *            separately), the Problems panel (outcomes, API codes, countries), credits by event and receiver for this
@@ -21,8 +19,8 @@
  *            $stats->problems($since, $now);   $stats->outbox($now);   $stats->queries($now) -> name => SQL text
  *            Test seam: fetchRows(), fetchRow(), fetchField() are the only places that call the database.
  * DEPENDS:   CS-Cart db_get_array(), db_get_row(), db_get_field(), db_quote(); Admin\OutcomeGroups;
- *            Sms\PhoneNormalizer; Sms\SmsService::CAP_RESERVED (2026-10-21 12:56 +03: the Problems panel leaves out a
- *            cap reservation younger than IN_FLIGHT_SECONDS, review M2, task 596);
+ *            Sms\PhoneNormalizer; Sms\SmsService::CAP_RESERVED the Problems panel leaves out a
+ *            cap reservation younger than IN_FLIGHT_SECONDS, review M2);
  *            tables kwtsms_attempts, kwtsms_messages, kwtsms_outbox, kwtsms_template_descriptions.
  */
 
@@ -45,7 +43,7 @@ class DashboardStats
 
     /**
      * A cap reservation (SmsService::CAP_RESERVED, outcome unknown) younger than this is a send still in flight, not a
-     * problem: the Problems panel leaves it out. 2026-10-21 12:56 +03: added, review M2, task 596.
+     * problem: the Problems panel leaves it out. added.
      */
     public const IN_FLIGHT_SECONDS = 60;
 
@@ -86,8 +84,8 @@ class DashboardStats
     }
 
     /**
-     * 2026-10-21 06:05 +03: reads idx_created_outcome_test (created_at, outcome, is_test) only, no table row: 47 ms
-     * instead of 756 ms for 30 days of 1M attempts (Task 1.14 performance step, ruling R35), task 596.
+     * reads idx_created_outcome_test (created_at, outcome, is_test) only, no table row: 47 ms
+     * instead of 756 ms for 30 days of 1M attempts.
      *
      * @return array<int,mixed>
      */
@@ -135,9 +133,8 @@ class DashboardStats
         foreach ($this->rows($this->problemOutcomeQuery($since, $until)) as $row) {
             $outcomes[(string) $row['outcome']] = (int) $row['n'];
         }
-        // 2026-10-21 12:56 +03: a cap reservation younger than IN_FLIGHT_SECONDS is a send in flight; it is taken off
+        // a cap reservation younger than IN_FLIGHT_SECONDS is a send in flight; it is taken off
         // in a second, small query on the last minute of idx_created_at, so the main count stays index-only
-        // (review M2), task 596.
         $in_flight_from = max($since, $until - self::IN_FLIGHT_SECONDS);
         foreach ($this->rows($this->problemInFlightQuery($in_flight_from, $until)) as $row) {
             $outcome = (string) $row['outcome'];
@@ -168,8 +165,7 @@ class DashboardStats
     }
 
     /**
-     * The cap reservations (still in flight) created after $from, per problem outcome. 2026-10-21 12:56 +03: added,
-     * review M2, task 596.
+     * The cap reservations (still in flight) created after $from, per problem outcome. added,
      *
      * @return array<int,mixed>
      */
@@ -324,8 +320,7 @@ class DashboardStats
     /**
      * Rows waiting in the outbox. Backlog = pending or sending rows queued $older_than seconds ago or longer,
      * except rows that wait for the end of quiet hours on purpose: a quiet-hours row whose retry time has passed is
-     * a backlog again, because nothing sent it when its window ended (2026-10-21 05:16 +03, Task 1.11 fix round 1
-     * item 9, task 596).
+     * a backlog again, because nothing sent it when its window ended
      *
      * @return array{waiting:int,held:int,oldest:?int,backlog:int}
      */
@@ -486,7 +481,6 @@ class DashboardStats
             'attempt_counters' => $this->attemptCounterQuery($now, $today_start),
             'credit_counters' => $this->creditCounterQuery($now, $today_start),
             'problem_outcomes' => $this->problemOutcomeQuery($now - 7 * 86400, $now),
-            // 2026-10-21 12:56 +03: review M2, task 596.
             'problem_in_flight' => $this->problemInFlightQuery($now - self::IN_FLIGHT_SECONDS, $now),
             'problem_codes' => $this->problemCodeQuery($now - 7 * 86400, $now),
             'problem_countries' => $this->problemCountryQuery($now - 7 * 86400, $now),

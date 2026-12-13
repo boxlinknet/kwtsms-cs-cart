@@ -1,13 +1,11 @@
 /*
 FILE:      js/addons/kwtsms/templates.js
-CREATED:   2026-10-21 03:26 +03
-TASK:      596
 AUTHOR:    kwtSMS
 WHAT:      Script of the kwtSMS Templates page editor: the live counter and SMS meter (counter.js, a mirror of
            MessageCleaner), the worst-case estimate, the advice list, the placeholder chips, and the preview (a POST to
            kwtsms.preview_template, which sends nothing), the brand-name editor's live "n/20" count and its Unicode warning
-           (2026-10-21 05:19 +03, Task 1.12 fix round 1 item 3), and the test-send form (copies the typed text into its hidden field).
-WHY:       PRD 6.4 and Task 1.12. Display only: the server checks and cleans again on save, and the exact preview comes
+           and the test-send form (copies the typed text into its hidden field).
+WHY:       PRD 6.4 and Display only: the server checks and cleans again on save, and the exact preview comes
            from the server. Everything the server sends back is shown with textContent (never innerHTML), so a template
            body that holds an image tag with an onerror handler is only ever text. Reads its data from data- attributes of the
            editor root (.kwtsms-editor) and the page (.kwtsms-templates); holds no secret and no credential.
@@ -23,8 +21,8 @@ DEPENDS:   js/addons/kwtsms/counter.js (window.kwtsmsCounter), fetch, FormData.
         return;
     }
 
-    // 2026-10-21 04:14 +03: the separator between the parts of a count follows the page direction (an Arabic comma in
-    // Arabic), Task 1.12, task 596.
+    // the separator between the parts of a count follows the page direction (an Arabic comma in
+    // Arabic).
     var SEPARATOR = document.documentElement.dir === 'rtl' ? String.fromCharCode(0x60C) + ' ' : ', ';
 
     var INVISIBLE = /[\u{0}-\u{8}\u{B}-\u{1F}\u{7F}-\u{9F}\u{AD}\u{34F}\u{61C}\u{180E}\u{200B}-\u{200F}\u{2028}-\u{202F}\u{2060}-\u{206F}\u{3164}\u{FEFF}\u{FFA0}\u{FFFC}]/u;
@@ -126,12 +124,12 @@ DEPENDS:   js/addons/kwtsms/counter.js (window.kwtsmsCounter), fetch, FormData.
         }
 
         function update() {
-            // 2026-10-21 04:59 +03: the counter and the advice read the STORED form of the text (what is saved, rendered
-            // and sent), not the typed text. Task 1.12 fix round 1 item 1, task 596.
+            // the counter and the advice read the STORED form of the text (what is saved, rendered
+            // and sent), not the typed text.
             var text = counter.storedForm(body.value);
             var counts = counter.count(counter.clean(counter.render(text, reference)));
             var worstCounts = counter.count(counter.clean(counter.render(text, worst)));
-            // 2026-10-24 12:36 +03: Task M1.4, task 596. The event id selects the code rules; a code text reports a
+            // The event id selects the code rules; a code text reports a
             // foreign placeholder as code_template (an error, no "Save anyway"), so "unknown" stays empty for it.
             var eventId = root.getAttribute('data-kwtsms-event') || '';
             var found = counter.analyze(text, receiver, config, eventId);
@@ -255,7 +253,7 @@ DEPENDS:   js/addons/kwtsms/counter.js (window.kwtsmsCounter), fetch, FormData.
             data.append('kwtsms_tpl[event_id]', root.getAttribute('data-kwtsms-event') || '');
             data.append('kwtsms_tpl[receiver]', receiver);
             data.append('kwtsms_tpl[lang]', root.getAttribute('data-kwtsms-lang') || '');
-            // 2026-10-22 16:16 +03, Task A3, task 596: the storefront whose text is edited (its brand name shows in the preview).
+            // the storefront whose text is edited (its brand name shows in the preview).
             if ((root.getAttribute('data-kwtsms-storefront') || '0') !== '0') {
                 data.append('kwtsms_tpl[storefront_id]', root.getAttribute('data-kwtsms-storefront'));
             }
@@ -322,7 +320,7 @@ DEPENDS:   js/addons/kwtsms/counter.js (window.kwtsmsCounter), fetch, FormData.
         });
     }
 
-    // 2026-11-17 07:01 +03: M3.10b item 2, task 596. The import form refuses a file above the server's effective upload limit before
+    // M3.10b item 2. The import form refuses a file above the server's effective upload limit before
     // it is sent (core answers an over-size POST before the add-on guard, and a large upload stalls). The limit and the
     // "too large" text come from data attributes of the form; the server guard stays. The message is shown with
     // textContent only.

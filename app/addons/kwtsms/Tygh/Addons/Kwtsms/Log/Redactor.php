@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Log/Redactor.php
- * CREATED:   2026-10-20 21:23 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Removes credentials from log data (redact, redactString) and masks one-time secrets in
  *            message copies (mask).
@@ -76,7 +74,7 @@ class Redactor
     /**
      * D7: replaces each secret value (OTP code, reset link) with ******. Literal match, longest first,
      * in every form redact() knows (a link inside a raw JSON request is written https:\/\/...).
-     * 2026-10-20 21:35 +03: forms added, they were raw only, task 596.
+     * forms added, they were raw only.
      *
      * @param array<mixed> $secret_values
      */
@@ -96,9 +94,9 @@ class Redactor
      *
      * @return string[] Non-empty unique strings
      */
-    // 2026-10-20 22:19 +03: from here on every helper parameter that holds a secret, a secret-derived form map or a
+    // from here on every helper parameter that holds a secret, a secret-derived form map or a
     // context that may still hold one carries #[\SensitiveParameter] (a PHP 8.2+ stack trace then shows no value;
-    // a comment on 7.4), Task 1.4 fix round 1, task 596.
+    // a comment on 7.4).
     private static function plainSecrets(
         #[\SensitiveParameter]
         array $secrets
@@ -119,8 +117,8 @@ class Redactor
 
     /**
      * One case-insensitive pass over every encoded form of every secret (strtr() fallback).
-     * 2026-11-14 15:40 +03: the case-insensitive pass is new, a hand-typed gift certificate code in lower or mixed case
-     * (core compares codes case-insensitively) was stored in clear, task 596 M3.4 review ruling A.
+     * the case-insensitive pass is new, a hand-typed gift certificate code in lower or mixed case
+     * (core compares codes case-insensitively) was stored in clear M3.4 review ruling A.
      *
      * @param array<string, string> $map
      * @param string[]              $plain
@@ -146,7 +144,7 @@ class Redactor
         // One pass, longest form first, replaced text is never rescanned; a text that is not valid UTF-8 first retries
         // the same pass byte-wise (no /u: ASCII case-insensitive, safe on any byte), and only then falls back to the
         // exact strtr() pass.
-        // 2026-11-17 00:08 +03: P1 (M3.4 review, task M3.22, task 596): the fallback used to go straight to the
+        // P1: the fallback used to go straight to the
         // case-sensitive strtr(), so a lower-case gift certificate code in a text with one bad byte stayed visible.
         $safe = str_replace(['\\', '$'], ['\\\\', '\\$'], $replacement);
         $done = @preg_replace($pattern . 'u', $safe, $text);

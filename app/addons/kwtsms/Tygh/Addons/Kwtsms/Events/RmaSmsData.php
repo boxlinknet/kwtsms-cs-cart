@@ -2,15 +2,13 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Events/RmaSmsData.php
- * CREATED:   2026-11-12 07:40 +03
- * TASK:      596 M3.1
  * AUTHOR:    kwtSMS
  * WHAT:      The data_class of the rma.status_changed.<status> declarations (schemas/kwtsms/events.php): computes the
  *            one placeholder the payload does not carry, {return_status}, the name of the return status in the
  *            language the SMS is rendered in (kwtsms_lang, set by OrderNotifier), read with
  *            fn_get_simple_statuses(STATUSES_RETURN, false, false, <lang>). An unknown status or a failing read gives
  *            the status code. The name is trimmed, white space collapsed and cut to MAX_STATUS characters.
- * WHY:       Task M3.1 (B1, P3-63). The core payload has only the status code (return_info.status); a customer reads
+ * WHY: The core payload has only the status code (return_info.status); a customer reads
  *            "Declined", not "D", and in the language of the SMS, not of the admin who changed it. Nothing typed by a
  *            customer (return_info.comment) is ever returned.
  * USAGE:     'data_class' => \Tygh\Addons\Kwtsms\Events\RmaSmsData::class; OrderNotifier builds it with no
@@ -45,7 +43,7 @@ final class RmaSmsData implements DeclaredSmsData, PayloadEnricher
     }
 
     /**
-     * 2026-11-13 21:20 +03: M3.1 fix round 1 (I2, 4.20.1 defensive read), task 596. Fails closed for EVERY receiver: a
+     * M3.1 (I2, 4.20.1 defensive read). Fails closed for EVERY receiver: a
      * payload without order_info.order_id or return_info.return_id (a shape 4.20.1 may have) throws, so OrderNotifier
      * writes attempt invalid / platform_missing and sends nothing, before the dedupe key or any phone is looked at.
      * Reads with isset and is_scalar only (no PHP warning or notice). kwtsms_ctx.company_id is 0: the declaration

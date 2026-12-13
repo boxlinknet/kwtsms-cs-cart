@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Admin/OutcomeGroups.php
- * CREATED:   2026-10-21 03:12 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The four Dashboard counter groups (accepted, failed, skipped, deferred) as lists of canonical outcome
  *            codes (PRD Appendix B), and the outcomes that count as a problem in the "Problems (7 days)" panel.
@@ -37,7 +35,7 @@ final class OutcomeGroups
         'blocked_not_configured', 'blocked_empty', 'blocked_too_long', 'blocked_placeholder', 'blocked_balance',
         'blocked_pilot', 'blocked_daily_cap', 'rate_limited', 'cancelled', 'switched_off', 'not_notified',
         'superseded', 'duplicate_event', 'no_template',
-        // 2026-10-23 19:55 +03: Task M1.2 (P3-26), task 596. The store hourly cap, next to blocked_daily_cap.
+        // The store hourly cap, next to blocked_daily_cap.
         'blocked_hourly_cap',
     ];
 

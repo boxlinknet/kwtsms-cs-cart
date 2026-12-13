@@ -2,23 +2,21 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Profiles/PhoneChange.php
- * CREATED:   2026-10-28 20:24 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
- * WHAT:      The phone change code check (SafatMall B5, P3-17): a logged-in customer who changes the account phone
+ * WHAT:      The phone change code check: a logged-in customer who changes the account phone
  *            in the storefront needs a verified SMS code sent to the NEW number. After the save a notice SMS goes to
  *            the OLD number (own switch phone_change_notice; no link, no new number, not covered by the F6 opt-out).
- * WHY:       Task M1.10b. ProfileHooks::onUpdateUserPre() runs the code checks for every storefront account save, so
+ * WHY: ProfileHooks::onUpdateUserPre() runs the code checks for every storefront account save, so
  *            one check covers the profile page and the checkout profile editor. The code is bound to the session and
  *            to the user id (OtpService), so another customer's session cannot use it. A correct code is "verified"
- *            until the save succeeds (P3-5): a form refused for another reason can be submitted again with no new code.
+ *            until the save succeeds: a form refused for another reason can be submitted again with no new code.
  * USAGE:     new PhoneChange($config, $otp, $notice_sender, $default_cc, $actor); registered by Profiles\CodeChecks.
  *            check($ctx, $user_data): action update only, phone_change_code ON, the logged-in user is ctx user_id and
- *            the account phone changes (compared in canonical form, P3-21). Order: a verified code of this session for
+ *            the account phone changes. Order: a verified code of this session for
  *            the new canonical phone = go on; a posted kwtsms_code is verified with OtpService::verify(); no code
  *            posted: the "continue" bypass of CodeRequest = go on, else the refusal text. Inside the post-order
  *            profile update (ctx checkout_profile) a changed phone without a code is put back to the stored value with
- *            a notice and the save goes on (P3-17: the order is placed already).
+ *            a notice and the save goes on.
  *            afterSave($ctx, $user_data): consume() the verified code (user-bound); when it was used, sends the
  *            notice to the old phone remembered by check() (the update_profile hook does not carry it) and returns the
  *            new canonical phone for the one index writer.
@@ -85,7 +83,7 @@ final class PhoneChange implements CodeCheckInterface
      * @param callable|null $clock      null = time()
      * @param callable|null $notify     null = fn_set_notification()
      * @param callable|null $clear_skip null = the session key
-     * @param callable|null $notice_gate 2026-10-29 20:05 +03: Task 596 (branch review I1, P3-R14). fn(string $ip,
+     * @param callable|null $notice_gate fn(string $ip,
      *                                   int $user_id): ?string; null = no limit
      */
     public function __construct(
@@ -137,7 +135,7 @@ final class PhoneChange implements CodeCheckInterface
         }
         $lang = (string) ($ctx['lang'] ?? '');
         $old = (string) ($ctx['stored'] ?? '');
-        // 2026-10-28 22:31 +03: Task M1.10b fix round 1 (review I1, ruling P3-R13), task 596. A clear needs no code
+        // A clear needs no code
         // (nothing to verify) but the old number is told after the save. Inside the post-order update the phone is
         // put back instead.
         if ($change['clear']) {
@@ -152,7 +150,7 @@ final class PhoneChange implements CodeCheckInterface
         }
         $phone = $change['new'];
         if ($phone === '') {
-            // 2026-10-28 22:32 +03: fix round 1 (review M1), task 596: through afterRefusal(), so the post-order update
+            // through afterRefusal(), so the post-order update
             // resets only the phone field and goes on.
             return $this->afterRefusal(
                 $ctx,
@@ -223,7 +221,7 @@ final class PhoneChange implements CodeCheckInterface
         if ($pending['new'] !== '') {
             $this->clearBypass($pending['new']);
         }
-        // 2026-10-28 22:31 +03: fix round 1 (review I1, ruling P3-R13), task 596. The notice follows every save that
+        // The notice follows every save that
         // changed the account phone: a code that was used, a "continue" bypass save, a clear. A code lost to a
         // parallel save sends nothing (the save that used it sends the notice).
         if ($pending['mode'] === 'code' && !$used) {
@@ -231,7 +229,7 @@ final class PhoneChange implements CodeCheckInterface
         }
         if ($this->config->phoneChangeNotice() && trim($pending['old']) !== '') {
             try {
-                // 2026-10-29 20:05 +03: Task 596 (branch review I1, ruling P3-R14). The notice is an SMS path: it
+                // The notice is an SMS path: it
                 // counts against the per-IP buckets and 1 per account per hour; a skip still saves the change.
                 if (
                     $this->notice_gate !== null
@@ -301,18 +299,18 @@ final class PhoneChange implements CodeCheckInterface
         $after_phone = AccountPhone::field($after);
         $before = $stored === [] ? $stored_phone : AccountPhone::field($stored);
         if ($after_phone === '') {
-            // 2026-10-28 22:31 +03: fix round 1 (review I1, ruling P3-R13), task 596: clearing is a change.
+            // clearing is a change.
             return trim($before) === '' ? null : ['new' => '', 'clear' => true, 'field' => 'phone'];
         }
         $cc = (string) call_user_func($this->default_cc);
         $field = trim($after['phone']) !== '' ? 'phone' : 'b_phone';
         $hint = AccountPhone::hint($field, $user_data, $stored, $cc);
-        // 2026-11-16 23:53 +03: M6, task 596: the stored phone is read with its own stored country.
+        // M6: the stored phone is read with its own stored country.
         $stored_hint = AccountPhone::storedHint($field, $stored, $cc);
         if (!AccountPhone::changed($after_phone, $before, $hint, $stored_hint)) {
             return null;
         }
-        // 2026-10-28 20:25 +03: Task M1.10b, task 596. The posted countries stay in the data the calling code is
+        // The posted countries stay in the data the calling code is
         // read from.
         $merged = $after + $user_data;
 
@@ -321,7 +319,7 @@ final class PhoneChange implements CodeCheckInterface
 
     /**
      * A refusal. Inside the post-order profile update the order is placed already: only the account phone field goes
-     * to the stored value (P3-R11), the customer is told, and the save goes on (P3-17). Everywhere else the save is
+     * to the stored value, the customer is told, and the save goes on. Everywhere else the save is
      * refused.
      *
      * @param array<string,mixed> $ctx
@@ -346,7 +344,7 @@ final class PhoneChange implements CodeCheckInterface
     }
 
     /**
-     * 2026-10-28 22:31 +03: Task M1.10b fix round 1, task 596. Puts the named posted phone fields back.
+     * Puts the named posted phone fields back.
      *
      * @param array<string,mixed> $user_data
      * @param string[]            $fields
@@ -410,7 +408,7 @@ final class PhoneChange implements CodeCheckInterface
     }
 
     /**
-     * The "continue" bypass (P3-13): only while otp_unreachable is "continue", only for this phone, only until the
+     * The "continue" bypass: only while otp_unreachable is "continue", only for this phone, only until the
      * time CodeRequest wrote.
      */
     private function bypassed(string $phone): bool

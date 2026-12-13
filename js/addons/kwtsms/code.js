@@ -1,7 +1,5 @@
 /*
 FILE:      js/addons/kwtsms/code.js
-CREATED:   2026-10-25 02:11 +03
-TASK:      596
 AUTHOR:    kwtSMS
 WHAT:      Behaviour of the storefront SMS code field (components/code_field.tpl): "Send code" posts purpose, the phone of
            the same form, the session security hash and any CAPTCHA token to kwtsms_code.send, shows the answer, runs a
@@ -9,10 +7,9 @@ WHAT:      Behaviour of the storefront SMS code field (components/code_field.tpl
            CAPTCHA widget after each request so a resend carries a fresh token (the token is single use). On a "captcha"
            answer it renders Cloudflare Turnstile (action kwtsms_sms_code, site key from a data- attribute) when the
            field has one. Client-side texts: an empty phone, no internet, a server error or an unparsable answer.
-WHY:       Task M1.8b (SafatMall B1, P3-25, P3-39, P3-R8, P3-R10). Every request in "always" mode needs a new token, a
+WHY: Every request in "always" mode needs a new token, a
            resend must not look frozen, and a customer on a bad connection must read a plain sentence, never a raw code
            or a stack trace. The script never logs the code, a token or a number
-           (2026-10-25 03:00 +03: wording changed so the package gate on console output finds no match, task 596).
 USAGE:     Loaded by hooks/index/scripts.post.tpl while a code feature is ON. Markup: .kwtsms-code with data-purpose,
            data-phone-name, data-url, data-sitekey, data-action, data-language and the data-t-* texts. States on the
            root (data-state): idle, sending, sent (countdown), wait (countdown, refused), captcha, error, bypass.
@@ -58,7 +55,7 @@ DEPENDS:   Tygh and jQuery of the storefront (Tygh.security_hash), fetch and URL
 
         stopCountdown(root);
         setState(root, state);
-        // 2026-11-05 20:58 +03: Task M2.4 (B6), task 596. Kept so the checkout box can restore the countdown after the
+        // Kept so the checkout box can restore the countdown after the
         // checkout re-renders its final section (payment or shipping change).
         root.data('kwtsmsUntil', until);
         function tick() {
@@ -67,7 +64,7 @@ DEPENDS:   Tygh and jQuery of the storefront (Tygh.security_hash), fetch and URL
                 stopCountdown(root);
                 setState(root, 'idle');
                 setButton(root, text(root, 'resend'), false);
-                // 2026-10-25 03:10 +03: Task M1.8b fix round 1 (review minor 6), task 596: the old "code sent" line goes with the wait.
+                // the old "code sent" line goes with the wait.
                 setStatus(root, '');
                 return;
             }
@@ -83,7 +80,7 @@ DEPENDS:   Tygh and jQuery of the storefront (Tygh.security_hash), fetch and URL
         var form = root.closest('form');
         var scope = form.length ? form : $(document);
 
-        // 2026-11-05 20:58 +03: Task M2.4 (B6, P3-54), task 596. The lite checkout keeps its phone inputs outside the
+        // The lite checkout keeps its phone inputs outside the
         // form element that holds the code box (HTML form attribute), so the checkout box looks in the whole page, and
         // reads the account phone the way the server does: user_data[phone] when filled, else user_data[b_phone].
         if (root.attr('data-purpose') === 'checkout') {
@@ -92,7 +89,7 @@ DEPENDS:   Tygh and jQuery of the storefront (Tygh.security_hash), fetch and URL
                     return this.name === n;
                 }).first();
             };
-            // 2026-11-06 03:23 +03: Task M2.4 fix 1 (M1), task 596. Mode cod: the shipping phone (the number the courier
+            // Mode cod: the shipping phone (the number the courier
             // calls) is read first when it is filled; the server binds the code to it the same way.
             var pref = root.attr('data-phone-pref') || '';
             var first = byName(name);
@@ -130,7 +127,7 @@ DEPENDS:   Tygh and jQuery of the storefront (Tygh.security_hash), fetch and URL
 
     function collectToken(root, body) {
         widgets(root).each(function () {
-            // 2026-10-25 03:10 +03: Task M1.8b fix round 1 (review item 2), task 596. The field's widgets are named
+            // The field's widgets are named
             // kwtsms-code-turnstile-response (a form's own widget keeps cf-turnstile-response); the request still
             // carries the token under the name the driver reads.
             var v = $(this).find('input[name="kwtsms-code-turnstile-response"]').val();
@@ -146,7 +143,7 @@ DEPENDS:   Tygh and jQuery of the storefront (Tygh.security_hash), fetch and URL
         });
     }
 
-    // A token is single use (P3-R10): after every answer each widget that took part gets a new one.
+    // A token is single use: after every answer each widget that took part gets a new one.
     function resetWidgets(root, els) {
         els.each(function () {
             try {
@@ -203,7 +200,7 @@ DEPENDS:   Tygh and jQuery of the storefront (Tygh.security_hash), fetch and URL
             draw();
             return;
         }
-        // 2026-10-25 03:10 +03: Task M1.8b fix round 1 (review minor 8), task 596: one polling timer per field, however many captcha answers arrive meanwhile.
+        // one polling timer per field, however many captcha answers arrive meanwhile.
         if (root.data('kwtsmsDrawing')) {
             return;
         }
@@ -234,7 +231,7 @@ DEPENDS:   Tygh and jQuery of the storefront (Tygh.security_hash), fetch and URL
             setState(root, 'bypass');
             setStatus(root, text(root, 'bypass'));
             root.find('.kwtsms-code__row').prop('hidden', true);
-            // 2026-10-25 03:10 +03: Task M1.8b fix round 1 (review minor 1), task 596: the label of the hidden box goes too.
+            // the label of the hidden box goes too.
             root.find('.kwtsms-code__label').prop('hidden', true);
             root.find('.kwtsms-code__slot').prop('hidden', true);
             root.trigger('kwtsms:bypass');
@@ -261,7 +258,7 @@ DEPENDS:   Tygh and jQuery of the storefront (Tygh.security_hash), fetch and URL
             return;
         }
         fail(root, data.message || text(root, 'server-error'));
-        // 2026-10-25 03:10 +03: Task M1.8b fix round 1 (review minor 4), task 596: an input error the customer fixes in the phone box returns the focus there.
+        // an input error the customer fixes in the phone box returns the focus there.
         if (['invalid', 'country', 'in_use', 'unchanged'].indexOf(data.error) >= 0) {
             phoneInput(root).trigger('focus');
         }
@@ -279,12 +276,12 @@ DEPENDS:   Tygh and jQuery of the storefront (Tygh.security_hash), fetch and URL
         if (state === 'sending' || state === 'sent' || state === 'wait' || state === 'bypass') {
             return;
         }
-        // 2026-10-25 03:10 +03: Task M1.8b fix round 1 (review minor 7), task 596: a browser without fetch gets the plain sentence, not a button stuck in "Sending...".
+        // a browser without fetch gets the plain sentence, not a button stuck in "Sending...".
         if (typeof window.fetch !== 'function') {
             fail(root, text(root, 'server-error'));
             return;
         }
-        // 2026-11-06 02:54 +03: Task M2.4 fix 1 (security review C1), task 596. The code box of a repay (data-order-id) has
+        // The code box of a repay (data-order-id) has
         // no phone input: the server reads the phone from the order, so nothing is required here and only the order id
         // and the payment being chosen are sent.
         var orderId = root.attr('data-order-id') || '';
@@ -304,16 +301,16 @@ DEPENDS:   Tygh and jQuery of the storefront (Tygh.security_hash), fetch and URL
         } else {
             body.set('phone', phone);
         }
-        // 2026-10-28 22:31 +03: Task M1.10b fix round 1 (review M4), task 596. The form's country, so a local number is read with
+        // The form's country, so a local number is read with
         // the calling code the save will use.
         var countryScope = root.attr('data-purpose') === 'checkout' ? $(document) : root.closest('form');
-        // 2026-11-06 03:24 +03: Task M2.4 fix 1 (M1), task 596: a shipping phone is read with the shipping country.
+        // fix 1: a shipping phone is read with the shipping country.
         var countryName = $phone.attr('name') === 'user_data[s_phone]' ? 'user_data[s_country]' : 'user_data[b_country]';
         var country = countryScope.find('select[name="' + countryName + '"], input[name="' + countryName + '"]').first().val();
         if (country) {
             body.set('country', String(country));
         }
-        // 2026-11-06 07:38 +03: Task M2.5 (C2, P3-55), task 596. The calling code chosen in the country selector next to
+        // The calling code chosen in the country selector next to
         // this phone input (kwtsms_cc[<field>]) is the first hint of the server, as it is for the form save. Ignored by
         // the server while the selector is off or the code is not an allowed country.
         var ccMatch = /^user_data\[(phone|b_phone|s_phone)\]$/.exec($phone.attr('name') || '');
@@ -375,7 +372,7 @@ DEPENDS:   Tygh and jQuery of the storefront (Tygh.security_hash), fetch and URL
         });
     }
 
-    // 2026-10-28 18:52 +03: Task M1.10a fix round 1 (review I4), task 596. A code pasted or typed with spaces, no-break spaces, direction
+    // A code pasted or typed with spaces, no-break spaces, direction
     // marks or dashes ("123 456", Arabic-Indic digits with a space) is cleaned to its digits and cut at 6 characters: the box
     // takes up to 16 characters (maxlength) so the browser never drops the end of a spaced paste, and the server also
     // normalizes (CodeInput).
@@ -386,7 +383,7 @@ DEPENDS:   Tygh and jQuery of the storefront (Tygh.security_hash), fetch and URL
         }
     });
 
-    // 2026-10-28 20:26 +03: Task M1.10b (SafatMall B5, P3-17), task 596. A field with data-show-on-change (the profile page,
+    // A field with data-show-on-change (the profile page,
     // purpose phone_change) is hidden until the phone input of its form differs from the value the page loaded with. The
     // two values are compared by their digits, so the phone mask re-formatting a stored number is not a change.
     function digits(value) {
@@ -432,7 +429,7 @@ DEPENDS:   Tygh and jQuery of the storefront (Tygh.security_hash), fetch and URL
         });
     });
 
-    // 2026-11-05 20:58 +03: Task M2.4 (SafatMall B6, P3-54), task 596. The checkout box lives in the final section of
+    // The checkout box lives in the final section of
     // the lite checkout, which core re-renders (AJAX) when the payment or the shipping method changes: the typed code,
     // the "sent" state and the resend countdown are kept in this closure and put back into the new box. The box also
     // hides while the phone of the form is the signed-in customer's number that a code already verified (the server
@@ -511,7 +508,7 @@ DEPENDS:   Tygh and jQuery of the storefront (Tygh.security_hash), fetch and URL
         });
     });
 
-    // 2026-11-06 02:54 +03: Task M2.4 fix 1 (security review C1), task 596. The "pay again" section of an order page
+    // The "pay again" section of an order page
     // (hooks/orders/repay.pre.tpl). The box sits above the payment choices, outside the repay form, so the typed code is
     // copied into the form of the repay button when it is pressed. In mode cod the box shows only while one of the listed
     // payments is chosen (data-kwtsms-payments = '*' or the ids); the server decides, this only spares the customer a field.

@@ -1,11 +1,9 @@
 {*
 FILE:      design/backend/templates/addons/kwtsms/views/kwtsms/components/template_editor.tpl
-CREATED:   2026-10-21 03:25 +03
-TASK:      596
 AUTHOR:    kwtSMS
 WHAT:      The editor of one template text (one row, one language): the text area in the language's direction, the
            placeholder chips, the advice list, the SMS meter with the counter and the worst-case estimate, the preview,
-           and Save / Reset / Close, and "Send a test of this template" (2026-10-21 05:18 +03, Task 1.12 fix round 1 item 2).
+           and Save / Reset / Close, and "Send a test of this template".
 WHY:       PRD 6.4. The left column is the only form (Save, Reset); the right column (meter, preview) sits outside it so
            that pressing Enter in the order number box can never submit a save. The script (templates.js) reads the
            data- attributes of the root, counts with counter.js (a mirror of MessageCleaner) and asks the server for the
@@ -16,7 +14,7 @@ USAGE:     {include file="addons/kwtsms/views/kwtsms/components/template_editor.
            $e: Admin\TemplatesPage::viewData()['editor']; $t: the page data.
 DEPENDS:   templates.less (.kwtsms-editor), js/addons/kwtsms/{counter,templates}.js, kwtsms.templates.* language variables.
 *}
-{* 2026-10-23 13:16 +03: final review A, Important 2, task 596. Every value in a __() placeholder array now passes |fn_html_escape (values that never had a modifier too); tests/Unit/TemplateEscapeTest enforces it. *}
+{* Every value in a __() placeholder array now passes |fn_html_escape (values that never had a modifier too); tests/Unit/TemplateEscapeTest enforces it. *}
 <section class="kwtsms-editor" id="kwtsms_editor" aria-labelledby="kwtsms_editor_title"
          data-kwtsms-editor="1"
          data-kwtsms-receiver="{$e.receiver}"
@@ -44,7 +42,6 @@ DEPENDS:   templates.less (.kwtsms-editor), js/addons/kwtsms/{counter,templates}
                 <input type="hidden" name="kwtsms_tpl[event_id]" value="{$e.event_id}">
                 <input type="hidden" name="kwtsms_tpl[receiver]" value="{$e.receiver}">
                 <input type="hidden" name="kwtsms_tpl[lang]" value="{$e.lang}">
-                {* 2026-10-22 16:16 +03: Task A3, task 596 *}
                 {if $e.storefront_id}<input type="hidden" name="kwtsms_tpl[storefront_id]" value="{$e.storefront_id}">{/if}
                 {if $e.unknown}<input type="hidden" name="kwtsms_tpl[confirm]" value="{$e.confirm}">{/if}
 
@@ -60,7 +57,7 @@ DEPENDS:   templates.less (.kwtsms-editor), js/addons/kwtsms/{counter,templates}
                 {elseif $e.origin == "none"}
                     <p class="muted kwtsms-editor__help" id="kwtsms_editor_help">{__("kwtsms.templates.editor_help_none")}</p>
                 {/if}
-                {* 2026-10-24 12:35 +03: Task M1.4 (P3-9), task 596. The Web OTP line is added by the add-on, never edited. *}
+                {* The Web OTP line is added by the add-on, never edited. *}
                 {if $e.kind == "code"}
                     <p class="muted kwtsms-editor__help" id="kwtsms_editor_help_code">{if $e.event_id == "otp.code"}{__("kwtsms.templates.editor_help_code")}{else}{__("kwtsms.templates.editor_help_phone_changed")}{/if}</p>
                 {/if}
@@ -77,7 +74,7 @@ DEPENDS:   templates.less (.kwtsms-editor), js/addons/kwtsms/{counter,templates}
                 </div>
 
                 <ul class="kwtsms-advice" id="kwtsms_advice" aria-live="polite">
-                    {* 2026-10-24 12:35 +03: Task M1.4 (P3-9, P3-37), task 596. code_template and code_store_name are errors of a code text: the save is refused. *}
+                    {* code_template and code_store_name are errors of a code text: the save is refused. *}
                     {foreach ["store_name_missing", "code_template", "code_store_name", "unknown", "html_span", "adjacent", "entity_fragment", "promotional"] as $code}
                         {$show = isset($e.advice[$code])}
                         <li class="kwtsms-advice__item kwtsms-advice__item--{if $code == "store_name_missing" || $code == "unknown" || $code == "code_template" || $code == "code_store_name"}stop{else}warn{/if}{if !$show} hidden{/if}"
@@ -169,11 +166,11 @@ DEPENDS:   templates.less (.kwtsms-editor), js/addons/kwtsms/{counter,templates}
                         {if $e.storefront_id}<input type="hidden" name="kwtsms_tpl[storefront_id]" value="{$e.storefront_id}">{/if}
                         <input type="hidden" name="kwtsms_tpl[body]" id="kwtsms_test_body" value="{$e.body}">
                         <label class="control-label" for="kwtsms_test_phone">{__("kwtsms.test_sms.phone")}</label>
-                        {* 2026-11-18 11:59 +03: placeholder example number is 5000 0000 (the old one was a real person's number), task 596 *}
+                        {* placeholder example number is 5000 0000 (the old one was a real person's number) *}
                         <input type="text" id="kwtsms_test_phone" name="kwtsms_tpl[phone]" value="" class="input-medium" dir="ltr"
                                inputmode="tel" autocomplete="off" maxlength="32" placeholder="5000 0000" required="required">
-                        {* 2026-10-21 06:00 +03: an own flex line instead of the core .checkbox float, which left the box outside the panel in Arabic *}
-                        {* 2026-11-16 23:47 +03: Task M3.19 (P3-77), task 596. The number again and the permission tick; the server checks both. *}
+                        {* an own flex line instead of the core .checkbox float, which left the box outside the panel in Arabic *}
+                        {* The number again and the permission tick; the server checks both. *}
                         <label class="control-label" for="kwtsms_test_phone_confirm">{__("kwtsms.test_sms.phone_confirm")}</label>
                         <input type="text" id="kwtsms_test_phone_confirm" name="kwtsms_tpl[phone_confirm]" value="" class="input-medium" dir="ltr"
                                inputmode="tel" autocomplete="off" maxlength="32" required="required">

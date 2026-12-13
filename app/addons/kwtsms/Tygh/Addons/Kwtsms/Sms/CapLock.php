@@ -2,13 +2,11 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Sms/CapLock.php
- * CREATED:   2026-10-21 12:02 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The database lock under which SmsService checks the abuse caps and writes their reservations: MariaDB
  *            GET_LOCK('kwtsms_caps_<16 hex>', 2), one lock per store database (the 16 hex digits are the first of
  *            md5(database name . table prefix), as ApiGuard::lockName() does for the API slot).
- * WHY:       Ruling R41 (Task 1.16 BLOCKED-2): the per-number and store daily caps counted only the attempt rows of
+ * WHY:       Ruling R41: the per-number and store daily caps counted only the attempt rows of
  *            sends already made, and a row was written after the API call, so two requests to one number in the same
  *            second both saw room under the cap (30 orders to one number gave 6 accepted, not 5). The count and the
  *            reservation now happen in one critical section of this lock. A separate lock from the API slot lock, so a
@@ -18,7 +16,7 @@
  *                                                                                       // $work did not run
  *            $lock->lockName();   // kwtsms_caps_ + 16 hex, at most 28 characters (MariaDB allows 64)
  *            An exception thrown by $work goes on to the caller after the lock is released.
- *            2026-10-21 13:03 +03, review M6, task 596: the reservation written under this lock relies on autocommit.
+ *            review M6: the reservation written under this lock relies on autocommit.
  *            SmsService::send() must not run inside an open database transaction: the reservation INSERT would stay
  *            invisible to the other sessions after RELEASE_LOCK, and two requests to one number could pass the cap
  *            again.

@@ -2,10 +2,8 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Alerts/FailSpike.php
- * CREATED:   2026-11-06 22:05 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
- * WHAT:      The send-failure spike alert (P3-41, P3-57): with fail_spike_alert ON, more than fail_spike_threshold
+ * WHAT:      The send-failure spike alert: with fail_spike_alert ON, more than fail_spike_threshold
  *            failed sends in the last 900 s raise the admin bell notice and e-mail (AdminAlerts condition
  *            send_fail_spike) and leave one pending staff SMS (event kwtsms.send_fail_spike, receiver A).
  * WHY:       kwtsms.com best-practices article section 9 (alert on a sudden increase in errors). Default OFF: an
@@ -39,7 +37,7 @@ class FailSpike
     public const EVENT_ID = 'kwtsms.send_fail_spike';
     public const CONDITION = 'send_fail_spike';
 
-    /** The window the failures are counted over, seconds (P3-57). */
+    /** The window the failures are counted over, seconds. */
     public const WINDOW_SECONDS = 900;
 
     /** A pending SMS older than this is consumed without being sent (the cron was down). */

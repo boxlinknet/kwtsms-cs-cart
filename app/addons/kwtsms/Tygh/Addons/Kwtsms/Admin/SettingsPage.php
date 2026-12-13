@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Admin/SettingsPage.php
- * CREATED:   2026-10-21 01:57 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The Settings page of the kwtsms admin controller: the data the template shows (gateway login or the
  *            connected view, Sender ID, general settings, limits, quiet hours, logs, cron, test SMS) and every POST
@@ -26,24 +24,24 @@
 
 namespace Tygh\Addons\Kwtsms\Admin;
 
-use Tygh\Addons\Kwtsms\Auth\AdminTwoFactorGuard; // 2026-11-05 07:28 +03: Task M2.2b, task 596
-use Tygh\Addons\Kwtsms\Antibot\CaptchaDetector; // 2026-11-04 12:40 +03: Task RC2 item 3, task 596
-use Tygh\Addons\Kwtsms\Antibot\TurnstileDriver; // 2026-10-24 21:10 +03: Task M1.7b, task 596
-use Tygh\Addons\Kwtsms\Antibot\TurnstileVerifier; // 2026-10-24 21:10 +03: Task M1.7b, task 596
+use Tygh\Addons\Kwtsms\Auth\AdminTwoFactorGuard;
+use Tygh\Addons\Kwtsms\Antibot\CaptchaDetector;
+use Tygh\Addons\Kwtsms\Antibot\TurnstileDriver;
+use Tygh\Addons\Kwtsms\Antibot\TurnstileVerifier;
 use Tygh\Addons\Kwtsms\Gateway\GatewayState;
 use Tygh\Addons\Kwtsms\Gateway\SyncService;
-use Tygh\Addons\Kwtsms\Http\HttpTransport; // 2026-10-24 21:10 +03: Task M1.7b (Check keys), task 596
+use Tygh\Addons\Kwtsms\Http\HttpTransport; // (Check keys)
 use Tygh\Addons\Kwtsms\Log\AttemptLog;
 use Tygh\Addons\Kwtsms\Log\DebugLog;
-// 2026-10-23 15:14 +03: Config::MODE_KEYS for saveCodes() (Task M1.1a, task 596).
-// 2026-10-24 15:28 +03: PhoneRules::GCC for the "Add GCC countries" button (Task M1.5, task 596).
-use Tygh\Addons\Kwtsms\Phones\AccountPhone; // 2026-11-05 20:57 +03: Task M2.4, task 596
-use Tygh\Addons\Kwtsms\Phones\PhoneIndex; // 2026-10-24 17:20 +03: Task M1.6, task 596
-use Tygh\Addons\Kwtsms\Phones\PhoneIndexBackfill; // 2026-10-24 17:20 +03: Task M1.6, task 596
+// Config::MODE_KEYS for saveCodes().
+// PhoneRules::GCC for the "Add GCC countries" button.
+use Tygh\Addons\Kwtsms\Phones\AccountPhone;
+use Tygh\Addons\Kwtsms\Phones\PhoneIndex;
+use Tygh\Addons\Kwtsms\Phones\PhoneIndexBackfill;
 use Tygh\Addons\Kwtsms\Phones\PhoneRules;
 use Tygh\Addons\Kwtsms\Settings\Config;
 use Tygh\Addons\Kwtsms\Settings\ConfigInterface;
-use Tygh\Addons\Kwtsms\Settings\CoreGuards; // 2026-11-07 23:57 +03: M2.10 G1, task 596
+use Tygh\Addons\Kwtsms\Settings\CoreGuards;
 use Tygh\Addons\Kwtsms\Sms\ApiErrors;
 use Tygh\Addons\Kwtsms\Sms\PhoneNormalizer;
 use Tygh\Addons\Kwtsms\Sms\SendResult;
@@ -66,7 +64,7 @@ class SettingsPage
 
     /**
      * Keys the Settings form may save (Config mode save_settings without the Multi-Vendor keys, which belong to the
-     * Integrations page, Task 1.13).
+     * Integrations page).
      *
      * @var string[]
      */
@@ -76,15 +74,15 @@ class SettingsPage
         'cap_recipient_hour', 'cap_recipient_day', 'cap_admin_day', 'cap_store_day', 'low_balance_threshold',
         'quiet_hours_enabled', 'quiet_hours_from', 'quiet_hours_to',
         'log_level', 'retention_messages_days', 'retention_attempts_days', 'retention_debug_days', 'cron_url_enabled',
-        // 2026-11-06 22:06 +03: Task M2.11 (P3-41, P3-57), task 596. The send-failure spike alert.
+        // The send-failure spike alert.
         'fail_spike_alert', 'fail_spike_threshold',
-        // 2026-11-14 09:37 +03: Task M3.3 (P3-65), task 596. The back-in-stock fan-out cap.
+        // The back-in-stock fan-out cap.
         'bis_max_recipients',
-        // 2026-11-15 20:55 +03: Task M3.18 (G2, P3-75), task 596. The vendor Sender ID switch (Multi-Vendor only).
+        // The vendor Sender ID switch (Multi-Vendor only).
         'vendor_sender_ids',
-        // 2026-11-16 18:55 +03: Task M3.8 (B8, P3-69), task 596. One customer SMS per order per request.
+        // One customer SMS per order per request.
         'coalesce_customer_sms',
-        // 2026-11-16 23:59 +03: Task M3.21 (G9, P3-79), task 596. Ask a customer without a phone to add one.
+        // Ask a customer without a phone to add one.
         'missing_phone_prompt',
     ];
 
@@ -109,26 +107,26 @@ class SettingsPage
     /** @var DebugLog */
     private $log;
 
-    /** @var array<int,string>|null Country dropdown in the admin language (2026-10-21 03:16 +03, fix round 1 item 8) */
+    /** @var array<int,string>|null Country dropdown in the admin language */
     private $country_options = null;
 
-    /** @var SenderResolver|null 2026-10-22 16:14 +03: the Sender ID per storefront, Task A3, task 596 */
+    /** @var SenderResolver|null the Sender ID per storefront */
     private $senders;
 
-    /** @var StorefrontRules|null 2026-10-22 16:14 +03: the storefront list, Task A3, task 596 */
+    /** @var StorefrontRules|null the storefront list */
     private $rules;
 
-    /** @var PhoneIndexBackfill|null 2026-10-24 17:20 +03: the phone index state and its reset, Task M1.6, task 596 */
+    /** @var PhoneIndexBackfill|null the phone index state and its reset */
     private $backfill;
 
-    /** @var AdminTwoFactorGuard|null 2026-11-05 07:28 +03: Task M2.2b (P3-52 (1)), task 596. The guard of "required" for administrators */
+    /** @var AdminTwoFactorGuard|null. The guard of "required" for administrators */
     private $twofa_guard;
 
-    /** @var CoreGuards|null 2026-11-07 23:57 +03: M2.10 (G1, G3, G4, G5), task 596. Probes of the running core. */
+    /** @var CoreGuards|null M2.10. Probes of the running core. */
     private $core_guards;
 
     /**
-     * 2026-11-07 23:57 +03: M2.10 G1, task 596. The probes of the running CS-Cart core (a test replaces this seam).
+     * M2.10 G1. The probes of the running CS-Cart core (a test replaces this seam).
      */
     protected function guards(): CoreGuards
     {
@@ -148,8 +146,8 @@ class SettingsPage
         DebugLog $log,
         ?SenderResolver $senders = null,
         ?StorefrontRules $rules = null,
-        ?PhoneIndexBackfill $backfill = null, // 2026-10-24 17:20 +03: Task M1.6 (R8), task 596
-        ?AdminTwoFactorGuard $twofa_guard = null // 2026-11-05 07:28 +03: Task M2.2b (R8), task 596
+        ?PhoneIndexBackfill $backfill = null,
+        ?AdminTwoFactorGuard $twofa_guard = null
     ) {
         $this->twofa_guard = $twofa_guard;
         $this->backfill = $backfill;
@@ -213,7 +211,7 @@ class SettingsPage
             'configured_reason' => $configured ? '' : $this->reasonText((string) $reason),
             'suspended' => $suspended !== null,
             'suspended_text' => $suspended === null ? '' : ApiErrors::describe($suspended),
-            // 2026-11-16 23:47 +03: Task M3.19 (G6), task 596. ERR024 (the account limits API access to listed IP
+            // ERR024 (the account limits API access to listed IP
             // addresses) shows the IP lockdown guidance under the suspended notice.
             'suspended_ip' => $suspended === 'ERR024',
             'balance' => $balance === null ? null : [
@@ -225,14 +223,14 @@ class SettingsPage
             'senders' => $senders,
             'sender_in_list' => in_array($this->config->senderId(), $senders, true),
             'test_sender' => self::TEST_SENDER,
-            // 2026-10-22 16:14 +03: Task A3, task 596. One entry per storefront when the store has two or more.
+            // One entry per storefront when the store has two or more.
             'main_sender' => $this->config->senderId(),
             'storefront_senders' => $this->storefrontSenders($senders),
             'settings' => $settings,
-            // 2026-11-15 20:55 +03: Task M3.18 (G2), task 596. The vendor Sender ID switch is shown in
+            // The vendor Sender ID switch is shown in
             // Multi-Vendor only.
             'vendor_sender_ids_shown' => function_exists('fn_allowed_for') && fn_allowed_for('MULTIVENDOR'),
-            // 2026-10-21 03:16 +03: names in the admin language (fix round 1 item 8), task 596.
+            // names in the admin language.
             'countries' => $this->countryOptions(),
             'max_pages' => range(1, 7),
             'daily_cap_tripped' => $this->dailyCapTripped(),
@@ -242,20 +240,20 @@ class SettingsPage
             'test_sms_per_hour' => self::TEST_SMS_PER_HOUR,
             'test_sms_suffix_max' => self::TEST_SMS_SUFFIX_MAX,
             'default_country_label' => $this->countryLabel($this->config->defaultCountryCode()),
-            // 2026-10-23 19:57 +03: Task M1.2, task 596. The fields of the "Phone and codes" section.
+            // The fields of the "Phone and codes" section.
             'codes' => $this->codesViewData(),
-            // 2026-10-24 21:10 +03: Task M1.7b (PRD 6.15), task 596. The "CAPTCHA (Cloudflare Turnstile)" section.
+            // (PRD 6.15). The "CAPTCHA (Cloudflare Turnstile)" section.
             'turnstile' => $this->turnstileViewData(),
-            // 2026-10-29 02:16 +03: Task M1.11 (P3-14, P3-8, P3-36, P3-38, P3-R5), task 596. The persistent warnings of
+            // The persistent warnings of
             // the "Phone and codes" section, each under its own condition.
             'codes_warnings' => $this->codesWarnings(),
         ];
     }
 
-    // ================================================================== "CAPTCHA (Cloudflare Turnstile)" (Task M1.7b)
+    // ================================================================== "CAPTCHA (Cloudflare Turnstile)"
 
     /**
-     * 2026-10-24 21:10 +03: Task M1.7b (PRD 6.15, P3-R7, P3-32), task 596. What the Turnstile section shows. The secret
+     * What the Turnstile section shows. The secret
      * key is never part of it: only whether one is saved.
      *
      * @return array{enabled:string,site_key:string,secret_saved:bool,test_keys:bool,recaptcha_blocks:bool,
@@ -281,7 +279,7 @@ class SettingsPage
     }
 
     /**
-     * 2026-10-24 21:10 +03: Task M1.7b (P3-R7), task 596. Status and settings of the core reCAPTCHA add-on (overridable
+     * Status and settings of the core reCAPTCHA add-on (overridable
      * in a test).
      *
      * @return array{status: string, settings: array<string,mixed>}
@@ -295,7 +293,7 @@ class SettingsPage
     }
 
     /**
-     * 2026-10-24 21:10 +03: Task M1.7b, task 596. A verifier on its own Cloudflare-only transport (overridable in a
+     * A verifier on its own Cloudflare-only transport (overridable in a
      * test).
      */
     protected function newVerifier(
@@ -308,7 +306,7 @@ class SettingsPage
     }
 
     /**
-     * 2026-10-24 21:10 +03: Task M1.7b ("Check keys"), task 596. One siteverify call with the dummy token against the
+     * ("Check keys"). One siteverify call with the dummy token against the
      * keys typed in the form, or the saved ones where a field is empty (the secret is never rendered back, so an
      * empty field means the saved one). Nothing is stored. The notice names the result; no key is ever in it.
      *
@@ -366,7 +364,7 @@ class SettingsPage
     }
 
     /**
-     * 2026-10-24 21:10 +03: Task M1.7b (review minor M8, P3-32), task 596. After a save that leaves Turnstile ON with
+     * After a save that leaves Turnstile ON with
      * both keys: one dummy-token call. A wrong secret would fail every login, registration and checkout, so the switch
      * goes back OFF; an unreachable Cloudflare only warns (the keys may be right). The test-key warning follows any
      * save that touched a key. Returns the rejection reason to add for the switch, or ''.
@@ -394,7 +392,7 @@ class SettingsPage
         }
         $probe = $this->newVerifier($site, $secret)->probe();
         if ($probe['result'] === 'secret_wrong') {
-            // 2026-10-24 23:03 +03: M1.7b fix round 1 (review M5b), task 596. A refused write is not "stays off":
+            // M1.7b. A refused write is not "stays off":
             // the refusal reason is then the generic one and the notice does not claim it.
             $refused = $this->config->save('update_codes', ['turnstile_enabled' => 'N']);
 
@@ -408,11 +406,11 @@ class SettingsPage
     }
 
     /**
-     * 2026-10-23 19:57 +03: Task M1.2 (P3-6, P3-7, P3-26), task 596. The values of the "Phone and codes" fields this
+     * The values of the "Phone and codes" fields this
      * task owns: the per-IP request limits, the store hourly cap (0 = off) and the trusted proxies as one entry per
      * line. Each later task of Milestone 1 adds its own fields here.
      *
-     * 2026-10-23 21:32 +03: Task M1.3 (P3-2, P3-3, P3-29), task 596. Plus the code lifetime, the wrong-attempt limits,
+     * Plus the code lifetime, the wrong-attempt limits,
      * the resend waits (as "60,120,300") and the per-IP verify limit.
      *
      * @return array<string,int|string>
@@ -424,57 +422,57 @@ class SettingsPage
             'cap_ip_day' => $this->config->capIpDay(),
             'cap_store_hour' => $this->config->capStoreHour(),
             'trusted_proxies' => implode("\n", $this->config->trustedProxies()),
-            'cap_code_day' => $this->config->capCodeDay(), // 2026-10-29 20:06 +03: Task 596 (I2a, P3-R15)
+            'cap_code_day' => $this->config->capCodeDay(),
             'otp_expiry_seconds' => $this->config->otpExpirySeconds(),
             'otp_max_attempts' => $this->config->otpMaxAttempts(),
             'otp_lockout_seconds' => $this->config->otpLockoutSeconds(),
             'otp_phone_fail_ceiling' => $this->config->otpPhoneFailCeiling(),
             'otp_resend_waits' => implode(',', $this->config->otpResendWaits()),
             'cap_ip_verify_hour' => $this->config->capIpVerifyHour(),
-            // 2026-10-24 12:38 +03: Task M1.4 (P3-13), task 596. 'pause' or 'continue'.
+            // 'pause' or 'continue'.
             'otp_unreachable' => $this->config->otpUnreachable(),
-            // 2026-10-24 15:28 +03: Task M1.5 (C3, P3-15), task 596. The phone rule switch ('Y'/'N') and the calling
+            // The phone rule switch ('Y'/'N') and the calling
             // codes the "Add GCC countries" button ticks, comma separated.
             'phone_country_check' => $this->config->phoneCountryCheck() ? 'Y' : 'N',
-            // 2026-11-06 07:36 +03: Task M2.5 (C2, P3-55), task 596. The storefront country selector switch.
+            // The storefront country selector switch.
             'phone_country_selector' => $this->config->phoneCountrySelector() ? 'Y' : 'N',
-            // 2026-11-06 18:35 +03: Task M2.6 (SafatMall F4, P3-56), task 596. Vendors confirm their SMS number with a
+            // Vendors confirm their SMS number with a
             // code: the switch and the edition (vendors exist in Multi-Vendor only, so the field is shown there only).
             'vendor_phone_self_verify' => $this->config->vendorPhoneSelfVerify() ? 'Y' : 'N',
             'vendor_phone_self_verify_shown' => function_exists('fn_allowed_for') && fn_allowed_for('MULTIVENDOR'),
             'gcc' => implode(',', PhoneRules::GCC),
-            // 2026-10-24 17:21 +03: Task M1.6 (C4, P3-31), task 596. The C4 switch and, while it is ON but the index is
+            // The C4 switch and, while it is ON but the index is
             // still being built, the text "starts after indexing: n of m" (empty otherwise).
             'phone_unique' => $this->config->phoneUnique() ? 'Y' : 'N',
             'phone_unique_note' => $this->phoneUniqueNote(),
-            // 2026-10-24 23:51 +03: Task M1.8a (P3-34, SafatMall E2), task 596. The per-phone request cap and the three
+            // The per-phone request cap and the three
             // thresholds after which a code request needs a CAPTCHA token.
             'cap_phone_hour' => $this->config->capPhoneHour(),
             'captcha_after_ip' => $this->config->captchaAfterIp(),
             'captcha_after_subject' => $this->config->captchaAfterSubject(),
             'captcha_after_store' => $this->config->captchaAfterStore(),
-            // 2026-10-28 11:07 +03: Task M1.10a (B1, P3-28), task 596. The registration code and the mandatory
+            // The registration code and the mandatory
             // phone ('Y'/'N').
             'register_code' => $this->config->registerCode() ? 'Y' : 'N',
             'register_phone_required' => $this->config->registerPhoneRequired() ? 'Y' : 'N',
-            // 2026-10-28 20:27 +03: Task M1.10b (B5, P3-17), task 596. The phone change code and the notice ('Y'/'N').
+            // The phone change code and the notice ('Y'/'N').
             'phone_change_code' => $this->config->phoneChangeCode() ? 'Y' : 'N',
             'phone_change_notice' => $this->config->phoneChangeNotice() ? 'Y' : 'N',
-            // 2026-11-04 19:15 +03: Task M2.1 (B2, P3-58), task 596. The sign-in code switch and, while it is ON, how
+            // The sign-in code switch and, while it is ON, how
             // many accounts have a number verified by a code ("Sign-in ... work only for numbers verified by a code").
             'login_code' => $this->config->loginCode() ? 'Y' : 'N',
             'login_verified' => $this->config->loginCode() ? $this->verifiedAccounts() : 0,
-            // 2026-11-05 16:30 +03: Task M2.3 (B4, P3-58), task 596. The recovery code switch; the verified count of
+            // The recovery code switch; the verified count of
             // the note is the one the sign-in switch shows (shown while either is ON).
             'recover_code' => $this->config->recoverCode() ? 'Y' : 'N',
-            // 2026-11-05 20:57 +03: Task M2.4 (B6, P3-54), task 596. The checkout code mode (off | all | guest |
+            // The checkout code mode (off | all | guest |
             // cod), the chosen cash on delivery payments and the active payments to choose from (id, name, cod).
             'checkout_code' => $this->config->checkoutCode(),
             'checkout_cod_payment_ids' => $this->config->checkoutCodPaymentIds(),
             'checkout_payments' => $this->checkoutPayments(),
             'signin_verified' => $this->config->loginCode() || $this->config->recoverCode()
                 ? $this->verifiedAccounts() : 0,
-            // 2026-11-04 22:49 +03: Task M2.2a (B3, P3-48), task 596. The two-step sign-in switches (off | optional |
+            // The two-step sign-in switches (off | optional |
             // required), the
             // edition (vendors exist in Multi-Vendor only) and whether the break-glass constant is set.
             'twofa_customers' => $this->config->twofaCustomers(),
@@ -482,18 +480,18 @@ class SettingsPage
             'twofa_admins' => $this->config->twofaAdmins(),
             'twofa_vendors_shown' => function_exists('fn_allowed_for') && fn_allowed_for('MULTIVENDOR'),
             'twofa_break_glass' => defined('KWTSMS_2FA_OFF') && (bool) constant('KWTSMS_2FA_OFF'),
-            // 2026-11-05 07:28 +03: Task M2.2b (P3-52 (1)), task 596. The administrators who could not get a code
+            // The administrators who could not get a code
             // ("cannot sign in until a
             // mobile number is added"), listed only while the choice can still be made.
             'twofa_without_mobile' => $this->twofaWithoutMobile(),
-            // 2026-11-05 11:35 +03: Task M2.2b fix 1 (review M2), task 596. The vendor administrators without a mobile
+            // The vendor administrators without a mobile
             // (name and company), listed before "required" for vendors can be saved (Multi-Vendor only).
             'twofa_vendors_without_mobile' => $this->twofaVendorsWithoutMobile(),
         ];
     }
 
     /**
-     * 2026-11-05 11:35 +03: Task M2.2b fix 1 (review M2), task 596. [] outside Multi-Vendor, when the guard is absent
+     * [] outside Multi-Vendor, when the guard is absent
      * or the list cannot be read (the save is then still guarded).
      *
      * @return array<int,array<string,mixed>>
@@ -509,7 +507,7 @@ class SettingsPage
     }
 
     /**
-     * 2026-11-05 07:28 +03: Task M2.2b, task 596. [] when the guard is absent or the list cannot be read (the save is
+     * [] when the guard is absent or the list cannot be read (the save is
      * then still guarded).
      *
      * @return array<int,array<string,mixed>>
@@ -524,11 +522,11 @@ class SettingsPage
     }
 
     /**
-     * 2026-11-04 19:15 +03: Task M2.1 (P3-58), task 596. Accounts that have a verified phone (the unique column of the
+     * Accounts that have a verified phone (the unique column of the
      * phone index; an index-only count). 0 when the table cannot be read.
      */
     /**
-     * 2026-11-05 20:58 +03: Task M2.4 (B6, P3-54), task 596. The active payments of the store to choose the cash on
+     * The active payments of the store to choose the cash on
      * delivery ones from: id, name, and cod = the payment uses core's cash on delivery template (cod.tpl). Read only,
      * through core's fn_get_payments(); [] when it cannot be read.
      *
@@ -577,7 +575,7 @@ class SettingsPage
     }
 
     /**
-     * 2026-10-24 17:21 +03: Task M1.6 (P3-31), task 596. The state line of the C4 field: nothing while C4 is OFF,
+     * The state line of the C4 field: nothing while C4 is OFF,
      * "starts after indexing: n of m" while the backfill is running, "active" once it is done.
      */
     private function phoneUniqueNote(): string
@@ -596,12 +594,12 @@ class SettingsPage
         ]);
     }
 
-    // ================================================================== "Phone and codes" warnings (Task M1.11)
+    // ================================================================== "Phone and codes" warnings
 
     /**
-     * 2026-10-29 02:16 +03: Task M1.11 (P3-14, P3-8, P3-36, P3-38, P3-R5), task 596. The persistent notes on top of the
+     * The persistent notes on top of the
      * "Phone and codes" section, each shown under its own condition only. Level: danger (red), warning, info. A
-     * "code feature" is B1 or B5 (the code, not the notice); C4 sends no code (fix round 1, 2026-10-29 03:27 +03).
+     * "code feature" is B1 or B5 (the code, not the notice); C4 sends no code.
      * No value of a secret is ever part of an entry: texts and a link only.
      *
      * @return array<int,array{id:string,level:string,text:string,link_url:string,link_text:string}>
@@ -612,12 +610,12 @@ class SettingsPage
         $note = function (string $id, string $level, string $text, string $url = '', string $link = '') use (&$out) {
             $out[] = ['id' => $id, 'level' => $level, 'text' => $text, 'link_url' => $url, 'link_text' => $link];
         };
-        // The transactional sender notice (P3-38) is always shown.
+        // The transactional sender notice is always shown.
         $note('transactional', 'info', $this->text('kwtsms.settings.notice_transactional'));
 
-        // 2026-10-29 03:27 +03: Task M1.11 fix round 1 (review I1), task 596. The four code-only warnings key off a
+        // The four code-only warnings key off a
         // CODE feature (B1, B5 code); C4 alone sends no code and has no code form.
-        // 2026-11-04 18:20 +03: Task M2.0 (P3-59), task 596. codeFeaturesOn(): every code feature of 1.3.0 counts.
+        // codeFeaturesOn(): every code feature of 1.3.0 counts.
         $code_on = $this->config->codeFeaturesOn();
         if ($code_on && $this->config->testMode()) {
             $note('test_mode', 'warning', $this->text('kwtsms.settings.warn_test_mode'));
@@ -634,12 +632,12 @@ class SettingsPage
                 $note(
                     'no_captcha',
                     'danger',
-                    // 2026-10-29 20:08 +03: Task 596 (branch review I2c, ruling P3-R15). States the daily code cap.
-                    // 2026-11-04 14:37 +03: RC2 fix1 item 1, task 596. A third-party driver that is the active one but
+                    // States the daily code cap.
+                    // A third-party driver that is the active one but
                     // not set up protects nothing: same red warning, naming the add-on (escaped).
                     !empty($captcha['unconfigured'])
                         ? $this->text('kwtsms.settings.warn_captcha_unconfigured', [
-                            '[name]' => (string) ($captcha['name'] ?? ''), // 2026-11-04 14:43 +03: item 5, 596
+                            '[name]' => (string) ($captcha['name'] ?? ''),
                             '[cap]' => $this->config->capCodeDay(),
                         ])
                         : $this->text('kwtsms.settings.warn_no_captcha', ['[cap]' => $this->config->capCodeDay()]),
@@ -647,13 +645,13 @@ class SettingsPage
                     $this->text('kwtsms.settings.link_turnstile')
                 );
             } elseif ($captcha['provider'] === 'third_party' && $captcha['unticked'] !== []) {
-                // 2026-11-04 12:40 +03: Task RC2 item 3, task 596. A third-party driver protects the form only with
+                // A third-party driver protects the form only with
                 // the scenario ticked, like reCAPTCHA; the name is escaped (it is HTML in the note).
                 $note(
                     'captcha_tick',
                     'warning',
                     $this->text('kwtsms.settings.warn_captcha_tick', [
-                        '[name]' => (string) ($captcha['name'] ?? ''), // 2026-11-04 14:43 +03: item 5, 596
+                        '[name]' => (string) ($captcha['name'] ?? ''),
                     ]) . ' ' . $this->text(
                         'kwtsms.settings.warn_recaptcha_tick_for',
                         ['[names]' => implode(', ', $captcha['unticked'])]
@@ -662,7 +660,7 @@ class SettingsPage
                     $this->text('kwtsms.settings.link_image_verification')
                 );
             } elseif ($captcha['provider'] === 'recaptcha' && $captcha['unticked'] !== []) {
-                // 2026-10-29 03:27 +03: Task M1.11 fix round 1 (review I2), task 596. Per storefront: the sentence of
+                // Per storefront: the sentence of
                 // P3-8, then the storefront(s) whose list lacks the tick.
                 $note(
                     'recaptcha_tick',
@@ -675,21 +673,21 @@ class SettingsPage
                     $this->text('kwtsms.settings.link_image_verification')
                 );
             }
-            // 2026-11-04 12:40 +03: Task RC2 item 3, task 596. A CAPTCHA add-on that is active but did not register as
+            // A CAPTCHA add-on that is active but did not register as
             // the antibot driver does not protect the SMS code form: name it (info, never the red warning).
             foreach ($this->inactiveCaptchaAddons() as $addon_id) {
                 $note('captcha_addon_' . $addon_id, 'info', $this->text('kwtsms.settings.info_captcha_addon', [
-                    '[name]' => $addon_id, // 2026-11-04 14:43 +03: item 5, 596
+                    '[name]' => $addon_id,
                 ]));
             }
             // Turnstile is saved but a third-party driver is the active one: Turnstile does not replace it.
             if ($captcha['provider'] === 'third_party' && $this->config->turnstileEnabled()) {
                 $note('turnstile_idle', 'info', $this->text('kwtsms.settings.info_turnstile_idle', [
-                    '[name]' => (string) ($captcha['name'] ?? ''), // 2026-11-04 14:43 +03: item 5, 596
+                    '[name]' => (string) ($captcha['name'] ?? ''),
                 ]));
             }
         }
-        // 2026-10-29 20:36 +03: Task 596 (4.20.1 hardening item 2). A hook that arrived with fewer arguments than it
+        // (4.20.1 hardening item 2). A hook that arrived with fewer arguments than it
         // needs (a
         // different CS-Cart version) cannot enforce its rule: say so while the rule is ON.
         $needed = [];
@@ -700,12 +698,12 @@ class SettingsPage
             $needed[] = 'update_user_pre';
             $needed[] = 'pre_place_order';
         }
-        // 2026-11-05 20:57 +03: Task M2.4 (B6, P3-54), task 596. The checkout code needs both order hooks.
+        // The checkout code needs both order hooks.
         if ($this->config->checkoutCode() !== 'off') {
             $needed[] = 'pre_place_order';
             $needed[] = 'place_order';
         }
-        // 2026-11-07 23:57 +03: M2.10 G1, task 596. A two-step switch that is ON while this core cannot hold the second
+        // M2.10 G1. A two-step switch that is ON while this core cannot hold the second
         // step: red note (a core downgrade, or a switch stored before the guard).
         if (
             ($this->config->twofaCustomers() !== 'off' || $this->config->twofaVendors() !== 'off'
@@ -714,7 +712,7 @@ class SettingsPage
         ) {
             $note('core_twofa', 'danger', $this->coreRefusalText('twofa'));
         }
-        // 2026-11-08 00:05 +03: M2.10 G5, task 596. A feature that is ON while its theme template hook is missing: the
+        // M2.10 G5. A feature that is ON while its theme template hook is missing: the
         // red note names the template (the code box would not show, or the link would be missing).
         $anchor_on = ['checkout' => $this->config->checkoutCode() !== 'off', 'login' => $this->config->loginCode()];
         foreach ($anchor_on as $feature => $on) {
@@ -725,11 +723,11 @@ class SettingsPage
                 ]));
             }
         }
-        // 2026-11-08 00:03 +03: M2.10 G4, task 596. The checkout code ON while the core does not fire the order hooks.
+        // M2.10 G4. The checkout code ON while the core does not fire the order hooks.
         if ($this->config->checkoutCode() !== 'off' && !$this->guards()->checkoutHooksFire()) {
             $note('core_checkout', 'danger', $this->coreRefusalText('checkout'));
         }
-        // 2026-11-08 00:01 +03: M2.10 G3, task 596. Recovery by code ON while the core lacks the key functions.
+        // M2.10 G3. Recovery by code ON while the core lacks the key functions.
         if ($this->config->recoverCode() && !$this->guards()->recoveryEnforceable()) {
             $note('core_recover', 'danger', $this->coreRefusalText('recover'));
         }
@@ -739,7 +737,7 @@ class SettingsPage
                 '[hooks]' => implode(', ', $missing),
             ]));
         }
-        // 2026-10-29 20:36 +03: Task 596 (4.20.1 hardening item 6). Without the scenario in core's list it cannot be
+        // (4.20.1 hardening item 6). Without the scenario in core's list it cannot be
         // ticked.
         if ($code_on && !$this->scenarioSelectable()) {
             $note(
@@ -751,7 +749,7 @@ class SettingsPage
             );
         }
         $country_mode = 'phone_number_with_country_selection';
-        // 2026-10-29 20:36 +03: Task 596 (4.20.1 hardening item 5). An empty mode means unknown (the core setting is
+        // (4.20.1 hardening item 5). An empty mode means unknown (the core setting is
         // absent), not any
         // digits: no claim about the field is made then.
         $mode = $this->config->phoneCountryCheck() ? $this->phoneValidationMode() : '';
@@ -767,7 +765,7 @@ class SettingsPage
         if ($code_on && !$this->config->enabled()) {
             $note('sending_off', 'warning', $this->text('kwtsms.settings.warn_sending_off'));
         }
-        // 2026-11-05 20:57 +03: Task M2.4 (B6, P3-54), task 596. A cash on delivery mode that lists no payment
+        // A cash on delivery mode that lists no payment
         // checks no order; a checkout without a phone field cannot verify any number, so every order that needs a
         // code is refused.
         if ($this->config->checkoutCode() === 'cod' && $this->config->checkoutCodPaymentIds() === []) {
@@ -776,7 +774,7 @@ class SettingsPage
         if ($this->config->checkoutCode() !== 'off' && !AccountPhone::formHasPhone('O')) {
             $note('checkout_no_phone', 'danger', $this->text('kwtsms.settings.checkout_no_phone_field'));
         }
-        // 2026-11-06 03:10 +03: Task M2.4 fix 1 (security review I2), task 596. A customer's own API order is covered
+        // A customer's own API order is covered
         // by the mode, so the admin is told while the REST API for storefronts is active.
         if ($this->config->checkoutCode() !== 'off' && $this->restApiActive()) {
             $note('checkout_api', 'warning', $this->text('kwtsms.settings.checkout_api_warning'));
@@ -792,7 +790,7 @@ class SettingsPage
     }
 
     /**
-     * 2026-10-29 02:16 +03: Task M1.11 (P3-14), task 596. The names of the storefronts whose Sender ID is KWT-SMS (own
+     * The names of the storefronts whose Sender ID is KWT-SMS (own
      * stored value, or none and the main Sender ID is KWT-SMS). Reads the stored value only: resolving a Sender ID can
      * raise an alert and a page view must not.
      *
@@ -817,7 +815,7 @@ class SettingsPage
     }
 
     /**
-     * 2026-10-29 02:16 +03: Task M1.11 (P3-8, P3-36), task 596. The active core CAPTCHA provider ('none' = the null
+     * The active core CAPTCHA provider ('none' = the null
      * driver, 'turnstile', 'recaptcha', 'native') and whether the scenario kwtsms_sms_code is ticked in Settings >
      * Image verification. Overridable in a test.
      *
@@ -825,9 +823,9 @@ class SettingsPage
      */
     protected function captchaState(): array
     {
-        // 2026-11-04 14:43 +03: RC2 fix1 items 1 and 5, task 596: text() escapes every placeholder once, so the
+        // RC2 fix1 items 1 and 5: text() escapes every placeholder once, so the
         // add-on name is passed raw to it (no second escape).
-        // 2026-11-04 12:44 +03: Task RC2 item 3, task 596. One detection from the active antibot driver, shared with
+        // One detection from the active antibot driver, shared with
         // Integrations and the Dashboard (CaptchaDetector): any other driver is 'third_party' with its name, and the
         // per-storefront tick applies to it like to reCAPTCHA.
         $found = CaptchaDetector::current();
@@ -836,12 +834,12 @@ class SettingsPage
 
         return [
             'provider' => $provider, 'unticked' => $unticked, 'name' => $found['name'],
-            'unconfigured' => $found['unconfigured'], // 2026-11-04 14:37 +03: RC2 fix1 item 1, task 596
+            'unconfigured' => $found['unconfigured'], // RC2 fix1 item 1
         ];
     }
 
     /**
-     * 2026-11-04 12:40 +03: Task RC2 item 3, task 596. Ids of active CAPTCHA-looking add-ons that are not the antibot
+     * Ids of active CAPTCHA-looking add-ons that are not the antibot
      * driver. Overridable in a test.
      *
      * @return string[]
@@ -852,7 +850,7 @@ class SettingsPage
     }
 
     /**
-     * 2026-10-29 03:27 +03: Task M1.11 fix round 1 (review I2), task 596. The names of the storefronts whose Image
+     * The names of the storefronts whose Image
      * verification list (a per-storefront setting, as core and fn_kwtsms_set_sms_code_scenario() read it) lacks the
      * scenario kwtsms_sms_code. A store with one storefront is named by the main store text.
      *
@@ -881,7 +879,7 @@ class SettingsPage
     }
 
     /**
-     * 2026-10-29 20:36 +03: Task 596 (4.20.1 hardening item 2). Names of the hooks recorded as arriving with fewer
+     * (4.20.1 hardening item 2). Names of the hooks recorded as arriving with fewer
      * arguments than the
      * handler needs (func.php fn_kwtsms_hook_args_missing()). Empty when nothing was recorded. Overridable in a test.
      *
@@ -899,13 +897,13 @@ class SettingsPage
     }
 
     /**
-     * 2026-10-29 20:36 +03: Task 596 (4.20.1 hardening item 6). Whether core's list for Image verification > Use for
+     * (4.20.1 hardening item 6). Whether core's list for Image verification > Use for
      * holds the scenario
      * kwtsms_sms_code (the hook settings_variants_image_verification_use_for ran and added it). True when core's
      * function is not there (nothing can be said). Overridable in a test.
      */
     /**
-     * 2026-11-06 03:10 +03: Task M2.4 fix 1 (security review I2), task 596. Whether the add-on storefront_rest_api is
+     * Whether the add-on storefront_rest_api is
      * active: customers can place orders with their own token through it. Overridable in a test.
      */
     protected function restApiActive(): bool
@@ -931,22 +929,22 @@ class SettingsPage
         return is_array($objects) && isset($objects['kwtsms_sms_code']);
     }
 
-    /** 2026-10-29 02:16 +03: Task M1.11, task 596. Core Appearance > phone_validation_mode (overridable in a test). */
+    /** Core Appearance > phone_validation_mode (overridable in a test). */
     protected function phoneValidationMode(): string
     {
         return (string) \Tygh\Registry::get('settings.Appearance.phone_validation_mode');
     }
 
-    /** 2026-10-29 02:16 +03: Task M1.11, task 596. An admin url (overridable in a test). */
+    /** An admin url (overridable in a test). */
     protected function settingsUrl(string $dispatch): string
     {
         return (string) fn_url($dispatch);
     }
 
-    // ================================================================== Sender ID per storefront (Task A3)
+    // ================================================================== Sender ID per storefront
 
     /**
-     * 2026-10-22 16:14 +03: Task A3, task 596. The entries of the Sender ID per storefront block: one per
+     * The entries of the Sender ID per storefront block: one per
      * storefront, only when the store has two or more storefronts (one storefront is the 1.0.0 page). value '' =
      * "Same as the main Sender ID"; stale = a stored Sender ID that is no longer in the synced list (shown as it
      * is, never hidden). KWT-SMS is never a default.
@@ -996,7 +994,7 @@ class SettingsPage
     }
 
     /**
-     * 2026-10-22 16:14 +03: Task A3, task 596. POST update_storefront_senders: saves the Sender ID of each posted
+     * POST update_storefront_senders: saves the Sender ID of each posted
      * storefront through SenderResolver::setSender() (listed Sender IDs only; KWT-SMS while test mode is off needs
      * the same acknowledgement as the global Sender ID; an empty value means "Same as the main Sender ID"). A
      * storefront id that is not a storefront of the store is refused; an unchanged value is skipped.
@@ -1054,17 +1052,17 @@ class SettingsPage
         return $out;
     }
 
-    // ================================================================== "Phone and codes" (Task M1.1a)
+    // ================================================================== "Phone and codes"
 
     /**
-     * 2026-10-23 15:14 +03: Task M1.1a (P3-23), task 596. Saves the "Phone and codes" section through Config mode
+     * Saves the "Phone and codes" section through Config mode
      * update_codes, which writes only the allow-listed keys present in the post (each later task of Milestone 1 adds
      * its fields and keys). A key the mode does not allow is refused by Config and logged; only the keys of the section
      * ever reach the administrator as a notice (a hostile field name is never echoed). An empty Turnstile secret keeps
      * the stored one and counts as not posted. The log holds key names and reasons only, never a value.
      *
      * @param array<string,mixed> $posted kwtsms_codes of the request
-     * @param array<string,mixed> $twofa  2026-11-05 07:28 +03: Task M2.2b, task 596. What the guard of "required for
+     * @param array<string,mixed> $twofa. What the guard of "required for
      * administrators" needs:
      *                                    saver_id, proof (the typed code), ack (the tick), session_hash, ip. Empty =
      * none
@@ -1079,12 +1077,11 @@ class SettingsPage
         array $twofa = []
     ): array {
         $started = microtime(true);
-        // 2026-10-23 17:16 +03: the rule is Config::isBlankSecretPost(), shared with Config::save() (fix round 1, M7,
-        // task 596).
+        // the rule is Config::isBlankSecretPost(), shared with Config::save() (M7,
         $blank_secret = isset($posted['turnstile_secret']) && Config::isBlankSecretPost($posted['turnstile_secret']);
         $requested = array_map('strval', array_keys($posted));
         $was_on = PhoneIndex::anyFeatureOn($this->config);
-        // 2026-10-24 21:10 +03: Task M1.7b (PRD 6.15, ruling P3-R7), task 596. Turnstile cannot be switched ON while
+        // Turnstile cannot be switched ON while
         // the reCAPTCHA add-on is active with its keys saved: only one CAPTCHA provider can be active. (An active but
         // unconfigured reCAPTCHA, the stock state, does not stand in the way.) The other posted keys are still saved.
         $reasons = [];
@@ -1095,7 +1092,7 @@ class SettingsPage
                 $reasons['turnstile_enabled'] = 'recaptcha_active';
             }
         }
-        // 2026-11-06 07:36 +03: Task M2.5 (C2, P3-55), task 596. The country selector needs the country check (C3):
+        // The country selector needs the country check:
         // refused when C3 is OFF after this save (the posted value of C3 wins over the stored one). The rest of the
         // post is still saved.
         if (isset($posted['phone_country_selector']) && $posted['phone_country_selector'] === 'Y') {
@@ -1106,7 +1103,7 @@ class SettingsPage
                 $reasons['phone_country_selector'] = 'needs_c3';
             }
         }
-        // 2026-11-06 18:35 +03: Task M2.6 (SafatMall F4, P3-56), task 596. Vendor accounts exist in Multi-Vendor only:
+        // Vendor accounts exist in Multi-Vendor only:
         // turning the vendor phone code ON elsewhere is refused (the rest of the post is still saved).
         if (
             isset($posted['vendor_phone_self_verify']) && $posted['vendor_phone_self_verify'] === 'Y'
@@ -1115,7 +1112,7 @@ class SettingsPage
             unset($posted['vendor_phone_self_verify']);
             $reasons['vendor_phone_self_verify'] = 'mve_only';
         }
-        // 2026-11-07 23:57 +03: M2.10 G1, task 596. A two-step switch cannot leave 'off' on a core that cannot hold the
+        // M2.10 G1. A two-step switch cannot leave 'off' on a core that cannot hold the
         // sign-in for the second step (login_user_pre not fired by reference, or the password-login mirror functions
         // missing): the other posted keys are still saved, the red note says why.
         foreach (['twofa_customers', 'twofa_vendors', 'twofa_admins'] as $twofa_key) {
@@ -1124,7 +1121,7 @@ class SettingsPage
                 $reasons[$twofa_key] = 'core:twofa';
             }
         }
-        // 2026-11-08 00:03 +03: M2.10 G4, task 596. The checkout code cannot leave 'off' unless the core fires the
+        // M2.10 G4. The checkout code cannot leave 'off' unless the core fires the
         // order hooks it rides on (pre_place_order refuses, place_order consumes).
         if (
             isset($posted['checkout_code']) && $posted['checkout_code'] !== 'off'
@@ -1133,7 +1130,7 @@ class SettingsPage
             unset($posted['checkout_code']);
             $reasons['checkout_code'] = 'core:checkout';
         }
-        // 2026-11-08 00:05 +03: M2.10 G5, task 596. The checkout code box (checkout and repay) and the sign-in by code
+        // M2.10 G5. The checkout code box (checkout and repay) and the sign-in by code
         // link hang on template hooks of the storefront themes; without them the feature stays off (a missing box
         // would refuse every order that needs a code).
         $anchor_keys = ['checkout_code' => ['checkout', 'off'], 'login_code' => ['login', 'N']];
@@ -1150,7 +1147,7 @@ class SettingsPage
                 $reasons[$anchor_key] = 'core:anchor:' . implode(',', $lacking);
             }
         }
-        // 2026-11-08 00:01 +03: M2.10 G3, task 596. Sign-in recovery by code needs the session-bound recovery key of
+        // M2.10 G3. Sign-in recovery by code needs the session-bound recovery key of
         // core (fn_generate_ekey with its data parameter and the key functions): refused to switch ON without them.
         if (
             isset($posted['recover_code']) && $posted['recover_code'] === 'Y'
@@ -1160,7 +1157,7 @@ class SettingsPage
             $reasons['recover_code'] = 'core:recover';
         }
         $enrol_phone = '';
-        // 2026-11-05 07:28 +03: Task M2.2b (P3-52 (1)), task 596. Going TO "required" for administrators needs the
+        // Going TO "required" for administrators needs the
         // guard: a root administrator
         // with a usable mobile who types the code sent to it, and a tick when administrators without a mobile exist.
         // A save that leaves it at "required" (the form posts every field) asks for nothing. Any refusal keeps the
@@ -1179,7 +1176,7 @@ class SettingsPage
                 }
             }
         }
-        // 2026-11-05 11:35 +03: Task M2.2b fix 1 (review M2), task 596. Going TO "required" for vendors needs no proof
+        // Going TO "required" for vendors needs no proof
         // but the tick, when vendor administrators without a mobile are listed; any refusal keeps the stored value.
         if (isset($posted['twofa_vendors']) && $posted['twofa_vendors'] === 'required') {
             if ($this->config->twofaVendors() === 'required') {
@@ -1195,13 +1192,13 @@ class SettingsPage
                 }
             }
         }
-        // 2026-11-05 07:28 +03: Task M2.2b, task 596. Vendor administrators cannot lock a store out (the root
+        // Vendor administrators cannot lock a store out (the root
         // administrators sign in on
         // the admin panel), so "required" for vendors needs no proof; a vendor administrator without a mobile is
         // refused
         // at sign-in with the "ask an administrator" notice.
         $rejected_keys = $posted === [] ? [] : $this->config->save('update_codes', $posted);
-        // 2026-11-05 11:33 +03: Task M2.2b fix 1 (review M1), task 596. "required" is stored and the saver has just
+        // "required" is stored and the saver has just
         // proved the phone: the saver is enrolled on it now and holds backup codes (returned once, for the caller).
         $backup_codes = [];
         if ($enrol_phone !== '' && !in_array('twofa_admins', $rejected_keys, true) && $this->twofa_guard !== null) {
@@ -1211,7 +1208,7 @@ class SettingsPage
         foreach ($rejected_keys as $key) {
             $reasons[$key] = $this->rejectionReason($key);
         }
-        // 2026-10-24 21:10 +03: Task M1.7b (review minor M8, P3-32), task 596. The test-key warning and the dummy-token
+        // The test-key warning and the dummy-token
         // check after a save that left Turnstile ON.
         $turnstile_reason = $this->afterTurnstileSave(array_keys($posted));
         if ($turnstile_reason !== '') {
@@ -1245,7 +1242,7 @@ class SettingsPage
     }
 
     /**
-     * 2026-11-05 07:28 +03: Task M2.2b (P3-52 (1)), task 596. The guard's verdict for the save of "required".
+     * The guard's verdict for the save of "required".
      *
      * @param array<string,mixed> $twofa saver_id, proof, ack, session_hash, ip
      *
@@ -1270,7 +1267,7 @@ class SettingsPage
     }
 
     /**
-     * 2026-11-05 07:28 +03: Task M2.2b (P3-52 (1)), task 596. "Send me a code" of the Settings section: a code to the
+     * "Send me a code" of the Settings section: a code to the
      * mobile number of
      * the signed-in root administrator (read from the account, never from the request). The notice says where it went,
      * or why not.
@@ -1303,7 +1300,7 @@ class SettingsPage
     }
 
     /**
-     * 2026-10-24 17:21 +03: Task M1.6 (P3-31), task 596. Turning the first of phone_unique, register_code and
+     * Turning the first of phone_unique, register_code and
      * phone_change_code ON (from all OFF) restarts the phone index backfill from the beginning. Nothing happens when
      * one of them was already ON, or none is ON now. A failure is logged and never fails the save.
      */
@@ -1344,8 +1341,7 @@ class SettingsPage
         }
         $this->notify('N', (string) $result['message']);
         if (isset($result['sync']['ok']) && !$result['sync']['ok']) {
-            // 2026-10-21 03:16 +03: the reason of the failed sync, not a generic text (Task 1.10 fix round 1 item 1),
-            // task 596.
+            // the reason of the failed sync, not a generic text,
             $this->say('W', 'kwtsms.settings.sync_failed_reason', ['[reason]' => $this->syncReason($result['sync'])]);
         }
 
@@ -1354,7 +1350,6 @@ class SettingsPage
 
     /**
      * Why a sync failed: SyncService's message, else the text of its code, else "no reason given".
-     * 2026-10-21 03:16 +03: added, Task 1.10 fix round 1 item 1, task 596.
      *
      * @param mixed $summary SyncService::sync() result
      */
@@ -1372,8 +1367,6 @@ class SettingsPage
 
     /**
      * Class, message and file:line of a caught throwable, for an error row (no trace, PRD 10).
-     * 2026-10-21 03:16 +03: added, Task 1.10 fix round 1 items 3 and 9, task 596.
-     * 2026-10-21 08:35 +03: this stamp added, cleanup item 6.
      */
     private static function describeThrowable(\Throwable $e): string
     {
@@ -1386,7 +1379,7 @@ class SettingsPage
         try {
             $this->sync->logout();
         } catch (\RuntimeException $e) {
-            // 2026-10-21 03:16 +03: with file:line (Task 1.10 fix round 1 item 9), task 596.
+            // with file:line.
             $this->log->log('error', 'settings.logout_failed', self::describeThrowable($e));
             $this->say('E', 'kwtsms.settings.disconnect_failed');
 
@@ -1412,7 +1405,7 @@ class SettingsPage
             'test_mode' => $this->config->testMode() ? 'Y' : 'N',
             'sender_id' => $this->config->senderId(),
             'default_country_code' => $this->config->defaultCountryCode(),
-            // 2026-10-21 03:16 +03: the account's list decides the effective sender (fix round 1 item 4), task 596.
+            // the account's list decides the effective sender.
             'sender_ids' => $this->state->senderIds(),
         ];
         $prepared = self::prepare(is_array($posted) ? $posted : [], $current, $ack);
@@ -1425,8 +1418,7 @@ class SettingsPage
         }
         $saved = array_values(array_diff(array_keys($values), $rejected));
 
-        // 2026-10-21 03:19 +03: the store's own reason for a key it refused (no value), Task 1.10 fix round 1 item 14,
-        // task 596.
+        // the store's own reason for a key it refused (no value),
         $store_errors = [];
         foreach ($reasons as $key => $reason) {
             if ($reason === 'not_stored') {
@@ -1436,8 +1428,8 @@ class SettingsPage
         $this->log->log('info', 'settings.save', 'save_settings', ['saved' => $saved, 'rejected' => $reasons]
             + ($store_errors === [] ? [] : ['store_errors' => $store_errors]));
 
-        // 2026-10-21 03:16 +03: "Settings saved" only when nothing was refused; next to a refusal the notice says the
-        // OTHER settings were saved (Task 1.10 fix round 1 item 10), task 596.
+        // "Settings saved" only when nothing was refused; next to a refusal the notice says the
+        // OTHER settings were saved.
         if ($saved !== []) {
             $this->say('N', $reasons === [] ? 'kwtsms.settings.saved' : 'kwtsms.settings.saved_others');
         }
@@ -1456,7 +1448,7 @@ class SettingsPage
      * - customer_sms_countries always holds the default country (the posted one, else the current one);
      * - low_balance_threshold empty = auto;
      * - test_mode N while it is on and the sender (posted, else current) is KWT-SMS needs $ack === 'Y' (PRD 6.1).
-     *   2026-10-21 03:16 +03 (fix round 1 item 4, task 596): the posted sender counts only when it is in
+     *   the posted sender counts only when it is in
      *   $current['sender_ids']; choosing KWT-SMS while test mode is already off needs the acknowledgement too
      *   (refused: the sender stays, reason kwtsms_ack_sender).
      *
@@ -1500,7 +1492,7 @@ class SettingsPage
             $values[$key] = $value;
         }
 
-        // 2026-11-15 20:55 +03: Task M3.18 (G2, P3-75), task 596. Vendors exist in Multi-Vendor only: turning the
+        // Vendors exist in Multi-Vendor only: turning the
         // vendor
         // Sender ID switch ON elsewhere is refused (the rest of the post is still saved).
         if (
@@ -1534,10 +1526,9 @@ class SettingsPage
             $values['low_balance_threshold'] = 'auto';
         }
 
-        // 2026-10-21 03:16 +03: the acknowledgement guards the resulting state "test mode off with KWT-SMS", reached
+        // the acknowledgement guards the resulting state "test mode off with KWT-SMS", reached
         // either by turning test mode off or by choosing KWT-SMS while it is already off. The effective sender is the
-        // posted one only when it is on the account's list (Config refuses any other, the saved one stays). Task 1.10
-        // fix round 1 item 4, task 596.
+        // posted one only when it is on the account's list (Config refuses any other, the saved one stays).
         $current_test = ($current['test_mode'] ?? 'Y') === 'N' ? 'N' : 'Y';
         $current_sender = (string) ($current['sender_id'] ?? '');
         $listed = isset($current['sender_ids']) && is_array($current['sender_ids']) ? $current['sender_ids'] : [];
@@ -1574,7 +1565,7 @@ class SettingsPage
         $phone = isset($input['phone']) && is_string($input['phone']) ? trim($input['phone']) : '';
         $intl = isset($input['intl']) && $input['intl'] === 'Y';
         $suffix = isset($input['suffix']) && is_string($input['suffix']) ? trim($input['suffix']) : '';
-        // 2026-11-16 23:47 +03: Task M3.19 (P3-77), task 596. The number a second time and the permission tick; both
+        // The number a second time and the permission tick; both
         // are checked in sendTestText(), the one send path.
         $phone_confirm = isset($input['phone_confirm']) && is_string($input['phone_confirm'])
             ? trim($input['phone_confirm']) : '';
@@ -1607,11 +1598,11 @@ class SettingsPage
     /**
      * The send half of a test SMS, for any text: at most 10 an hour per administrator (the one count, whoever sends,
      * on the attempt log), the number normalized with the default country unless it is international, the text sent
-     * through SmsService::sendTest() (ruling R30: it works before SMS are switched on, every other gate applies).
+     * through SmsService::sendTest().
      * Used by testSms() (the fixed text) and by the Templates page's "Send a test of this template" (a rendered
      * template with sample data).
-     * 2026-10-21 05:19 +03: split out of testSms(), behaviour of testSms() unchanged. Task 1.12 fix round 1 item 2,
-     * task 596. 2026-10-21 08:37 +03: the signature is wrapped to 120 columns (phpcs), cleanup batch, task 596.
+     * split out of testSms(), behaviour of testSms() unchanged.,
+     * the signature is wrapped to 120 columns (phpcs), cleanup batch.
      *
      * @return array<string,mixed>|null The result panel, or null when nothing was sent (a notification says why)
      */
@@ -1623,12 +1614,12 @@ class SettingsPage
         string $ip,
         string $lang_code,
         int $storefront_id = 0,
-        // 2026-11-16 23:47 +03: Task M3.19 (P3-77), task 596. The defaults refuse: a caller that passes neither gets
+        // The defaults refuse: a caller that passes neither gets
         // "the numbers do not match".
         string $phone_confirm = '',
         bool $consent = false
     ): ?array {
-        // 2026-10-23 08:28 +0300: cleanup CA2-2 (A3 M1), task 596. $storefront_id is the storefront the tested text
+        // $storefront_id is the storefront the tested text
         // belongs to (0 = All
         // storefronts); the send then goes out under that storefront's Sender ID, like the real SMS.
         $phone = trim($phone);
@@ -1637,7 +1628,7 @@ class SettingsPage
 
             return null;
         }
-        // 2026-11-16 23:47 +03: Task M3.19 (P3-77), task 596. Enforced here, server side, before anything is counted or
+        // Enforced here, server side, before anything is counted or
         // sent; the form only mirrors it.
         $refusal = TestSmsSafeguards::refusal(
             $phone,
@@ -1657,7 +1648,7 @@ class SettingsPage
                 'actor_user_id' => $admin_id,
             ]);
         } catch (\Throwable $e) {
-            // 2026-10-21 03:16 +03: with file:line (Task 1.10 fix round 1 item 9), task 596.
+            // with file:line.
             $this->log->log('error', 'settings.test_sms_count_failed', self::describeThrowable($e));
             $this->say('E', 'kwtsms.test_sms.unavailable');
 
@@ -1678,8 +1669,8 @@ class SettingsPage
         $to = $intl ? '+' . $digits_only : $phone;
         $normalized = PhoneNormalizer::normalize($to, $intl ? '' : $this->config->defaultCountryCode());
 
-        // 2026-10-21 03:16 +03: sendTest(): the test SMS works before SMS is switched on (PRD 6.9 order); every other
-        // gate applies (ruling R30, Task 1.10 fix round 1 item 2), task 596.
+        // sendTest(): the test SMS works before SMS is switched on (PRD 6.9 order); every other
+        // gate applies.
         $result = $this->sms->sendTest([$to], $text, [
             'source' => 'manual',
             'event_id' => self::TEST_SMS_EVENT,
@@ -1709,7 +1700,7 @@ class SettingsPage
 
             return false;
         }
-        // 2026-10-21 03:16 +03: the reason of the failed sync (Task 1.10 fix round 1 item 1), task 596.
+        // the reason of the failed sync.
         $this->say('E', 'kwtsms.settings.sync_failed_reason', ['[reason]' => $this->syncReason($summary)]);
 
         return false;
@@ -1764,7 +1755,7 @@ class SettingsPage
         try {
             $this->config->regenerateCronKey();
         } catch (\RuntimeException $e) {
-            // 2026-10-21 03:16 +03: with file:line (Task 1.10 fix round 1 item 9), task 596.
+            // with file:line.
             $this->log->log('error', 'settings.cron_key_failed', self::describeThrowable($e));
             $this->say('E', 'kwtsms.settings.key_not_regenerated');
 
@@ -1797,8 +1788,8 @@ class SettingsPage
         $recipient = $result->recipients()[0] ?? [];
         $outcome = (string) ($recipient['outcome'] ?? '');
         $ids = $result->messageIds();
-        // 2026-10-21 03:16 +03: the number the pipeline itself normalized and logged (the attempt row's phone); the
-        // page's own normalization only when the pipeline kept none (Task 1.10 fix round 1 item 5), task 596.
+        // the number the pipeline itself normalized and logged (the attempt row's phone); the
+        // page's own normalization only when the pipeline kept none.
         $pipeline_phone = (string) ($recipient['phone'] ?? '');
 
         return [
@@ -1827,7 +1818,7 @@ class SettingsPage
 
             return $this->attempts->countRecent('', '', $seconds, ['blocked_daily_cap']) > 0;
         } catch (\Throwable $e) {
-            // 2026-10-21 03:16 +03: logged before the fallback (Task 1.10 fix round 1 item 3), task 596.
+            // logged before the fallback.
             $this->log->log('error', 'settings.daily_cap_check_failed', self::describeThrowable($e));
 
             return false;
@@ -1835,12 +1826,12 @@ class SettingsPage
     }
 
     /**
-     * 2026-11-07 23:57 +03: M2.10 G1, task 596. The text of a "this core cannot enforce it" refusal or note.
+     * M2.10 G1. The text of a "this core cannot enforce it" refusal or note.
      * $what is the guard name after "core:" (twofa; later recover, checkout, anchor).
      */
     private function coreRefusalText(string $what): string
     {
-        // 2026-11-08 00:05 +03: M2.10 G5, task 596. "anchor:<template>|<hook>,..." is a refusal for missing theme
+        // M2.10 G5. "anchor:<template>|<hook>..." is a refusal for missing theme
         // template hooks; the text lists them as "template (hook)".
         if (strpos($what, 'anchor:') === 0) {
             return $this->text('kwtsms.settings.core_anchor', [
@@ -1852,7 +1843,7 @@ class SettingsPage
     }
 
     /**
-     * 2026-11-08 00:05 +03: M2.10 G5, task 596. "template|hook" entries as "template (hook)", comma separated.
+     * M2.10 G5. "template|hook" entries as "template (hook)", comma separated.
      *
      * @param string[] $entries
      */
@@ -1868,7 +1859,7 @@ class SettingsPage
     }
 
     /**
-     * 2026-11-08 00:05 +03: M2.10 G5, task 596. The theme template hooks a feature lacks, as "template|hook" entries.
+     * M2.10 G5. The theme template hooks a feature lacks, as "template|hook" entries.
      *
      * @return string[]
      */
@@ -1885,16 +1876,15 @@ class SettingsPage
     /** Why Config::save() refused a key (it returns names only). */
     private function rejectionReason(string $key): string
     {
-        // 2026-10-21 08:25 +03: the store-refused check comes FIRST (it was last): the early returns for `enabled`
+        // the store-refused check comes FIRST (it was last): the early returns for `enabled`
         // and `sender_id` below hid a failed store write behind their own reason, so the page said "invalid" or
-        // "not in the list" and the settings.save row had no store_errors, cleanup item 2, task 596.
+        // "not in the list" and the settings.save row had no store_errors.
         if (method_exists($this->config, 'lastWriteError') && $this->config->lastWriteError($key) !== null) {
             return 'not_stored';
         }
         if ($key === 'enabled') {
             list($ok, $why) = $this->state->isConfigured($this->config);
-            // 2026-10-21 03:16 +03: the stored switch decides the wording: still off, or on but unable to send
-            // (Task 1.10 fix round 1 item 10), task 596.
+            // the stored switch decides the wording: still off, or on but unable to send
             if ($ok) {
                 return 'invalid';
             }
@@ -1904,31 +1894,31 @@ class SettingsPage
         if ($key === 'sender_id') {
             return 'sender_not_in_list';
         }
-        // 2026-10-21 03:16 +03: a key the settings store refused (Config logs its reason), Task 1.10 fix round 1
-        // item 14, task 596. 2026-10-21 08:25 +03: that check moved to the top of this method, cleanup item 2.
+        // a key the settings store refused (Config logs its reason)
+        // that check moved to the top of this method.
 
         return 'invalid';
     }
 
     private function rejectionText(string $key, string $reason): string
     {
-        // 2026-10-24 21:10 +03: Task M1.7b (P3-R7, M8), task 596. The two Turnstile refusals have their own texts.
+        // The two Turnstile refusals have their own texts.
         if ($reason === 'recaptcha_active') {
             return $this->text('kwtsms.turnstile.refuse_recaptcha');
         }
-        // 2026-11-06 07:36 +03: Task M2.5 (C2, P3-55), task 596. The selector without the country check.
+        // The selector without the country check.
         if ($reason === 'needs_c3') {
             return $this->text('kwtsms.settings.phone_country_selector_needs_c3');
         }
-        // 2026-11-15 20:55 +03: Task M3.18 (G2), task 596. The vendor Sender ID switch outside Multi-Vendor.
+        // The vendor Sender ID switch outside Multi-Vendor.
         if ($reason === 'vendor_sender_mve_only') {
             return $this->text('kwtsms.settings.vendor_sender_ids_mve_only');
         }
-        // 2026-11-06 18:35 +03: Task M2.6 (SafatMall F4), task 596. The vendor phone code outside Multi-Vendor.
+        // The vendor phone code outside Multi-Vendor.
         if ($reason === 'mve_only') {
             return $this->text('kwtsms.settings.vendor_phone_self_verify_mve_only');
         }
-        // 2026-11-07 23:57 +03: M2.10 G1, task 596. The core cannot enforce the feature: the text names the reason.
+        // M2.10 G1. The core cannot enforce the feature: the text names the reason.
         if (strpos($reason, 'core:') === 0) {
             return $this->coreRefusalText(substr($reason, 5));
         }
@@ -1938,9 +1928,9 @@ class SettingsPage
         if ($reason === 'kwtsms_ack') {
             return $this->text('kwtsms.settings.ack_required');
         }
-        // 2026-11-05 07:28 +03: Task M2.2b, task 596. The refusals of the guard of "required for administrators" have
+        // The refusals of the guard of "required for administrators" have
         // their own texts.
-        // 2026-11-05 11:35 +03: Task M2.2b fix 1 (review M2), task 596. The refusals of "required for vendors".
+        // The refusals of "required for vendors".
         if (strpos($reason, 'twofa_vend:') === 0) {
             $vend_code = substr($reason, strlen('twofa_vend:'));
 
@@ -1955,7 +1945,7 @@ class SettingsPage
 
             return $this->text('kwtsms.settings.twofa_req.' . (in_array($code, $known, true) ? $code : 'error'));
         }
-        // 2026-10-21 03:16 +03: KWT-SMS chosen while test mode is already off (Task 1.10 fix round 1 item 4), task 596.
+        // KWT-SMS chosen while test mode is already off.
         if ($reason === 'kwtsms_ack_sender') {
             return $this->text('kwtsms.settings.ack_required_sender');
         }
@@ -2050,21 +2040,16 @@ class SettingsPage
                 return $this->config->retentionDebugDays();
             case 'cron_url_enabled':
                 return $this->config->cronUrlEnabled() ? 'Y' : 'N';
-            // 2026-11-06 22:06 +03: Task M2.11, task 596.
             case 'fail_spike_alert':
                 return $this->config->failSpikeAlert() ? 'Y' : 'N';
             case 'fail_spike_threshold':
                 return $this->config->failSpikeThreshold();
-            // 2026-11-14 09:37 +03: Task M3.3 (P3-65), task 596.
             case 'bis_max_recipients':
                 return $this->config->bisMaxRecipients();
-            // 2026-11-15 20:55 +03: Task M3.18 (G2), task 596.
             case 'vendor_sender_ids':
                 return $this->config->vendorSenderIds() ? 'Y' : 'N';
-            // 2026-11-16 18:55 +03: Task M3.8 (B8, P3-69), task 596.
             case 'coalesce_customer_sms':
                 return $this->config->coalesceCustomerSms() ? 'Y' : 'N';
-            // 2026-11-16 23:59 +03: Task M3.21 (G9, P3-79), task 596.
             case 'missing_phone_prompt':
                 return $this->config->missingPhonePrompt() ? 'Y' : 'N';
         }
@@ -2084,15 +2069,14 @@ class SettingsPage
 
     private function countryLabel(string $code): string
     {
-        // 2026-10-21 03:16 +03: the label in the admin language (fix round 1 item 8), task 596.
+        // the label in the admin language.
         $options = $this->countryOptions();
 
         return ctype_digit($code) && isset($options[(int) $code]) ? (string) $options[(int) $code] : $code;
     }
 
     /**
-     * The country dropdown in the admin language (cached per object). 2026-10-21 03:16 +03: added, Task 1.10 fix
-     * round 1 item 8, task 596.
+     * The country dropdown in the admin language (cached per object). added fix
      *
      * @return array<int,string>
      */
@@ -2113,7 +2097,6 @@ class SettingsPage
      * Country options with the names of core ?:country_descriptions: a calling code that belongs to exactly one ISO2
      * code of PhoneNormalizer::ISO_CALLING_CODES gets that country's name; any other keeps the English name. The first
      * option (Kuwait) stays first; the rest are sorted by the shown name. Pure.
-     * 2026-10-21 03:16 +03: added, Task 1.10 fix round 1 item 8, task 596.
      *
      * @param array<int,string>    $options      PhoneNormalizer::countryOptions()
      * @param array<string,string> $names_by_iso ISO2 => country name in the admin language
@@ -2144,7 +2127,6 @@ class SettingsPage
 
     /**
      * ISO2 => country name in $lang from core ?:country_descriptions; [] when it cannot be read (logged).
-     * 2026-10-21 03:16 +03: added, Task 1.10 fix round 1 item 8, task 596.
      *
      * @return array<string,string>
      */
@@ -2186,7 +2168,7 @@ class SettingsPage
 
             return BrandNames::get($storefront_id, $lang);
         } catch (\Throwable $e) {
-            // 2026-10-21 03:16 +03: logged before the fallback (Task 1.10 fix round 1 item 3), task 596.
+            // logged before the fallback.
             $this->log->log('error', 'settings.brand_failed', self::describeThrowable($e));
 
             return '';

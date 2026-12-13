@@ -2,8 +2,6 @@
 
 /*
  * FILE:      upgrades/1.3.0/scripts/post.php
- * CREATED:   2026-11-04 18:18 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Post-upgrade script of the kwtSMS 1.3.0 upgrade packages (1.2.0 -> 1.3.0 and the chained 1.1.0 / 1.0.0 ->
  *            1.3.0): from 1.0.0 the 1.1.0 content step first (its migration file is carried in the package), then
@@ -12,7 +10,7 @@
  *            values, add-on version 1.3.0).
  * WHY:       The Upgrade Center runs migrations before it copies the files, so the 1.3.0 settings, language files and
  *            version can only be handled after the copy. The add-on version is still the old one when this script
- *            starts, so it tells the path. PostUpgrade130 is a NEW class (P3-60): the request may have the old
+ *            starts, so it tells the path. PostUpgrade130 is a NEW class: the request may have the old
  *            PostUpgrade loaded, which cannot carry 1.3.0 behaviour. Nothing here turns a feature on, writes a
  *            kwtsms_twofa row or holds a user at login (PRD 13).
  * USAGE:     Named in content/package.json under "scripts": {"post": "post.php"}; included by the Upgrade Center.
@@ -22,7 +20,7 @@
 
 defined('BOOTSTRAP') or die('Access denied');
 
-// 2026-11-08 00:07 +03: M2.10 G8, task 596. The stored version through the core function when this CS-Cart has it,
+// M2.10 G8. The stored version through the core function when this CS-Cart has it,
 // else a direct read of ?:addons (the same table), as PostUpgrade::storedVersion() does: an undefined function would
 // stop the Upgrade Center step before PostUpgrade130::runReported() (4.20.1 is unverified).
 $kwtsms_from = function_exists('fn_get_addon_version')

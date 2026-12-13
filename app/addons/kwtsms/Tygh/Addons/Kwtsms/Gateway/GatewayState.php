@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Gateway/GatewayState.php
- * CREATED:   2026-10-20 21:20 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The cached state of the kwtSMS account: balance, Sender ID list, coverage prefixes, last
  *            sync and cron times, the "configured" verdict (PRD 6.1), the account-level suspension and
@@ -24,13 +22,13 @@
  *            isConfigured() reasons, in the order they are checked: no_credentials, relogin_required,
  *            not_logged_in (no balance cached: a login stores one), no_sender_ids, sender_not_in_list
  *            (covers "nothing selected").
- *            2026-10-21 00:05 +03, Task 1.6, task 596: new GatewayState($store, $clock, $locker), where $locker
+ *            new GatewayState($store, $clock, $locker), where $locker
  *            (callable $write): bool runs $write under the per-database API lock (ApiGuard::runLocked()); suspend()
  *            and resume() write through it so they cannot overwrite a breaker count written under that lock by a
- *            parallel request (Task 1.5 review carry). Also: kwtsms_daily_cap (the "Resume now" time of the
+ *            parallel request. Also: kwtsms_daily_cap (the "Resume now" time of the
  *            store daily cap, PRD 6.14) and kwtsms_balance_refresh (the last live /balance/ refresh asked for by
  *            the send pipeline, at most one every 10 minutes, PRD 6.1).
- *            2026-10-21 00:52 +03, Task 1.7, task 596: the sync bookkeeping. kwtsms_sync_state holds the retry
+ *            the sync bookkeeping. kwtsms_sync_state holds the retry
  *            schedule after a failed sync (syncRetryAt(): +15 min, +1 h, then +6 h), the throttled coverage resync
  *            request of ERR026 (requestCoverageResync(), at most one an hour) and the last /balance/ probe
  *            (lastProbe(): time, verdict, code) that throttles probes across requests. kwtsms_sender_ban holds the
@@ -53,19 +51,19 @@ class GatewayState
     public const KEY_LAST_CRON = 'kwtsms_last_cron';
     public const KEY_GATEWAY_STATE = 'kwtsms_gateway_state';
 
-    /** 2026-10-21 00:05 +03: "Resume now" time of the store daily cap (PRD 6.14), Task 1.6, task 596. */
+    /** "Resume now" time of the store daily cap (PRD 6.14). */
     public const KEY_DAILY_CAP = 'kwtsms_daily_cap';
 
-    /** 2026-10-21 00:05 +03: last live balance refresh of the send pipeline (PRD 6.1), Task 1.6, task 596. */
+    /** last live balance refresh of the send pipeline (PRD 6.1). */
     public const KEY_BALANCE_REFRESH = 'kwtsms_balance_refresh';
 
-    /** 2026-10-21 01:02 +03: the auto low-balance threshold of the day (PRD 6.13), Task 1.6 fix round 1, task 596. */
+    /** the auto low-balance threshold of the day (PRD 6.13). */
     public const KEY_LOW_BALANCE_AUTO = 'kwtsms_low_balance_auto';
 
-    /** 2026-10-21 00:52 +03: sync retry schedule, coverage resync request, last probe (Task 1.7, task 596). */
+    /** sync retry schedule, coverage resync request, last probe. */
     public const KEY_SYNC_STATE = 'kwtsms_sync_state';
 
-    /** 2026-10-21 00:52 +03: the Sender ID that ERR008 banned (Task 1.7, task 596). */
+    /** the Sender ID that ERR008 banned. */
     public const KEY_SENDER_BAN = 'kwtsms_sender_ban';
 
     /** Seconds to wait before the next sync after the 1st, 2nd and 3rd (or later) failure (PRD 6.1). */
@@ -76,7 +74,7 @@ class GatewayState
 
     /**
      * Consecutive transport failures (connect, TLS, DNS, read timeout) that open the breaker.
-     * 2026-10-20 23:16 +03: read timeout added to the wording (ruling R20: it keeps counting), task 596.
+     * read timeout added to the wording.
      */
     public const BREAKER_FAILURES = 3;
 
@@ -103,7 +101,6 @@ class GatewayState
      * @param callable|null          $clock  Returns the current Unix time (tests); null = time()
      * @param callable|null          $locker (callable $write): bool, runs $write under the per-database API lock
      *                                       and returns false when the lock was not available; null = no lock
-     *                                       (2026-10-21 00:05 +03: added, Task 1.6, task 596)
      */
     public function __construct(KeyValueStoreInterface $store, ?callable $clock = null, ?callable $locker = null)
     {
@@ -175,7 +172,6 @@ class GatewayState
     /**
      * The entries of a list from the gateway that are valid Sender IDs (^[A-Za-z0-9 .-]{1,11}$), in order, without
      * duplicates. The sync uses it to tell "the account has none" from "the reply held only garbage".
-     * 2026-10-21 01:05 +03: added, Task 1.7, task 596.
      *
      * @param array<int, mixed> $ids
      *
@@ -187,8 +183,7 @@ class GatewayState
     }
 
     /**
-     * The entries of a coverage list that are valid calling-code prefixes (^[0-9]{1,4}$). 2026-10-21 01:05 +03:
-     * added, Task 1.7, task 596.
+     * The entries of a coverage list that are valid calling-code prefixes (^[0-9]{1,4}$).
      *
      * @param array<int, mixed> $prefixes
      *
@@ -296,9 +291,8 @@ class GatewayState
         if (!in_array($config->senderId(), $senders, true)) {
             return [false, 'sender_not_in_list'];
         }
-        // 2026-10-21 00:52 +03: ERR008 banned this Sender ID; selecting another one lifts it (PRD 6.1), Task 1.7,
-        // task 596.
-        // 2026-10-22 14:53 +03: isSenderBanned() reads the per-sender map, task A2, task 596.
+        // ERR008 banned this Sender ID; selecting another one lifts it (PRD 6.1),
+        // isSenderBanned() reads the per-sender map.
         if ($this->isSenderBanned($config->senderId())) {
             return [false, 'sender_banned'];
         }
@@ -332,7 +326,7 @@ class GatewayState
     public function suspend(string $code): void
     {
         $clean = substr(strtoupper((string) preg_replace('/[^A-Za-z0-9_]/', '', $code)), 0, 32);
-        // 2026-10-21 00:05 +03: read-modify-write under the API lock, Task 1.6 carry, task 596.
+        // read-modify-write under the API lock carry.
         $this->writeLocked(function () use ($clean): void {
             $state = $this->readState();
             $state['suspended_code'] = $clean === '' ? 'UNKNOWN' : $clean;
@@ -344,7 +338,7 @@ class GatewayState
     /** Lifts the suspension. The breaker is left alone. */
     public function resume(): void
     {
-        // 2026-10-21 00:05 +03: read-modify-write under the API lock, Task 1.6 carry, task 596.
+        // read-modify-write under the API lock carry.
         $this->writeLocked(function (): void {
             $state = $this->readState();
             $state['suspended_code'] = null;
@@ -357,19 +351,19 @@ class GatewayState
 
     /**
      * The Sender ID that kwtSMS banned (ERR008), or null. Only that sender is affected: isConfigured() reports
-     * sender_banned while it is the selected one. 2026-10-21 00:52 +03: added, Task 1.7, task 596.
+     * sender_banned while it is the selected one. added.
      */
     public function bannedSender(): ?string
     {
-        // 2026-10-22 14:53 +03: the ban is now a map (storefront Sender IDs, task A2); this keeps the 1.0.0 answer:
-        // the oldest ban, which on a store without storefront senders is the only one. Task 596.
+        // the ban is now a map; this keeps the 1.0.0 answer:
+        // the oldest ban, which on a store without storefront senders is the only one.
         $banned = array_keys($this->bannedSenders());
 
         return $banned === [] ? null : (string) $banned[0];
     }
 
     /**
-     * 2026-10-22 14:53 +03: true when ERR008 banned this Sender ID (global or a storefront's). Task A2, task 596.
+     * true when ERR008 banned this Sender ID (global or a storefront's).
      */
     public function isSenderBanned(string $sender): bool
     {
@@ -377,8 +371,8 @@ class GatewayState
     }
 
     /**
-     * 2026-10-22 14:53 +03: the ban map sender => time, oldest first. Reads the 1.0.0 value
-     * {"sender":"ABC","at":1} as one entry and the 1.1.0 value {"senders":{"ABC":1}}. Task A2, task 596.
+     * the ban map sender => time, oldest first. Reads the 1.0.0 value
+     * {"sender":"ABC","at":1} as one entry and the 1.1.0 value {"senders":{"ABC":1}}.
      *
      * @return array<string,int>
      */
@@ -418,14 +412,13 @@ class GatewayState
 
     /**
      * Records the ban. An id that is not a valid Sender ID is ignored (nothing could match it anyway).
-     * 2026-10-21 00:52 +03: added, Task 1.7, task 596.
      */
     public function banSender(string $sender): void
     {
         if (preg_match(self::SENDER_PATTERN, $sender) !== 1) {
             return;
         }
-        // 2026-10-22 14:53 +03: adds to the map and keeps the other bans, task A2, task 596.
+        // adds to the map and keeps the other bans.
         $map = $this->bannedSenders();
         $map[$sender] = $this->now();
         $this->storeBans($map);
@@ -433,12 +426,12 @@ class GatewayState
 
     /**
      * Forgets the ban. Called when another Sender ID (or none) is saved: the ban lasts only until another one is
-     * selected (PRD 6.1). 2026-10-21 01:53 +03: added, Task 1.7 fix round 1 item 3, task 596.
+     * selected (PRD 6.1). added.
      */
     public function clearSenderBan(?string $sender = null): void
     {
-        // 2026-10-22 14:53 +03: with a sender, forgets only that ban (the global Sender ID was changed; storefront
-        // bans stay); without, forgets all as in 1.0.0. Task A2, task 596.
+        // with a sender, forgets only that ban (the global Sender ID was changed; storefront
+        // bans stay); without, forgets all as in 1.0.0.
         if ($sender === null) {
             $this->store->delete(self::KEY_SENDER_BAN);
 
@@ -451,7 +444,7 @@ class GatewayState
 
     // ------------------------------------------------------------------ sync schedule, resync request, probe
 
-    /** Consecutive failed syncs since the last good one. 2026-10-21 00:52 +03: added, Task 1.7, task 596. */
+    /** Consecutive failed syncs since the last good one. added. */
     public function syncFailures(): int
     {
         return $this->readSyncState()['fail'];
@@ -527,7 +520,7 @@ class GatewayState
     /**
      * When the retry of a suspended gateway last TRIED to reach kwtSMS, answered or not (Unix time), or null. The
      * probe verdict records answers only, so without this stamp an unreachable gateway would be tried on every cron
-     * run. 2026-10-21 01:53 +03: added, Task 1.7 fix round 1 item 1, task 596.
+     * run. added.
      */
     public function lastSuspensionAttempt(): ?int
     {
@@ -536,7 +529,7 @@ class GatewayState
         return $at > 0 ? $at : null;
     }
 
-    /** Stamps an attempt to lift a suspension, whatever its outcome. 2026-10-21 01:53 +03: added, same item. */
+    /** Stamps an attempt to lift a suspension, whatever its outcome. added, same item. */
     public function touchSuspensionAttempt(): void
     {
         $state = $this->readSyncState();
@@ -581,7 +574,7 @@ class GatewayState
 
     /**
      * When "Resume now" was last pressed for the store daily cap (0 = never): the day's count starts at the
-     * later of local midnight and this time. 2026-10-21 00:05 +03: added, Task 1.6, task 596.
+     * later of local midnight and this time. added.
      */
     public function dailyCapResumedAt(): int
     {
@@ -590,7 +583,7 @@ class GatewayState
         return $this->intField($data, 'resumed_at');
     }
 
-    /** "Resume now" (PRD 6.14). 2026-10-21 00:05 +03: added, Task 1.6, task 596. */
+    /** "Resume now" (PRD 6.14). added. */
     public function resumeDailyCap(): void
     {
         $this->store->set(self::KEY_DAILY_CAP, (string) json_encode(['resumed_at' => $this->now()]));
@@ -598,7 +591,7 @@ class GatewayState
 
     /**
      * When the send pipeline last asked kwtSMS for a live balance (null = never). PRD 6.1: at most one such
-     * refresh every 10 minutes. 2026-10-21 00:05 +03: added, Task 1.6, task 596.
+     * refresh every 10 minutes. added.
      */
     public function lastBalanceRefresh(): ?int
     {
@@ -607,7 +600,6 @@ class GatewayState
         return ($raw !== null && ctype_digit($raw)) ? (int) $raw : null;
     }
 
-    /** 2026-10-21 00:05 +03: added, Task 1.6, task 596. */
     public function touchBalanceRefresh(): void
     {
         $this->store->set(self::KEY_BALANCE_REFRESH, (string) $this->now());
@@ -615,8 +607,8 @@ class GatewayState
 
     /**
      * The "auto" low-balance threshold computed for $day (Y-m-d), or null when none is cached for that day.
-     * Key kwtsms_low_balance_auto: {"day": "...", "threshold": n}. 2026-10-21 01:02 +03: added (the 30-day average
-     * is counted once a day, not on every send), Task 1.6 fix round 1, task 596.
+     * Key kwtsms_low_balance_auto: {"day": "...", "threshold": n}. added (the 30-day average
+     * is counted once a day, not on every send).
      */
     public function lowBalanceAuto(string $day): ?int
     {
@@ -628,7 +620,6 @@ class GatewayState
         return max(0, $data['threshold']);
     }
 
-    /** 2026-10-21 01:02 +03: added, Task 1.6 fix round 1, task 596. */
     public function setLowBalanceAuto(string $day, int $threshold): void
     {
         $value = ['day' => $day, 'threshold' => max(0, $threshold)];
@@ -654,7 +645,7 @@ class GatewayState
     /**
      * Counts one transport failure (connect, TLS, DNS, read timeout). The third consecutive one opens the
      * breaker for five minutes; a failure after it closed opens it again.
-     * 2026-10-20 23:16 +03: read timeout added to the wording (ruling R20), task 596.
+     * read timeout added to the wording.
      *
      * @return array{failures: int, open_until: int, open: bool} The breaker after this failure
      */
@@ -684,8 +675,8 @@ class GatewayState
     /**
      * Disconnect: forgets balance, senders, coverage, last sync, suspension and breaker. The cron
      * heartbeat (not account data) and the API slot (ApiGuard) stay.
-     * 2026-10-21 00:05 +03: also the balance refresh stamp (account data); the daily cap resume time is store
-     * data and stays, Task 1.6, task 596.
+     * also the balance refresh stamp (account data); the daily cap resume time is store
+     * data and stays.
      */
     public function clear(): void
     {
@@ -696,8 +687,7 @@ class GatewayState
             self::KEY_LAST_SYNC,
             self::KEY_GATEWAY_STATE,
             self::KEY_BALANCE_REFRESH,
-            // 2026-10-21 00:52 +03: the sync schedule, the probe time and the ban belong to the account, Task 1.7,
-            // task 596.
+            // the sync schedule, the probe time and the ban belong to the account,
             self::KEY_SYNC_STATE,
             self::KEY_SENDER_BAN,
         ];
@@ -717,7 +707,7 @@ class GatewayState
      * Runs a read-modify-write of kwtsms_gateway_state under the API lock. When the lock is not available the
      * write still happens without it: a lost suspension would let every send hit the same account error
      * again, which costs more than a breaker count that a parallel write may overwrite.
-     * 2026-10-21 00:05 +03: added, Task 1.6 carry, task 596.
+     * added carry.
      */
     private function writeLocked(callable $write): void
     {
@@ -775,7 +765,7 @@ class GatewayState
      */
     private static function cleanList(?array $items, string $pattern): array
     {
-        // 2026-10-21 01:05 +03: static, so validSenderIds() and validPrefixes() can use it (Task 1.7, task 596).
+        // static, so validSenderIds() and validPrefixes() can use it.
         $clean = [];
         foreach ((array) $items as $item) {
             if (!is_string($item) && !is_int($item)) {
@@ -830,7 +820,6 @@ class GatewayState
 
     /**
      * kwtsms_sync_state, read from the backing store every time (the cron and web requests both change it).
-     * 2026-10-21 00:52 +03: added, Task 1.7, task 596.
      *
      * @return array{fail: int, retry_at: int, cov_req: int, cov_last: int, probe_at: int, probe_verdict: string,
      *               probe_code: string|null, susp_at: int}

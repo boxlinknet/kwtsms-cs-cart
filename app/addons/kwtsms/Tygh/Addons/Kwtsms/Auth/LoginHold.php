@@ -2,15 +2,13 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Auth/LoginHold.php
- * CREATED:   2026-11-04 22:39 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
- * WHAT:      The two places a login is held for the second step (P3-50): onLoginUserPre() is the body of the hook
+ * WHAT:      The two places a login is held for the second step: onLoginUserPre() is the body of the hook
  *            login_user_pre (every fn_login_user() caller that is not the password form: it sets the user id to 0 so
  *            core logs nobody in), and intercept() is the body of the pre-controller on POST auth.login (a correct
  *            password of an account that needs a code gets a pending state and the first code instead of a login).
  *            pendingRedirect() tells before_dispatch where a login held by the hook path continues.
- * WHY:       Task M2.2a (SafatMall B3). Highest-risk code of 1.3.0: a hole lets a user skip the second factor, a bug
+ * WHY: Highest-risk code of 1.3.0: a hole lets a user skip the second factor, a bug
  *            locks administrators out. Rules kept here: nothing is read and nobody is held while the three switches
  *            are off or KWTSMS_2FA_OFF is set; CONSOLE is never held; an error after a switch is on refuses the login
  *            of the account it could not check (fail closed) and never touches anybody else; auth is never in the
@@ -23,7 +21,7 @@
  * DEPENDS:   Settings\ConfigInterface, Auth\{TwoFactorPolicy,PendingLogin,ReturnUrl}, Log\DebugLog (optional), core
  *            fn_auth_routines(), fn_user_password_verify(), fn_set_notification() when not injected.
  *
- * 2026-11-05 07:27 +03: Task M2.2b (P3-52 (4), (5)), task 596. The let-in of the last root administrator raises the
+ * The let-in of the last root administrator raises the
  * alert twofa_degraded
  * and, on the password path, takeLetIn() tells auth.pre.php to send the administrator to the own profile; the
  * break-glass constant with a switch on raises twofa_disabled_by_config on both paths. The alert callable (string
@@ -77,13 +75,13 @@ class LoginHold
     /** @var callable|null */
     private $regenerate;
 
-    /** @var callable|null 2026-11-05 02:30 +03: Task M2.2a fix 1 (I2), task 596. (string $login, string $password): array */
+    /** @var callable|null fix 1. (string $login, string $password): array */
     private $basic;
 
-    /** @var callable|null 2026-11-05 07:27 +03: Task M2.2b, task 596. (string $condition, array $params, bool $email, int $every): void */
+    /** @var callable|null. (string $condition, array $params, bool $email, int $every): void */
     private $alert;
 
-    /** @var bool 2026-11-05 07:27 +03: Task M2.2b, task 596. The password path just let a last root administrator in. */
+    /** @var bool. The password path just let a last root administrator in. */
     private $let_in = false;
 
     public function __construct(
@@ -125,7 +123,7 @@ class LoginHold
         if ($user_id <= 0) {
             return;
         }
-        // 2026-11-05 02:15 +03: Task M2.2a fix 1 (I1), task 596. Rewritten so no exception can release an account that
+        // Rewritten so no exception can release an account that
         // needs a code. Before the account is known only a switch read that throws may leave the login to core, and
         // only when every switch is proved off (holdUnknown()). From the moment the requirement is known, the user id
         // is set to 0 first and everything after it (done mark, log, pending state, cookie) runs inside its own guard.
@@ -171,7 +169,7 @@ class LoginHold
             return;
         }
         if ($need === TwoFactorPolicy::LET_IN) {
-            // 2026-11-05 07:27 +03: Task M2.2b (P3-52 (5)), task 596. The last root administrator without a usable
+            // The last root administrator without a usable
             // mobile gets in.
             $this->raise('twofa_degraded', true);
         }
@@ -221,7 +219,7 @@ class LoginHold
     // ------------------------------------------------------------------ the "successful login" notice of a held login
 
     /**
-     * 2026-11-05 02:34 +03: Task M2.2a fix 1 (M4), task 596. When the pre-controller could not judge the password
+     * When the pre-controller could not judge the password
      * (authenticateRequest()
      * threw), core runs its own login, the hook holds the account, and core still sets its notice "You have been
      * successfully logged in" (app/controllers/common/auth.php, after fn_login_user()). While a hook-held state is
@@ -251,7 +249,7 @@ class LoginHold
     // ------------------------------------------------------------------ HTTP Basic sign-in of other add-ons
 
     /**
-     * 2026-11-05 02:30 +03: Task M2.2a fix 1 (I2), task 596. The commerceml add-on signs an administrator or vendor in
+     * The commerceml add-on signs an administrator or vendor in
      * with e-mail and password over HTTP Basic and fn_fill_auth(), never through fn_login_user(), so neither hook sees
      * it
      * (controllers/frontend/commerceml.php:60, src/Commands/AuthCommandHandler.php:76). Its pre-controller asks here.
@@ -260,7 +258,7 @@ class LoginHold
      * about 2FA to somebody without the password), and so is every case where the account is not known. Once the
      * password is right, any failure refuses. Never throws.
      */
-    // 2026-11-05 07:20 +03: fix 1 (I2), task 596. #[\SensitiveParameter] on the password (release gate).
+    // #[\SensitiveParameter] on the password (release gate).
     public function refusesBasicAuth(
         string $login,
         #[\SensitiveParameter]
@@ -335,11 +333,11 @@ class LoginHold
 
     // ------------------------------------------------------------------ the pre-controller (POST auth.login)
 
-    /** @var bool 2026-11-08 00:09 +03: M2.10 G2, task 596. The first-net skip was logged in this request. */
+    /** @var bool M2.10 G2. The first-net skip was logged in this request. */
     private $net_logged = false;
 
     /**
-     * 2026-11-08 00:09 +03: M2.10 G2, task 596. The core functions the first net calls, which this core lacks (test
+     * M2.10 G2. The core functions the first net calls, which this core lacks (test
      * seam). Empty when the authentication step is injected.
      *
      * @return string[]
@@ -377,7 +375,7 @@ class LoginHold
 
             return null;
         }
-        // 2026-11-08 00:09 +03: M2.10 G2, task 596. A core without the functions this first net mirrors (core's own
+        // M2.10 G2. A core without the functions this first net mirrors (core's own
         // password check): logged once, core runs; the hook login_user_pre is the second net.
         $net_missing = $this->missingNetFunctions();
         if ($net_missing !== []) {
@@ -411,7 +409,7 @@ class LoginHold
             return [self::REDIRECT, self::LOGIN_FORM];
         }
         if ($need === TwoFactorPolicy::LET_IN) {
-            // 2026-11-05 07:27 +03: Task M2.2b (P3-52 (5)), task 596. Let in with the password only; the alert says
+            // Let in with the password only; the alert says
             // why, and the caller
             // sends the administrator to the profile (takeLetIn()).
             $this->let_in = true;
@@ -462,7 +460,7 @@ class LoginHold
     }
 
     /**
-     * 2026-11-05 07:27 +03: Task M2.2b, task 596. True once after intercept() let a last root administrator in:
+     * True once after intercept() let a last root administrator in:
      * auth.pre.php then sets
      * the return URL of core's login to the own profile page (the enrolment box). Read once.
      */
@@ -636,7 +634,7 @@ class LoginHold
      */
     private function debug(string $action, array $context): void
     {
-        // 2026-11-05 02:15 +03: Task M2.2a fix 1 (I1), task 596. A log that throws must never change a hold.
+        // A log that throws must never change a hold.
         try {
             if ($this->log !== null) {
                 $this->log->log('debug', $action, $action, $context);

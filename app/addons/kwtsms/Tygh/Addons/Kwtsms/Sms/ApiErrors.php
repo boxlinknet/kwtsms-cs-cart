@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Sms/ApiErrors.php
- * CREATED:   2026-10-20 22:20 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Maps a kwtSMS error code (ERRnnn from the gateway, or LOCAL_* from this add-on) to a
  *            plain-language reason in the admin's language, through the language variable
@@ -23,7 +21,7 @@
  *
  * UPSTREAM:  The structure follows kwtsms-php v1.7.1, src/ApiErrors.php (MIT, Copyright (c) 2026 kwtSMS /
  *            boxlink net), commit 132285b9f39bcfe33925dfbf9ea614026b87240a, whose table of codes was the
- *            starting point. sha256 of that file at the tag (recorded 2026-10-20 23:16 +03, task 596):
+ *            starting point. sha256 of that file at the tag:
  *            d0ae34ed6ce77f3837a406545ba06cab890454c495058d2b1dcb55f840d2373d
  *            Changes: texts moved to language variables (EN and AR), the code list follows
  *            PRD Appendix A (plus ERR034, ERR035, ERR036 and the LOCAL_* codes), codes the add-on never

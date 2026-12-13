@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Orders/OrderNotifier.php
- * CREATED:   2026-10-21 01:55 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      What the SMS transport does with one event for one receiver once core has handed it over (the switch is
  *            on and the Notify rules allow it): decide whether this SMS must go out, claim its dispatch key, find the
@@ -26,44 +24,44 @@
  *            (Diagnostics::recordOutcome), so the Logs explain every SMS that did not go out.
  * USAGE:     $notifier->notify('order.status_changed.c', 'C', ['order_info' => $order_info]);   // SmsTransport
  *            Returns true when send() was called (or queued for after the response).
- *            2026-10-21 03:11 +03, Task 1.9 scenario 14, task 596: in a storefront request served by PHP-FPM the
+ *            scenario 14: in a storefront request served by PHP-FPM the
  *            send() itself runs after the response (register_shutdown_function + fastcgi_finish_request, see
  *            flushDeferred()); everything that decides the SMS (key claim, numbers, text) still runs in the request.
- *            2026-10-21 04:20 +03, Task 1.9 fix round 1 item 1, task 596: the rendered SMS is first written to the
+ *            the rendered SMS is first written to the
  *            outbox in the request, due now (SmsService::queueAfterResponse(), logged as order_sms.deferred with its
  *            outbox_id); flushDeferred() sends exactly those rows through the outbox claim (sendQueued()). A worker
  *            that dies after the response leaves the row for the next cron drain: never lost, never sent twice.
  *            When the outbox cannot take it, the SMS is sent in the request.
- *            2026-10-21 07:53 +03, Task 1.9 follow-up of the Task 1.14 review, task 596: while SMS is off or the
+ *            follow-up of the review: while SMS is off or the
  *            add-on is not set up (Diagnostics::active(), the same predicate as the diagnostics), notify() returns
  *            at once: no dispatch key, no outbox row, no attempt or info row (a status key claimed then would block
  *            that status SMS for 24 h once SMS is on). Only a debug row, when the log level is debug.
- *            2026-10-21 08:04 +03, ruling R37, task 596: SMS on but not set up writes ONE blocked_not_configured
+ *            SMS on but not set up writes ONE blocked_not_configured
  *            attempt row per receiver (the order, the event, the reason) before it returns; still no key, no outbox
  *            row.
- *            2026-10-21 16:52 +03, final review I2 (ruling R52), task 596: the send mode comes from the AfterResponse
+ *            the send mode comes from the AfterResponse
  *            seam: after the response under PHP-FPM (fastcgi_finish_request) or LiteSpeed (litespeed_finish_request);
  *            with neither, the outbox row is left for the cron when the cron ran within 2 intervals (log
  *            order_sms.queued_for_cron), else the SMS is sent in the request (ApiClient caps a web call's slot wait
  *            at 1 s; past it the send is deferred to the outbox).
- *            2026-10-22 17:20 +03, Task A4, task 596: declared events use format v2 (Notifications\EventDeclaration):
+ *            declared events use format v2 (Notifications\EventDeclaration):
  *            receiver V (the vendor's approved number from kwtsms.vendor_phones, else no_phone / vendor_not_approved),
  *            paths for phone, language, country, user, vendor and storefront, the data_class hook, secret
  *            placeholders (masked in every log copy) and a dedupe key claimed after the numbers and the text are
  *            known (duplicate_event, or the declared reason).
- *            2026-10-22 22:18 +03, Task A8, task 596 (R11): every V SMS (the new-order SMS of a child order and the
+ *            every V SMS (the new-order SMS of a child order and the
  *            low-stock SMS alike) passes the vendor's monthly quota in deliver() after its approved number is found:
  *            over the quota is rate_limited / vendor_quota, written with the number, no key claimed by deliver().
- *            2026-10-23 00:54 +03, Task A10 (SafatMall F6, P2-4, R10), task 596: the fixed check order is active,
+ *            the fixed check order is active,
  *            storefront switch,
  *            customer opt-out, dispatch-key claim. A customer (receiver C, user_id > 0) who unticked "SMS about my
  *            order status" gets no order.status_changed.*, no order.updated and no order.shipment_updated (every event
  *            whose declaration says opt_out): switched_off / customer_opt_out, no key claimed. The receipt
  *            (kwtsms.order_placed) and security SMS never pass this check; a guest order (user_id 0) is never gated.
- *            2026-11-12 02:05 +03, task 596 M3.0: a declared event's data_class that also implements PayloadEnricher
+ *            M3.0: a declared event's data_class that also implements PayloadEnricher
  *            adds kwtsms_ctx to the payload first (an incoming kwtsms_ctx is removed in notify()); the dedupe key gets
  *            the event id and the clock ({event}, {hour}); a declaration with dedupe 'required' whose key does not
- *            resolve is not sent (switched_off / dedupe_unresolved and the error row, P3-64).
+ *            resolve is not sent.
  * DEPENDS:   Sms\SmsService, Settings\ConfigInterface, Templates\{TemplateRepository,TemplateRenderer,Defaults},
  *            Orders\{DispatchKeys,CheckoutRules,RuntimeFlags,Diagnostics,OrderSource}, Notifications\OrderSmsData,
  *            Log\DebugLog, Vendors\VendorQuota.
@@ -77,10 +75,10 @@ use Tygh\Addons\Kwtsms\Notifications\EventConditions;
 use Tygh\Addons\Kwtsms\Notifications\EventDeclaration;
 use Tygh\Addons\Kwtsms\Notifications\EventsSchemaExtender;
 use Tygh\Addons\Kwtsms\Notifications\OrderSmsData;
-use Tygh\Addons\Kwtsms\Notifications\PayloadEnricher; // 2026-11-12 02:05 +03: task 596 M3.0
+use Tygh\Addons\Kwtsms\Notifications\PayloadEnricher;
 use Tygh\Addons\Kwtsms\Notifications\VendorPhoneSourceInterface;
-use Tygh\Addons\Kwtsms\Profiles\CustomerPrefs; // 2026-10-23 00:54 +03: Task A10, task 596
-use Tygh\Addons\Kwtsms\Security\RateLimiter; // 2026-11-14 07:40 +03: Task M3.2 review I2, task 596
+use Tygh\Addons\Kwtsms\Profiles\CustomerPrefs;
+use Tygh\Addons\Kwtsms\Security\RateLimiter; // review I2
 use Tygh\Addons\Kwtsms\Settings\ConfigInterface;
 use Tygh\Addons\Kwtsms\Sms\SmsService;
 use Tygh\Addons\Kwtsms\Storefronts\StorefrontRules;
@@ -88,22 +86,22 @@ use Tygh\Addons\Kwtsms\Templates\Defaults;
 use Tygh\Addons\Kwtsms\Templates\TemplateRenderer;
 use Tygh\Addons\Kwtsms\Templates\TemplateRepository;
 use Tygh\Addons\Kwtsms\Vendors\VendorQuota;
-// 2026-11-16 09:50 +03: M3.18 review round 1 (I1), task 596.
+// M3.18 review round 1.
 use Tygh\Addons\Kwtsms\Vendors\VendorSenders;
 
 class OrderNotifier
 {
     public const SUPERSEDED = 'superseded';
 
-    /** 2026-11-12 02:05 +03: task 596 M3.0 (P3-64). Attempt reason of a required dedupe key that did not resolve (no send). */
+    /** M3.0. Attempt reason of a required dedupe key that did not resolve (no send). */
     public const DEDUPE_UNRESOLVED = 'dedupe_unresolved';
-    /** 2026-10-22 22:18 +03: Task A8, task 596. A V SMS over the vendor's monthly quota (reason vendor_quota). */
+    /** A V SMS over the vendor's monthly quota (reason vendor_quota). */
     public const RATE_LIMITED = 'rate_limited';
     public const DUPLICATE = 'duplicate_event';
     public const NO_PHONE = 'no_phone';
     public const NO_TEMPLATE = 'no_template';
     /**
-     * 2026-11-14 07:40 +03: Task M3.2 review I2 (ruling), task 596. A visitor can pick the vendor of a public-form
+     * A visitor can pick the vendor of a public-form
      * event (call request), so those V SMS get a per-vendor daily ceiling and a quota reserve, and every V send needs
      * an active vendor. Refused before the dedupe key is claimed: a refusal burns no key and no quota.
      */
@@ -113,13 +111,13 @@ class OrderNotifier
     public const VENDOR_QUOTA_RESERVED = 'vendor_quota_reserved';
     public const VENDOR_DAY_CEILING = 'vendor_day_ceiling';
     /**
-     * 2026-11-17 00:20 +03: task M3.22 P2 (M3.5 review M3), task 596. A customer (C) text of an event the customer does
+     * task M3.22 P2. A customer (C) text of an event the customer does
      * not trigger (a vendor reply in a thread, a gift certificate status) is refused after this many per customer and
      * day, like the vendor ceiling above; refused before the dedupe key is claimed (a refusal burns no key).
      */
     public const CUSTOMER_DAILY_CEILING = 5;
     public const CUSTOMER_DAY_CEILING = 'customer_day_ceiling';
-    /** 2026-11-15 01:51 +03: task 596 M3.6. The vendor changed its own order: it gets no SMS about it. */
+    /** M3.6. The vendor changed its own order: it gets no SMS about it. */
     public const SELF_TRIGGERED = 'self_triggered';
 
     /** @var SmsService */
@@ -152,67 +150,66 @@ class OrderNotifier
     /** @var DebugLog|null */
     private $log;
 
-    /** @var array<string,EventDeclaration> declared events (format v2, 2026-10-22 17:11 +03: Task A4, task 596) */
+    /** @var array<string,EventDeclaration> declared events */
     private $declared;
 
     /** @var VendorPhoneSourceInterface|null Approved vendor numbers for receiver V (null = nobody approved) */
     private $vendor_phones;
 
-    /** @var callable|null 2026-10-22 20:27 +03: Task A6 fix round 1 (P2-R12), task 596. Antibot scenario gate. */
+    /** @var callable|null. Antibot scenario gate. */
     private $antibot_gate;
 
-    /** @var RateLimiter|null 2026-11-14 07:40 +03: Task M3.2 review I2, task 596 */
+    /** @var RateLimiter|null review I2 */
     private $limiter;
 
-    /** @var BackInStockNotifier|null 2026-11-14 09:55 +03: Task M3.3 (B3), task 596 */
+    /** @var BackInStockNotifier|null */
     private $back_in_stock;
 
-    /** @var VendorQuota|null 2026-10-22 22:18 +03: Task A8 (R8, R11), task 596. Null = no quota (unit rigs). */
+    /** @var VendorQuota|null. Null = no quota (unit rigs). */
     private $vendor_quota;
 
-    /** @var CustomerPrefs|null 2026-10-23 00:54 +03: Task A10 (R8), task 596. */
+    /** @var CustomerPrefs|null. */
     private $prefs;
 
     /** @var array<string,DeclaredSmsData> data_class instances, by class name */
     private $data_classes = [];
 
     /**
-     * @var callable (array $actor): string|bool, an AfterResponse mode; true = fpm, false = inline (2026-10-21 03:11
-     *      +03, task 596; 2026-10-21 16:52 +03: a mode string, final review I2, task 596)
+     * @var callable (array $actor): string|bool, an AfterResponse mode; true = fpm, false = inline (a mode string)
      */
     private $after_response;
 
-    /** @var string AfterResponse mode of the rows in $deferred (2026-10-21 16:52 +03: final review I2, task 596) */
+    /** @var string AfterResponse mode of the rows in $deferred */
     private $finish_mode = AfterResponse::FPM;
 
-    /** @var int[] outbox ids waiting for flushDeferred() (2026-10-21 04:20 +03: were closures, task 596) */
+    /** @var int[] outbox ids waiting for flushDeferred() */
     private $deferred = [];
 
     /** @var bool */
     private $shutdown_registered = false;
 
-    /** @var StorefrontRules|null The per-storefront switches (2026-10-22 14:53 +03, Task A2, task 596) */
+    /** @var StorefrontRules|null The per-storefront switches */
     private $storefront_rules;
 
-    /** @var callable|null 2026-10-23 03:30 +03: Task A12 item 1, task 596. The stale-cron drain seam. */
+    /** @var callable|null. The stale-cron drain seam. */
     private $drain_stale;
 
-    /** @var bool 2026-10-23 03:30 +03: Task A12 item 1, task 596. One stale drain per request. */
+    /** @var bool. One stale drain per request. */
     private $stale_drained = false;
 
-    /** @var int The storefront id of the notification being handled: one resolution per send (ruling R3) */
+    /** @var int The storefront id of the notification being handled: one resolution per send */
     private $storefront = 0;
 
-    /** @var EventConditions|null 2026-11-16 13:30 +03: Task M3.7 (B7, P3-68), task 596. The SMS conditions per event */
+    /** @var EventConditions|null. The SMS conditions per event */
     private $conditions;
 
-    /** @var Coalescer 2026-11-16 18:45 +03: Task M3.8 (B8, P3-69), task 596. The customer SMS held for the request */
+    /** @var Coalescer. The customer SMS held for the request */
     private $coalescer;
 
-    /** @var callable 2026-11-16 18:45 +03: Task M3.8, task 596. register_shutdown_function, or a test's counter */
+    /** @var callable. register_shutdown_function, or a test's counter */
     private $register_shutdown;
 
-    /** @var bool 2026-11-16 21:30 +03: M3.8 fix round 1 I1b, task 596. flushDeferred() already ran: no more holding. */
+    /** @var bool M3.8 I1b. flushDeferred() already ran: no more holding. */
     private $flushed = false;
 
     /** @var bool Whether the conditions row of the notification being handled asks for staff quiet hours (A / V) */
@@ -221,9 +218,9 @@ class OrderNotifier
     /**
      * @param array<mixed,mixed> $declared       The kwtsms events schema (fn_get_schema('kwtsms', 'events'))
      * @param callable|null      $after_response (array $actor): string|bool; null = sendsAfterResponse() (2026-10-21
-     *                                           03:11 +03, Task 1.9 scenario 14, task 596). 2026-10-21 16:52 +03: an
+     *                                           03:11 +03 scenario 14). an
      *                                           AfterResponse mode (fpm, litespeed, cron, inline) or a bool (true =
-     *                                           fpm), final review I2, task 596.
+     *                                           fpm).
      */
     public function __construct(
         SmsService $sms,
@@ -240,26 +237,26 @@ class OrderNotifier
         ?callable $after_response = null,
         ?StorefrontRules $storefront_rules = null,
         ?VendorPhoneSourceInterface $vendor_phones = null,
-        // 2026-10-22 20:27 +03: Task A6 fix round 1 (P2-R12, R8), task 596. fn(string $scenario): bool, true when
+        // fn(string $scenario): bool, true when
         // the core antibot
         // scenario is active (provider set up and scenario on). Null = not active (fail closed).
         ?callable $antibot_gate = null,
-        // 2026-10-22 22:18 +03: Task A8 (R8, R11), task 596. The vendor's monthly quota; nullable, appended last.
+        // The vendor's monthly quota; nullable, appended last.
         ?VendorQuota $vendor_quota = null,
-        // 2026-10-23 00:54 +03: Task A10 (R8, R10), task 596. The customer opt-out; nullable, appended last (null =
+        // The customer opt-out; nullable, appended last (null =
         // nobody opted out).
         ?CustomerPrefs $prefs = null,
-        // 2026-10-23 03:30 +03: Task A12 item 1 (R8, R53), task 596. () => void: drains up to 5 due outbox rows;
+        // () => void: drains up to 5 due outbox rows;
         // called once after the request's own inline send when the cron heartbeat is stale. Nullable, appended last.
         ?callable $drain_stale = null,
-        // 2026-11-14 07:40 +03: Task M3.2 review I2, task 596. The daily ceiling of a public-form V SMS (null = no
+        // The daily ceiling of a public-form V SMS (null = no
         // ceiling). Appended last.
         ?RateLimiter $limiter = null,
-        // 2026-11-14 09:55 +03: Task M3.3, task 596. The back-in-stock fan-out (null = it sends nothing).
+        // The back-in-stock fan-out (null = it sends nothing).
         ?BackInStockNotifier $back_in_stock = null,
-        // 2026-11-16 13:30 +03: Task M3.7 (B7, P3-68), task 596. The conditions per event (null = none apply).
+        // The conditions per event (null = none apply).
         ?EventConditions $conditions = null,
-        // 2026-11-16 18:45 +03: Task M3.8 (B8, P3-69), task 596. The same-order customer SMS holder (null = a
+        // The same-order customer SMS holder (null = a
         // default one) and the shutdown registrar (null = register_shutdown_function; a test seam, appended last).
         ?Coalescer $coalescer = null,
         ?callable $register_shutdown = null
@@ -290,7 +287,7 @@ class OrderNotifier
         $this->diagnostics = $diagnostics;
         $this->orders = $orders;
         $this->log = $log;
-        // 2026-10-22 17:11 +03: Task A4, task 596. Validated objects; V survives only in Multi-Vendor.
+        // Validated objects; V survives only in Multi-Vendor.
         $this->declared = EventsSchemaExtender::declarations($declared, $this->rules->isMultiVendor());
     }
 
@@ -303,9 +300,9 @@ class OrderNotifier
         if ($receiver !== 'C' && $receiver !== 'A' && $receiver !== 'V') {
             return false;
         }
-        // 2026-10-22 17:11 +03: Task A4, task 596. The vendor receiver belongs to declared events only (A8 opens it for
+        // The vendor receiver belongs to declared events only (A8 opens it for
         // kwtsms.order_placed by declaring it).
-        // 2026-11-15 01:51 +03: task 596 M3.6 (P3-67). V is also accepted for the order status events in Multi-Vendor
+        // M3.6. V is also accepted for the order status events in Multi-Vendor
         // (EventsSchemaExtender::statusReceivers): the core schema only has the receiver there, and the SMS column
         // only where the merchant switched it on.
         if (
@@ -315,22 +312,22 @@ class OrderNotifier
         ) {
             return false;
         }
-        // 2026-11-12 02:05 +03: task 596 M3.0. kwtsms_ctx is the add-on's own key, filled only by a declaration's
+        // M3.0. kwtsms_ctx is the add-on's own key, filled only by a declaration's
         // PayloadEnricher: one that arrives with the core payload is removed before anything reads
         // it (storefront path, order path, placeholders, dedupe tokens), so no spoofed phone or company reaches a send.
         unset($payload['kwtsms_ctx']);
-        // 2026-11-12 04:49 +03: task 596 M3.0 fix round 1 (I1, P3-62: enrich BEFORE the declaration is evaluated). The
+        // M3.0. The
         // enricher runs here, before orderOf(), storefrontOf() and optedOut(), so a storefront or user_id path into
         // kwtsms_ctx.* reaches the storefront switch and the opt-out. A throw skips the SMS as invalid /
         // platform_missing below, after the active check, with the order from orderOf().
         $enrich_failed = false;
         $payload = $this->enrich($event_id, $receiver, $payload, $enrich_failed);
         $order = $this->orderOf($event_id, $payload);
-        // 2026-10-21 07:53 +03: SMS off or not set up: nothing claimed, queued or written (Task 1.14 review
-        // follow-up), task 596.
+        // SMS off or not set up: nothing claimed, queued or written ( review
+        // follow-up).
         if (!$this->diagnostics->active()) {
-            // 2026-10-21 08:04 +03: SMS on but not set up: one blocked_not_configured row with the reason, still no
-            // key and no outbox row (ruling R37, PRD goal 5), task 596.
+            // SMS on but not set up: one blocked_not_configured row with the reason, still no
+            // key and no outbox row.
             if ($this->config->enabled() && $this->handles($event_id)) {
                 $this->diagnostics->recordNotConfigured($order, $event_id, $receiver);
             }
@@ -343,14 +340,14 @@ class OrderNotifier
         $this->debug('order_sms.notify', 'enter', [
             'event_id' => $event_id, 'receiver' => $receiver, 'order_id' => (int) ($order['order_id'] ?? 0),
         ]);
-        // 2026-11-12 04:49 +03: task 596 M3.0 fix round 1 (I1). The enricher threw: no send, as a throwing values()
+        // M3.0. The enricher threw: no send, as a throwing values()
         // does.
         if ($enrich_failed) {
             $this->skip('invalid', 'platform_missing', $order, $event_id, $receiver);
 
             return false;
         }
-        // 2026-11-12 04:49 +03: task 596 M3.0 fix round 1 (I1). A declared user_id path (often kwtsms_ctx.user_id)
+        // M3.0. A declared user_id path (often kwtsms_ctx.user_id)
         // reaches the order before optedOut(), so an opted-out customer is never treated as a guest. declaredSms()
         // copies it too.
         if (isset($this->declared[$event_id])) {
@@ -362,11 +359,11 @@ class OrderNotifier
             }
         }
 
-        // 2026-10-22 14:53 +03: ONE storefront id per send (ruling R3): the order's, else the event declaration's
+        // ONE storefront id per send: the order's, else the event declaration's
         // `storefront` path, else the payload's, else 0. It is used by the storefront switch below, the template
-        // lookup and the send context. Then the storefront gate (ruling R10: active, storefront switch, opt-out,
+        // lookup and the send context. Then the storefront gate (: active, storefront switch, opt-out,
         // key claim): a storefront that turned this event OFF for itself writes one switched_off attempt and claims
-        // no key. Task A2 (P2-1), task 596.
+        // no key.
         $this->storefront = $this->storefrontOf($event_id, $order, $payload);
         if (
             $this->storefront_rules !== null
@@ -377,7 +374,7 @@ class OrderNotifier
             return false;
         }
 
-        // 2026-11-14 09:55 +03: Task M3.3 (B3, P3-65), task 596. Back in stock is a fan-out of many accounts, not one
+        // Back in stock is a fan-out of many accounts, not one
         // order: BackInStockNotifier looks up the registered subscribers, caps them, claims one key per account and
         // sends one call per language. Its checks replace the single-order ones below (no order, no opt-out: the
         // customer asked for this SMS). A transport without the notifier sends nothing.
@@ -385,7 +382,7 @@ class OrderNotifier
             return $this->backInStock($payload, $this->declared[$event_id]);
         }
 
-        // 2026-10-23 00:54 +03: Task A10 (SafatMall F6, P2-4, ruling R10), task 596. The customer opt-out comes right
+        // The customer opt-out comes right
         // after the storefront
         // switch and before any dispatch-key claim: the first failing check sets the reason.
         if ($this->optedOut($event_id, $receiver, $order)) {
@@ -394,18 +391,18 @@ class OrderNotifier
             return false;
         }
 
-        // 2026-11-16 13:31 +03: Task M3.7 (B7, P3-68), task 596. The event conditions come right after the storefront
+        // The event conditions come right after the storefront
         // switch and the opt-out, before any dispatch key is claimed: a refused SMS writes one switched_off attempt
         // and burns no key. staff_quiet rides in the send context of an A / V SMS (deliver()).
         $this->staff_quiet = false;
-        // 2026-11-16 17:00 +03: M3.7 fix round 1, task 596 (I1): kwtsms.order_placed is checked in placedSms(), which
+        // M3.7: kwtsms.order_placed is checked in placedSms(), which
         // knows the unit (a checkout reads the
         // .multi rows against the parent order).
-        // 2026-11-17 15:11 +03: FIX-B M1 (I1), task 596: the check moved below the supersede and vendor checks (an
+        // FIX-B M1: the check moved below the supersede and vendor checks (an
         // attempt row says what really stopped the SMS) and a status event runs it inside statusSms() (the checkout
         // scope needs the parent order); see the block before the dispatch.
 
-        // 2026-10-22 17:59 +03: Task A5, task 596. order.updated of an order that is new (or admin-created and waiting
+        // order.updated of an order that is new (or admin-created and waiting
         // for its Notify boxes) in this request is superseded: it already gets kwtsms.order_placed. Core dispatches
         // order.updated twice in Order management (order_management.php:736 and :762); both are superseded and burn
         // no dedupe key.
@@ -415,7 +412,7 @@ class OrderNotifier
             return false;
         }
 
-        // 2026-11-15 01:51 +03: task 596 M3.6 (P3-67). A vendor SMS for an order status or update event: only for the
+        // M3.6. A vendor SMS for an order status or update event: only for the
         // vendor's own child order (a parent order or a marketplace order has no vendor), and never for a change the
         // vendor made itself. Both write one attempt row and burn no key.
         if (
@@ -432,7 +429,7 @@ class OrderNotifier
             $actor = $this->orders->actor();
             if (
                 $this->rules->isMultiVendor() && ($actor['area'] ?? '') === 'A'
-                // 2026-11-15 18:12 +03: task 596 M3.6 fix round 1 (I1). The signed-in user's OWN company, never the
+                // M3.6. The signed-in user's OWN company, never the
                 // selected one: a root administrator (0) working vendor 7's orders through the picker still texts it.
                 && (int) ($actor['auth_company_id'] ?? 0) === $order_company
             ) {
@@ -442,7 +439,7 @@ class OrderNotifier
             }
         }
 
-        // 2026-11-17 15:13 +03: FIX-B M3, task 596. The same self-triggered rule for every other declared V event (RMA
+        // The same self-triggered rule for every other declared V event (RMA
         // status, plan change, ...): the vendor's own administrator (own company = the event's company, the declared
         // company path else the order's) is not texted about its own action. Root and other vendors still text it.
         if (
@@ -465,7 +462,7 @@ class OrderNotifier
             }
         }
 
-        // 2026-11-17 15:11 +03: FIX-B M1 (I1), task 596. The event conditions, after every supersede and self-trigger
+        // The event conditions, after every supersede and self-trigger
         // return above, still before any key claim. kwtsms.order_placed runs them in placedSms() (checkout unit) and
         // an order.status_changed.* SMS in statusSms() (the checkout scope reads the parent order).
         if (
@@ -494,7 +491,7 @@ class OrderNotifier
     }
 
     /**
-     * 2026-11-16 17:00 +03: M3.7 fix round 1, task 596 (I1, M4). The event conditions of one notification: true to
+     * M3.7. The event conditions of one notification: true to
      * go on. A refusal writes one switched_off
      * attempt (before any dispatch key). A failure of the check itself fails closed (nothing is sent) with a logged
      * reason. Sets $this->staff_quiet for an A / V SMS whose row asks for it.
@@ -531,7 +528,7 @@ class OrderNotifier
     }
 
     /**
-     * 2026-11-14 09:55 +03: Task M3.3 (B3), task 596. Runs the back-in-stock fan-out with this notifier's send rule.
+     * Runs the back-in-stock fan-out with this notifier's send rule.
      * True when at least one number was handed to the send pipeline. Never throws (the transport's catch is the
      * last resort, but a lookup error must not lose the e-mail path either).
      *
@@ -542,11 +539,11 @@ class OrderNotifier
         if ($this->back_in_stock === null) {
             return false;
         }
-        // 2026-11-17 15:12 +03: FIX-A (branch review 1.4.0 security I1), task 596. A product of a vendor (Multi-Vendor,
+        // A product of a vendor (Multi-Vendor,
         // company_id > 0) is restocked by that vendor's own administrator: the fan-out goes through the vendor guards
         // (vendorCustomerGuard), never the merchant's credits unchecked. A marketplace product (company 0) and a
         // single-store shop are not guarded.
-        // 2026-11-17 15:30 +03: FIX-A round 2, task 596. The guard is shared with the vendor_communication C text.
+        // The guard is shared with the vendor_communication C text.
         $company_id = max(0, (int) ($payload['company_id'] ?? 0));
         $guard = $this->vendorCustomerGuard(
             $company_id,
@@ -565,7 +562,7 @@ class OrderNotifier
             $context['actor_user_id'] = (int) ($actor['user_id'] ?? 0);
             $context['actor_company_id'] = (int) ($actor['company_id'] ?? 0);
             $context['audience'] = ($actor['area'] ?? '') === 'C' ? 'storefront' : 'admin';
-            // 2026-11-17 15:12 +03: FIX-A (security I1), task 596. A fan-out stops at the fan-out share of
+            // FIX-A (security I1). A fan-out stops at the fan-out share of
             // cap_store_day, so a restock can never use up the room the sign-in codes need.
             $context['fanout'] = '1';
             $log = [
@@ -600,7 +597,7 @@ class OrderNotifier
     }
 
     /**
-     * 2026-11-17 15:30 +03: FIX-A round 2, task 596. The ONE guard of the vendor-owned customer texts (the
+     * The ONE guard of the vendor-owned customer texts (the
      * back-in-stock fan-out and the vendor_communication C text): in Multi-Vendor, for a vendor company, the vendor
      * must be active, the monthly quota must have room for at least $need recipients (the same counter the V send path
      * reads: VendorQuota counts these C rows too, so every SMS sent here consumes the quota and feeds the reserve that
@@ -630,7 +627,7 @@ class OrderNotifier
 
             return false;
         }
-        // 2026-11-17 15:50 +03: FIX-A round 3, task 596. A fan-out uses only the non-reserved part of the quota; the
+        // A fan-out uses only the non-reserved part of the quota; the
         // reserve (VENDOR_RESERVE_PERCENT) stays for the order and public-form V texts it protects.
         $remaining = $this->vendor_quota->fanoutRoom($company_id, self::VENDOR_RESERVE_PERCENT);
         if ($remaining < max(1, $need)) {
@@ -660,7 +657,7 @@ class OrderNotifier
     }
 
     /**
-     * 2026-10-23 00:54 +03: Task A10 (SafatMall F6, P2-4), task 596. True when this SMS goes to a customer account
+     * True when this SMS goes to a customer account
      * that opted out of
      * order-status SMS: receiver C, an order of a registered user, and an event of the opt-out scope (the status
      * events and every declaration with opt_out). A guest order (user_id 0) is never gated: the choice belongs to the
@@ -684,7 +681,7 @@ class OrderNotifier
     }
 
     /**
-     * 2026-10-22 17:59 +03: Task A5, task 596. True while the order carries the new_order or manual flag of this
+     * True while the order carries the new_order or manual flag of this
      * request.
      *
      * @param array<string,mixed> $order
@@ -697,7 +694,7 @@ class OrderNotifier
     }
 
     /**
-     * 2026-10-22 14:53 +03: the storefront id of one notification (ruling R3), Task A2, task 596.
+     * the storefront id of one notification.
      *
      * @param array<string,mixed> $order
      * @param array<string,mixed> $payload
@@ -718,7 +715,7 @@ class OrderNotifier
     }
 
     /**
-     * 2026-10-22 17:11 +03: Task A4, task 596. The order array of an event: a declared event names its path (default
+     * The order array of an event: a declared event names its path (default
      * order_info), every other event hands order_info.
      *
      * @param array<string,mixed> $payload
@@ -785,7 +782,7 @@ class OrderNotifier
                 $scope_id = 'p' . $parent_id;
                 $parent = $this->orders->order($parent_id);
                 if ($parent !== []) {
-                    // 2026-10-21 04:20 +03: the no-op "+ parent_order_id" is gone (fix round 1 item 7), task 596.
+                    // the no-op "+ parent_order_id" is gone.
                     $context_order = $parent;
                     $context_order['status'] = $status;
                 }
@@ -798,7 +795,7 @@ class OrderNotifier
             }
         }
 
-        // 2026-11-17 15:11 +03: FIX-B I1 (M1), task 596. The conditions of a status SMS, judged on the unit it reports:
+        // The conditions of a status SMS, judged on the unit it reports:
         // the checkout (parent order: total, payment, shipping) for a per-checkout customer SMS, like the placed SMS,
         // else the order itself. After the supersede and waiting returns above, before any key claim.
         if (!$this->conditionsPass($event_id, $receiver, $context_order)) {
@@ -806,7 +803,7 @@ class OrderNotifier
         }
 
         $key = DispatchKeys::status($scope_id, $status, $receiver);
-        // 2026-11-15 01:51 +03: task 596 M3.6 (P3-67). The vendor's status key is claimed by deliver() once the
+        // M3.6. The vendor's status key is claimed by deliver() once the
         // approved number, the quota and the text are known, so a vendor without an approved number or over its quota
         // burns no key (C and A keep claiming here, as since 1.0.0).
         if ($receiver === 'V') {
@@ -855,7 +852,7 @@ class OrderNotifier
             $ids = ['order_id' => $parent_id, 'parent_order_id' => $parent_id];
         }
 
-        // 2026-11-16 17:00 +03: M3.7 fix round 1, task 596 (I1): the conditions of the placed SMS, the .multi rows
+        // M3.7: the conditions of the placed SMS, the .multi rows
         // for a checkout against the parent order.
         $cond_order = $order;
         if ($unit === CheckoutRules::UNIT_CHECKOUT) {
@@ -866,7 +863,7 @@ class OrderNotifier
             return false;
         }
 
-        // 2026-11-14 08:30 +03: Task M3.2 review I2 (c), task 596. An inactive vendor is refused BEFORE the placed
+        // review I2 (c). An inactive vendor is refused BEFORE the placed
         // key is claimed (deliver() asks again for the other events).
         if ($this->vendorRefused($order, $ids, $template_event, $receiver)) {
             return false;
@@ -884,7 +881,7 @@ class OrderNotifier
     // ------------------------------------------------------------------------------------------ third party
 
     /**
-     * A declared event (format v2). 2026-10-22 17:11 +03: Task A4, task 596: paths for phone, country, language,
+     * A declared event (format v2).: paths for phone, country, language,
      * user, vendor and
      * storefront, the data_class hook (R4), secret placeholders, and the dedupe key claimed just before the send.
      *
@@ -897,9 +894,9 @@ class OrderNotifier
         if (!in_array($receiver, $decl->receivers(), true)) {
             return false;
         }
-        // 2026-11-12 02:05 +03: task 596 M3.0 (ruling PayloadEnricher). 2026-11-12 04:49 +03: fix round 1 (I1): the
+        // M3.0.: the
         // payload arrives already enriched by notify() (enrich()), which also removed any incoming kwtsms_ctx.
-        // 2026-10-22 20:27 +03: Task A6 fix round 1 (P2-R12, PRD 6.5 / R25), task 596. A public-form event
+        // (P2-R12, PRD 6.5 / R25). A public-form event
         // (registration) that comes from a
         // storefront request sends only while the core antibot scenario is active: Tygh\Web\Antibot::
         // isValidationRequiredForScenario() (app/Tygh/Web/Antibot.php:121-129: enabled, driver set up,
@@ -923,7 +920,7 @@ class OrderNotifier
         $computed = [];
         if ($decl->dataClass() !== '') {
             try {
-                // 2026-10-23 05:59 +03: Cleanup CA1-7 (A5), task 596. A customer SMS is rendered in the language
+                // A customer SMS is rendered in the language
                 // deliver() resolves (the declared lang path when it is a valid code, else the order's language chain);
                 // the data class is told it as kwtsms_lang, so computed wording follows the template.
                 $data_payload = $payload;
@@ -934,14 +931,14 @@ class OrderNotifier
                         ? strtolower(trim((string) $path_lang)) : '';
                     $requested = preg_match('/^[a-z]{2}$/D', $path_lang) === 1
                         ? $path_lang : $this->data->customerLang($order);
-                    // 2026-10-23 08:23 +03: Task CA1 fix round 1 (important 1), task 596. The language the template
+                    // The language the template
                     // lookup really answers from (a blank or missing text falls back to the default language), the
                     // one deliver() renders in.
                     $found = $this->templates->resolve($event_id, $receiver, $requested, $this->storefront);
                     $data_payload['kwtsms_lang'] = is_array($found) && isset($found['lang']) && $found['lang'] !== ''
                         ? (string) $found['lang'] : $requested;
                 } else {
-                    // 2026-10-23 08:32 +0300: cleanup CA2-3 (A7 M3), task 596. The same for A and V: the language
+                    // The same for A and V: the language
                     // deliver() resolves for
                     // them (admin alert language, the vendor's language, else the backend default), after the fallback.
                     $company_path = $decl->path('company_id');
@@ -957,7 +954,7 @@ class OrderNotifier
                 }
                 $computed = $this->dataClass($decl->dataClass())->values($data_payload, $receiver);
             } catch (\Throwable $e) {
-                // 2026-10-23 06:01 +03: Cleanup CA1-8 (A4 M2), task 596. A data_class is often third-party code: a
+                // A data_class is often third-party code: a
                 // warning (not an error of this add-on) with a plain sentence, and never the exception text, which can
                 // carry event data such as a reset link.
                 $this->dataClassFailed($decl->dataClass(), $e);
@@ -1023,14 +1020,14 @@ class OrderNotifier
         }
 
         $dedupe = null;
-        // 2026-11-12 02:05 +03: task 596 M3.0 (P3-64). The event id and the clock for the reserved tokens {event},
+        // M3.0. The event id and the clock for the reserved tokens {event},
         // {hour}.
         $key = $decl->dedupeKey($payload, $receiver, $event_id, time());
         if ($key !== '') {
             $dedupe = ['key' => $key, 'window' => $decl->dedupeWindow(), 'reason' => $decl->dedupeReason()];
         } elseif ($decl->dedupeKeyError() !== '') {
             // A declaration without 'required' (format v2 third parties, the 1.3.0 events): the send goes out without
-            // dedupe; the error row says why. 2026-11-12 02:05 +03: task 596 M3.0 (P3-64): with 'required' it fails
+            // dedupe; the error row says why. M3.0: with 'required' it fails
             // closed: the same error row, one switched_off / dedupe_unresolved attempt, no send, no key.
             if ($this->log !== null) {
                 $this->log->log(
@@ -1056,9 +1053,9 @@ class OrderNotifier
     }
 
     /**
-     * The language of a vendor company, or '' (Multi-Vendor functions absent or no company). 2026-10-23 08:32 +0300:
+     * The language of a vendor company, or '' (Multi-Vendor functions absent or no company). 00:
      * split out of
-     * deliver() so declaredSms() resolves the same language, cleanup CA2-3 (A7 M3), task 596.
+     * deliver() so declaredSms() resolves the same language.
      */
     private function vendorLang(int $company_id): string
     {
@@ -1067,7 +1064,7 @@ class OrderNotifier
     }
 
     /**
-     * 2026-11-12 04:49 +03: task 596 M3.0 fix round 1 (I1, P3-62). The PayloadEnricher step of a declared event,
+     * M3.0. The PayloadEnricher step of a declared event,
      * run by notify() before the declaration is evaluated: a data_class that implements PayloadEnricher adds kwtsms_ctx
      * (language, user, company, plan id). kwtsms_ctx.company_id is always an int afterwards. Any other event, or a
      * receiver the declaration does not have, keeps its payload. A throw sets $failed (the caller skips as invalid /
@@ -1105,7 +1102,6 @@ class OrderNotifier
 
     /**
      * Logs a data_class whose values() threw: warning level, class names and file:line only. Never throws.
-     * 2026-10-23 06:01 +03: added, Cleanup CA1-8 (A4 M2), task 596.
      */
     private function dataClassFailed(string $class, \Throwable $e): void
     {
@@ -1147,7 +1143,7 @@ class OrderNotifier
      * @param array<string,mixed> $extra placeholders extras (order_ids, vendor_name) and custom => [name => value]
      * @param array<string,mixed> $actor OrderSource::actor()
      * @param array<string,int>   $ids   order_id, parent_order_id of the log rows
-     * @param array<string,mixed>|null $dedupe 2026-10-22 17:12 +03: Task A4, task 596. key, window, reason of a
+     * @param array<string,mixed>|null $dedupe. key, window, reason of a
      * declared event's
      *                                         dedupe; claimed once the numbers and the text are known, just before
      * the send
@@ -1163,7 +1159,7 @@ class OrderNotifier
         string $public_form = '',
         string $customer_cap = ''
     ): bool {
-        // 2026-11-14 07:40 +03: Task M3.2 review I2 (c), task 596. Every V send needs an ACTIVE vendor, checked
+        // review I2 (c). Every V send needs an ACTIVE vendor, checked
         // before its number is read; a company row that cannot be read is a platform_missing refusal.
         if ($this->vendorRefused($order, $ids, $event_id, $receiver)) {
             return false;
@@ -1172,7 +1168,7 @@ class OrderNotifier
             $phones = $this->config->adminPhones();
             $lang = $this->data->adminLang($this->config->adminAlertLang());
         } elseif ($receiver === 'V') {
-            // 2026-10-22 17:12 +03: Task A4, task 596. The vendor's approved number (P2-5) and the vendor's language,
+            // The vendor's approved number and the vendor's language,
             // else the
             // backend default language.
             $company_id = (int) ($order['company_id'] ?? 0);
@@ -1195,7 +1191,7 @@ class OrderNotifier
 
             return false;
         }
-        // 2026-10-22 22:18 +03: Task A8 (ruling R11, P2-6), task 596. The vendor's monthly quota applies to every V SMS
+        // The vendor's monthly quota applies to every V SMS
         // (the new-order SMS of a child and the low-stock SMS): over it, nothing goes out and the attempt says why.
         if (
             $receiver === 'V'
@@ -1206,7 +1202,7 @@ class OrderNotifier
 
             return false;
         }
-        // 2026-11-14 07:40 +03: Task M3.2 review I2 (a, b), task 596. A public-form V SMS (the visitor chose the
+        // review I2 (a, b). A public-form V SMS (the visitor chose the
         // vendor): refused once the vendor used the reserve share of its monthly quota (order and other V SMS keep
         // the rest), and once the vendor's daily ceiling is reached. Both are read-only here; the day counter is hit
         // only after the key is claimed, so a refusal or a duplicate burns neither.
@@ -1239,10 +1235,10 @@ class OrderNotifier
             }
         }
 
-        // 2026-11-17 15:30 +03: FIX-A round 2, task 596. The C text of a vendor thread (customer_cap declared, a
+        // The C text of a vendor thread (customer_cap declared, a
         // vendor company) goes through the same vendor guard as the back-in-stock fan-out; its day bucket is hit with
         // the other day counters once the key is claimed.
-        // 2026-11-17 21:52 +03: tester 5, task 596. Only the vendor_communication family ('messages'): the guard was
+        // tester 5. Only the vendor_communication family ('messages'): the guard was
         // meant for the vendor reply texts (the quota counts them, VendorQuota::COUNTED_CUSTOMER_EVENTS), but any
         // customer_cap matched, so the gift certificate purchaser text ('gift') also hit the vendor 10/day ceiling and
         // was refused vendor_day_ceiling without ever consuming the quota (GiftCertificateSmsStoreTest on
@@ -1260,7 +1256,7 @@ class OrderNotifier
             }
             $day_bucket = $guard === null ? '' : $guard['bucket'];
         }
-        // 2026-11-17 00:20 +03: task M3.22 P2 (M3.5 review M3), task 596. The per-customer daily ceiling of a declared
+        // task M3.22 P2. The per-customer daily ceiling of a declared
         // C text (customer_cap): read-only here, the day counter is hit only after the key is claimed, so a refusal or
         // a duplicate burns neither. A guest (no user id) has no per-customer bucket; the per-number caps still apply.
         $customer_bucket = '';
@@ -1278,7 +1274,7 @@ class OrderNotifier
             }
         }
 
-        // 2026-10-22 14:53 +03: the storefront's own text first (P2-3), Task A2, task 596.
+        // the storefront's own text first.
         $template = $this->templates->resolve($event_id, $receiver, $lang, $this->storefront);
         if ($template === null) {
             $this->skip(self::NO_TEMPLATE, $event_id . ' ' . $lang, $log_order, $event_id, $receiver, $phones);
@@ -1287,7 +1283,7 @@ class OrderNotifier
         }
         $text_lang = (string) $template['lang'];
         $custom = isset($extra['custom']) && is_array($extra['custom']) ? $extra['custom'] : [];
-        // 2026-10-22 17:12 +03: Task A4, task 596. Secret values (masked in every log copy) and the outbox TTL come
+        // Secret values (masked in every log copy) and the outbox TTL come
         // from the
         // declaration; neither is a placeholder of the order data.
         $secret_values = isset($extra['secret_values']) && is_array($extra['secret_values'])
@@ -1321,14 +1317,14 @@ class OrderNotifier
         if ($ttl > 0) {
             $context['ttl'] = $ttl;
         }
-        // 2026-11-15 20:38 +03: Task M3.18 (G2, P3-75), task 596. The vendor's own Sender ID goes only on a V SMS
+        // The vendor's own Sender ID goes only on a V SMS
         // and on
         // the C SMS of one vendor's own order (an order with a company, never the parent of a multi-vendor checkout);
         // never on A. The service still checks the switch, the receiver and the company.
         if ($this->usesVendorSender($receiver, $order, $ids)) {
             $context['vendor_sender'] = '1';
         }
-        // 2026-11-16 13:32 +03: Task M3.7 (B7, P3-68), task 596. The conditions row asked for staff quiet hours.
+        // The conditions row asked for staff quiet hours.
         if ($this->staff_quiet && ($receiver === 'A' || $receiver === 'V')) {
             $context['staff_quiet'] = '1';
         }
@@ -1340,13 +1336,13 @@ class OrderNotifier
             'lang' => $text_lang,
         ];
 
-        // 2026-10-21 03:11 +03: a storefront request (checkout, payment callback, repay) sends after the response,
+        // a storefront request (checkout, payment callback, repay) sends after the response,
         // so the shopper never waits for the gateway (scenario 14 measured about 0.75 s per kwtSMS call); the
-        // dispatch key is already claimed above, so the decision is final. Task 1.9, task 596.
-        // 2026-10-21 04:20 +03: the SMS waits in the outbox, due now, not in PHP memory (fix round 1 item 1), task 596.
-        // 2026-10-21 16:52 +03: the mode decides: fpm/litespeed send after the response, cron leaves the row for the
-        // cron, inline sends now (final review I2, ruling R52), task 596.
-        // 2026-10-22 17:12 +03: Task A4, task 596. The declared dedupe key is claimed here, after the numbers and the
+        // dispatch key is already claimed above, so the decision is final.
+        // the SMS waits in the outbox, due now, not in PHP memory.
+        // the mode decides: fpm/litespeed send after the response, cron leaves the row for the
+        // cron, inline sends now.
+        // The declared dedupe key is claimed here, after the numbers and the
         // text are
         // known: an SMS that cannot go out burns no key.
         if ($dedupe !== null && !$this->keys->claim((string) $dedupe['key'], (int) $dedupe['window'])) {
@@ -1356,14 +1352,14 @@ class OrderNotifier
             return false;
         }
         if ($day_bucket !== '') {
-            // 2026-11-14 07:40 +03: Task M3.2 review I2, task 596. Counts a claimed SMS only.
+            // Counts a claimed SMS only.
             $this->limiter->hit($day_bucket, 86400);
         }
         if ($customer_bucket !== '') {
-            // 2026-11-17 00:20 +03: task M3.22 P2, task 596. Counts a claimed SMS only.
+            // task M3.22 P2. Counts a claimed SMS only.
             $this->limiter->hit($customer_bucket, 86400);
         }
-        // 2026-11-16 18:45 +03: Task M3.8 (B8, P3-69), task 596. With coalesce_customer_sms ON a customer SMS of a
+        // With coalesce_customer_sms ON a customer SMS of a
         // status change, an edit or a shipment waits for the end of the request: the key is claimed above, so a
         // loser's change counts as handled; flushDeferred() sends one winner per order. OFF = today's path.
         if (
@@ -1378,7 +1374,7 @@ class OrderNotifier
             }
             $this->info('order_sms.held', 'customer SMS held for the end of the request (same-order coalescing)', $log);
             if ($this->coalescer->full()) {
-                // 2026-11-16 21:30 +03: M3.8 fix round 1 M1, task 596. A long CLI run never holds more than the cap.
+                // M3.8 M1. A long CLI run never holds more than the cap.
                 $this->flushHeld();
             }
 
@@ -1389,7 +1385,7 @@ class OrderNotifier
     }
 
     /**
-     * 2026-11-16 18:45 +03: Task M3.8 (B8, P3-69), task 596. The attempt row of a held SMS that lost to a later one of
+     * The attempt row of a held SMS that lost to a later one of
      * the same order: superseded / coalesced (its dispatch key stays claimed).
      *
      * @param string[]            $phones
@@ -1407,7 +1403,7 @@ class OrderNotifier
     }
 
     /**
-     * 2026-11-15 20:38 +03: Task M3.18 (G2), task 596. Whether this SMS may go out under the vendor's own Sender ID:
+     * Whether this SMS may go out under the vendor's own Sender ID:
      * a V SMS of a vendor, or a C SMS of an order that belongs to one vendor (company_id > 0, not a parent order and
      * linked to an order id). Multi-Vendor only; the A SMS never.
      *
@@ -1416,7 +1412,7 @@ class OrderNotifier
      */
     private function usesVendorSender(string $receiver, array $order, array $ids): bool
     {
-        // 2026-11-16 09:50 +03: M3.18 review round 1 (I1), task 596. One shared rule with the Logs resend.
+        // M3.18 review round 1. One shared rule with the Logs resend.
         return VendorSenders::marks(
             $this->rules->isMultiVendor(),
             $receiver,
@@ -1428,7 +1424,7 @@ class OrderNotifier
     }
 
     /**
-     * 2026-11-14 09:55 +03: Task M3.3 (back-in-stock SMS), task 596. The send tail of deliver(), unchanged, split out
+     * (back-in-stock SMS). The send tail of deliver(), unchanged, split out
      * so the back-in-stock fan-out uses the same after-response / cron / inline rule: the rendered text goes to the
      * outbox (fpm, litespeed, cron) or is sent in the request.
      *
@@ -1473,7 +1469,7 @@ class OrderNotifier
     }
 
     /**
-     * 2026-10-23 03:30 +03: Task A12 item 1 (R53), task 596. A storefront request that sends inline because the cron
+     * A storefront request that sends inline because the cron
      * heartbeat is stale (no finisher function, no cron within 2 intervals) also drains up to 5 due outbox rows after
      * its own send, so a row queued while the cron still ran is sent, not left to expire after 30 minutes. Once per
      * request; never throws.
@@ -1501,15 +1497,15 @@ class OrderNotifier
     /**
      * Sends what a storefront request deferred, after the response went to the browser (fastcgi_finish_request()).
      * Runs as a shutdown function; public only for that. Never throws.
-     * 2026-10-21 03:11 +03: added, Task 1.9 scenario 14, task 596.
-     * 2026-10-21 04:20 +03: sends the queued outbox rows by id through the outbox claim; a row the cron already
-     * took is left to it (fix round 1 item 1), task 596.
-     * 2026-10-21 16:52 +03: ends the response with the function of the mode (fastcgi_finish_request or
-     * litespeed_finish_request), final review I2, task 596.
+     * added scenario 14.
+     * sends the queued outbox rows by id through the outbox claim; a row the cron already
+     * took is left to it.
+     * ends the response with the function of the mode (fastcgi_finish_request or
+     * litespeed_finish_request).
      */
     public function flushDeferred(): void
     {
-        // 2026-11-16 21:30 +03: M3.8 fix round 1 I1b, task 596. After this, a change held by a later shutdown
+        // M3.8 I1b. After this, a change held by a later shutdown
         // function would sit in memory for good: the flag makes deliver() send it by today's path instead.
         $this->flushed = true;
         $this->flushHeld();
@@ -1535,9 +1531,9 @@ class OrderNotifier
     }
 
     /**
-     * 2026-11-16 18:45 +03: Task M3.8 (B8, P3-69), task 596. The held customer SMS: one winner per order goes through
+     * The held customer SMS: one winner per order goes through
      * the send mode of its own actor (outbox + the drain of flushDeferred(), outbox only in CRON mode, inline).
-     * 2026-11-16 21:30 +03: fix round 1 I2: one try/catch per winner (a throwing winner never drops the others, each
+     * one try/catch per winner (a throwing winner never drops the others, each
      * failure is logged), the winner's own actor; M2: one line with the held count. Never throws; a second call
      * finds nothing held.
      */
@@ -1567,7 +1563,6 @@ class OrderNotifier
 
     /**
      * True for the events this transport sends: order status, kwtsms.order_placed, declared third-party events.
-     * 2026-10-21 08:04 +03: added, ruling R37, task 596.
      */
     private function handles(string $event_id): bool
     {
@@ -1577,8 +1572,8 @@ class OrderNotifier
 
     /**
      * Default rule for sending after the response: a storefront web request served by PHP-FPM.
-     * 2026-10-21 03:11 +03: added, Task 1.9 scenario 14, task 596.
-     * 2026-10-21 16:52 +03: or by LiteSpeed (AfterResponse), final review I2, task 596.
+     * added scenario 14.
+     * or by LiteSpeed (AfterResponse).
      *
      * @param array<string,mixed> $actor OrderSource::actor()
      */
@@ -1589,7 +1584,6 @@ class OrderNotifier
 
     /**
      * The AfterResponse mode of the seam for this actor; true is fpm, any other non-string is inline.
-     * 2026-10-21 16:52 +03: added, final review I2, task 596.
      *
      * @param array<string,mixed> $actor
      */
@@ -1609,7 +1603,7 @@ class OrderNotifier
      * @param string[]|null       $phones
      */
     /**
-     * 2026-11-14 08:30 +03: Task M3.2 review I2 (c), task 596. A V SMS needs an active vendor: companies.status A. A
+     * review I2 (c). A V SMS needs an active vendor: companies.status A. A
      * company row that cannot be read is invalid / platform_missing (no warning), a vendor that is not active is
      * no_phone / vendor_inactive. Writes the attempt row and answers true when it refused.
      *
@@ -1653,7 +1647,7 @@ class OrderNotifier
         ]);
     }
 
-    // 2026-10-22 17:20 +03, Task A4, task 596: the dotted-path reader moved to EventDeclaration::value().
+    // the dotted-path reader moved to EventDeclaration::value().
 
     /**
      * @param array<string,mixed> $context

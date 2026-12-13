@@ -1,7 +1,5 @@
 {*
  * FILE:      design/backend/templates/addons/kwtsms/views/kwtsms/components/bulk_resend_confirm.tpl
- * CREATED:   2026-11-16 23:30 +03
- * TASK:      596 (M3.11, B11, P3-72)
  * AUTHOR:    kwtSMS
  * WHAT:      The confirm step of a bulk resend on the Logs page: how many of the selected attempts can still be resent,
  *            the credits they need, how many are skipped, and the confirm / cancel buttons.

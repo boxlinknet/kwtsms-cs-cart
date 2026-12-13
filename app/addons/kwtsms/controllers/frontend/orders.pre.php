@@ -2,14 +2,12 @@
 
 /*
  * FILE:      app/addons/kwtsms/controllers/frontend/orders.pre.php
- * CREATED:   2026-11-06 02:54 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Pre-controller of the storefront orders: for POST orders.repay (pay an order again, possibly with another
  *            payment) it asks for the SMS code of the checkout (checkout_code) exactly as the checkout does. A refusal
  *            shows the notice and goes back to the order page; nothing is written. A code that passes is used up and
  *            the phone is remembered for this order in this session.
- * WHY:       Task M2.4 fix 1 (security review C1). Core's orders.repay (app/controllers/frontend/orders.php:40-123)
+ * WHY: fix 1. Core's orders.repay (app/controllers/frontend/orders.php:40-123)
  *            writes the new payment_id into the order and starts the payment without fn_place_order(), so
  *            pre_place_order never ran: a card order that failed at the gateway could be switched to cash on delivery
  *            with no code. A returned CONTROLLER_STATUS_REDIRECT stops core's controller (fn.control.php), so the

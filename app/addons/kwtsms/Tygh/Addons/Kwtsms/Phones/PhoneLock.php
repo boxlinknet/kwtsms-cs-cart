@@ -2,13 +2,11 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Phones/PhoneLock.php
- * CREATED:   2026-10-25 04:35 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      A named database lock per canonical phone (MySQL GET_LOCK), held from the "is this number free" check
  *            until the account save has written the phone index row, and released at the end of the request at the
  *            latest.
- * WHY:       Task M1.9 (SafatMall C4, P3-11). Two registrations with the same number arriving together would both
+ * WHY: Two registrations with the same number arriving together would both
  *            find it free and both save. The index has no unique key on the plain phone (legacy duplicates exist),
  *            so the check and the save are serialised per number instead. The lock is per phone, so unrelated
  *            registrations never wait for each other.

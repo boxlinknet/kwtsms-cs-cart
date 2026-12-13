@@ -2,12 +2,10 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Auth/TwoFactorCli.php
- * CREATED:   2026-11-04 22:51 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
- * WHAT:      The command line break-glass of the two-step sign-in (P3-52 (4)): clears one account's 2FA (its row and
+ * WHAT:      The command line break-glass of the two-step sign-in: clears one account's 2FA (its row and
  *            backup codes) or sets the switch of a whole type to off, and says what it did, one line per change.
- * WHY:       Task M2.2a (precondition of every login hold, Global constraints "Break-glass first"; M2.2b completes it).
+ * WHY: (precondition of every login hold, Global constraints "Break-glass first"; M2.2b completes it).
  *            When the SMS gateway or an administrator's phone is lost, the store owner reaches the server and turns the
  *            second step off without the web panel.
  * USAGE:     php admin.php --dispatch=kwtsms_twofa.cli_reset --user_id=<id>
@@ -17,7 +15,7 @@
  *            Every change writes the debug row twofa.cli_reset (ids and switch names only).
  * DEPENDS:   Settings\ConfigInterface (save update_codes), Auth\TwoFactorStore, Log\DebugLog (optional).
  *
- * 2026-11-05 07:26 +03: Task M2.2b (P3-52 (4)), task 596. status() is the exit status of the last run (0 = every change
+ * status() is the exit status of the last run (0 = every change
  * done, 1 = a
  * usage or error line); an account id that does not exist is one error line and nothing is deleted. The fourth
  * constructor argument is the account lookup (int $user_id): bool, null = the users table.
@@ -48,7 +46,7 @@ class TwoFactorCli
     /** @var callable|null (int $user_id): bool */
     private $exists;
 
-    /** @var callable|null 2026-11-05 11:27 +03: Task M2.2b fix 1 (review M3), task 596. (int $user_id): void, after a clear */
+    /** @var callable|null fix 1. (int $user_id): void, after a clear */
     private $on_reset;
 
     /** @var int */
@@ -68,7 +66,7 @@ class TwoFactorCli
         $this->exists = $exists;
     }
 
-    /** 2026-11-05 07:26 +03: Task M2.2b, task 596. The exit status of the last run(): 0 = done, 1 = usage or error. */
+    /** The exit status of the last run(): 0 = done, 1 = usage or error. */
     public function status(): int
     {
         return $this->status;
@@ -101,7 +99,7 @@ class TwoFactorCli
                 $this->store->delete((int) $user_id);
                 $lines[] = 'kwtsms_twofa: account ' . $user_id . ': 2FA cleared';
                 $this->debug(['user_id' => (int) $user_id]);
-                // 2026-11-05 11:27 +03: Task M2.2b fix 1 (review M3), task 596. The web reset tells the administrators
+                // The web reset tells the administrators
                 // (twofa_reset); the console reset does too. A failing alert never changes the reset or its status.
                 if ($this->on_reset !== null) {
                     try {

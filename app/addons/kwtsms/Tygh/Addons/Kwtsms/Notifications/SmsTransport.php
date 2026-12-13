@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Notifications/SmsTransport.php
- * CREATED:   2026-10-21 01:58 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The CS-Cart notification transport "kwtsms" (Tygh::$app['event.transports.kwtsms']): receives one
  *            initialized SmsMessageSchema per event and receiver that core decided to notify, and hands it to the

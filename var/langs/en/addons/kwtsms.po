@@ -1,6 +1,4 @@
 # FILE:      var/langs/en/addons/kwtsms.po
-# CREATED:   2026-10-20 19:53 +03
-# TASK:      596
 # AUTHOR:    kwtSMS
 # WHAT:      English language variables of the kwtSMS add-on (add-on name, settings, privileges, menu).
 # WHY:       CS-Cart installs them with the add-on and removes them on uninstall. Every key exists in
@@ -157,12 +155,12 @@ msgctxt "SettingsOptions::kwtsms::cron_key"
 msgid "Cron key"
 msgstr "Cron key"
 
-# 2026-10-22 13:16 +03: vendor_monthly_quota, Task A1, task 596
+# vendor_monthly_quota
 msgctxt "SettingsOptions::kwtsms::vendor_monthly_quota"
 msgid "Vendor SMS per month"
 msgstr "Vendor SMS per month"
 
-# 2026-10-23 15:21 +03: the 1.2.0 phone and code settings, Task M1.1a, task 596
+# the 1.2.0 phone and code settings
 msgctxt "SettingsOptions::kwtsms::phone_country_check"
 msgid "Check phone number country"
 msgstr "Check phone number country"
@@ -227,7 +225,7 @@ msgctxt "SettingsOptions::kwtsms::cap_store_hour"
 msgid "Code SMS per store and hour (0 = off)"
 msgstr "Code SMS per store and hour (0 = off)"
 
-# 2026-10-29 20:08 +03: Task 596 (branch review I2, ruling P3-R15). The code SMS daily cap.
+# The code SMS daily cap.
 msgctxt "SettingsOptions::kwtsms::cap_code_day"
 msgid "Code SMS per store and day"
 msgstr "Code SMS per store and day"
@@ -268,12 +266,12 @@ msgctxt "Languages::event.transport.kwtsms"
 msgid "kwtSMS"
 msgstr "kwtSMS"
 
-# 2026-10-21 01:59 +03: name of the kwtsms.order_placed event on Administration > Notifications, Task 1.9, task 596.
+# name of the kwtsms.order_placed event on Administration > Notifications.
 msgctxt "Languages::kwtsms.event.order_placed"
 msgid "New order placed"
 msgstr "New order placed"
 
-# 2026-10-22 19:09 +03: name of the kwtsms.customer_registered event on Administration > Notifications, Task A6, task 596.
+# name of the kwtsms.customer_registered event on Administration > Notifications.
 msgctxt "Languages::kwtsms.event.customer_registered"
 msgid "Customer registered"
 msgstr "Customer registered"
@@ -306,7 +304,7 @@ msgctxt "Languages::kwtsms.open_settings"
 msgid "Open kwtSMS settings"
 msgstr "Open kwtSMS settings"
 
-# 2026-10-20 22:20 +03: kwtsms.err.<code>, one reason per kwtSMS or LOCAL_* error code (Sms\ApiErrors::describe, PRD Appendix A), task 596
+# kwtsms.err.<code>, one reason per kwtSMS or LOCAL_* error code (Sms\ApiErrors::describe, PRD Appendix A)
 msgctxt "Languages::kwtsms.err.ERR001"
 msgid "The API is turned off for this kwtSMS account. Enable it at kwtsms.com > Account > API, then try again."
 msgstr "The API is turned off for this kwtSMS account. Enable it at kwtsms.com > Account > API, then try again."
@@ -467,7 +465,7 @@ msgctxt "Languages::kwtsms.err.unknown"
 msgid "kwtSMS returned the error [code]. Check the debug log for details."
 msgstr "kwtSMS returned the error [code]. Check the debug log for details."
 
-# 2026-10-20 22:59 +03: default SMS templates, Task 1.8, task 596. Name: kwtsms.tpl.<event id>.<receiver>;
+# default SMS templates. Name: kwtsms.tpl.<event id>.<receiver>;
 # the event id keeps its dots. msgid and the English msgstr are the shipped default text.
 msgctxt "Languages::kwtsms.tpl.kwtsms.order_placed.C"
 msgid "{store_name}: Thanks, order {order_id} received. Total {order_total} {currency}."
@@ -481,7 +479,7 @@ msgctxt "Languages::kwtsms.tpl.kwtsms.order_placed.multi.C"
 msgid "{store_name}: Thanks, orders {order_ids} received. Total {order_total} {currency}."
 msgstr "{store_name}: Thanks, orders {order_ids} received. Total {order_total} {currency}."
 
-# 2026-10-21 01:59 +03: the admin's one SMS per Multi-Vendor checkout (mve_admin_new_order = per_checkout), Task 1.9, task 596.
+# the admin's one SMS per Multi-Vendor checkout (mve_admin_new_order = per_checkout).
 msgctxt "Languages::kwtsms.tpl.kwtsms.order_placed.multi.A"
 msgid "{store_name}: New orders {order_ids}, {order_total} {currency}."
 msgstr "{store_name}: New orders {order_ids}, {order_total} {currency}."
@@ -522,7 +520,7 @@ msgctxt "Languages::kwtsms.tpl.order.status_changed.o.C"
 msgid "{store_name}: Order {order_id} is open. We will keep you updated."
 msgstr "{store_name}: Order {order_id} is open. We will keep you updated."
 
-# 2026-10-22 18:00 +03: default texts of order.updated and order.shipment_updated, Task A5 (SafatMall F2), task 596.
+# default texts of order.updated and order.shipment_updated.
 msgctxt "Languages::kwtsms.tpl.order.updated.C"
 msgid "{store_name}: Your order {order_id} was updated. We will keep you informed."
 msgstr "{store_name}: Your order {order_id} was updated. We will keep you informed."
@@ -531,12 +529,12 @@ msgctxt "Languages::kwtsms.tpl.order.updated.A"
 msgid "{store_name}: Order {order_id} was updated."
 msgstr "{store_name}: Order {order_id} was updated."
 
-# 2026-10-22 18:38 +03: {shipment_info} is composed by ShipmentSmsData: "Carrier: X. Tracking: Y." with either part left out when empty (fix round 1, task 596).
+# {shipment_info} is composed by ShipmentSmsData: "Carrier: X. Tracking: Y." with either part left out when empty.
 msgctxt "Languages::kwtsms.tpl.order.shipment_updated.C"
 msgid "{store_name}: Order {order_id} has shipped. {shipment_info}"
 msgstr "{store_name}: Order {order_id} has shipped. {shipment_info}"
 
-# 2026-10-22 19:09 +03: default texts of the welcome SMS, the admin registration alert and the password recovery SMS, Task A6 (SafatMall F5 part), task 596.
+# default texts of the welcome SMS, the admin registration alert and the password recovery SMS.
 msgctxt "Languages::kwtsms.tpl.profile.created.c.C"
 msgid "{store_name}: Welcome! Your account is ready."
 msgstr "{store_name}: Welcome! Your account is ready."
@@ -545,12 +543,12 @@ msgctxt "Languages::kwtsms.tpl.kwtsms.customer_registered.A"
 msgid "{store_name}: New customer registered, ID {user_id}, phone {customer_phone}"
 msgstr "{store_name}: New customer registered, ID {user_id}, phone {customer_phone}"
 
-# 2026-10-29 00:05 +03: shorter recovery default (the link dominates the length), Task M1.11s item 3, task 596. 1.1.0 shipped "... min. Not you? Ignore.".
+# shorter recovery default (the link dominates the length). 1.1.0 shipped "... min. Not you? Ignore.".
 msgctxt "Languages::kwtsms.tpl.profile.password_recover.c.C"
 msgid "{store_name}: Reset password: {reset_url} Valid {valid_minutes} min."
 msgstr "{store_name}: Reset password: {reset_url} Valid {valid_minutes} min."
 
-# 2026-10-20 22:59 +03: order status names for {order_status} when the core name is still English, Task 1.8, task 596.
+# order status names for {order_status} when the core name is still English.
 msgctxt "Languages::kwtsms.status.A"
 msgid "Awaiting call"
 msgstr "Awaiting call"
@@ -587,7 +585,7 @@ msgctxt "Languages::kwtsms.status.Y"
 msgid "Awaiting call"
 msgstr "Awaiting call"
 
-# 2026-10-20 22:59 +03: currency names for {currency} (ISO code in English, local name in Arabic), Task 1.8, task 596.
+# currency names for {currency} (ISO code in English, local name in Arabic).
 msgctxt "Languages::kwtsms.currency.KWD"
 msgid "KWD"
 msgstr "KWD"
@@ -624,19 +622,19 @@ msgctxt "Languages::kwtsms.currency.EGP"
 msgid "EGP"
 msgstr "EGP"
 
-# 2026-10-21 00:04 +03: shown to the admin when the default SMS texts could not be saved at install (Task 1.8 fix round 1, task 596).
+# shown to the admin when the default SMS texts could not be saved at install.
 msgctxt "Languages::kwtsms.templates_seed_failed"
 msgid "The default SMS texts could not be saved. Open the kwtSMS Templates page and load the default texts."
 msgstr "The default SMS texts could not be saved. Open the kwtSMS Templates page and load the default texts."
 
-# 2026-10-21 00:15 +03: send pipeline texts, Task 1.6, task 596. kwtsms.outcome.<code> is the plain-language reason of
+# send pipeline texts. kwtsms.outcome.<code> is the plain-language reason of
 # every canonical outcome (PRD Appendix B); kwtsms.send.* are the errors an interactive send shows (D4);
 # kwtsms.alert.<condition>.title / .text are the admin notices and e-mails of Alerts\AdminAlerts (PRD 6.13).
 msgctxt "Languages::kwtsms.outcome.accepted"
 msgid "Accepted by kwtSMS for delivery."
 msgstr "Accepted by kwtSMS for delivery."
 
-# 2026-11-12 06:58 +03: M3.17 (P3-74), task 596. Wording only: credits stay held until the merchant deletes the test message or kwtSMS purges it automatically once a month; no day or age named (owner ruling 2026-11-11).
+# M3.17. Wording only: credits stay held until the merchant deletes the test message or kwtSMS purges it automatically once a month; no day or age named.
 msgctxt "Languages::kwtsms.outcome.test_queued"
 msgid "Accepted in test mode, not delivered. It holds credits until you delete it from your kwtSMS queue or it's purged automatically once a month."
 msgstr "Accepted in test mode, not delivered. It holds credits until you delete it from your kwtSMS queue or it's purged automatically once a month."
@@ -785,7 +783,7 @@ msgctxt "Languages::kwtsms.alert.tls_failure.text"
 msgid "The kwtSMS certificate check failed, so nothing was sent. Queued SMS wait until you resend them. Check the CA certificates of the server."
 msgstr "The kwtSMS certificate check failed, so nothing was sent. Queued SMS wait until you resend them. Check the CA certificates of the server."
 
-# 2026-10-21 04:22 +03: kwtsms.alert.sms_not_attached.*, the admin notice of a tripped notification guard, Task 1.9 fix round 1 item 5, task 596.
+# kwtsms.alert.sms_not_attached.*, the admin notice of a tripped notification guard.
 msgctxt "Languages::kwtsms.alert.sms_not_attached.title"
 msgid "Order SMS could not start"
 msgstr "Order SMS could not start"
@@ -802,7 +800,7 @@ msgctxt "Languages::kwtsms.alert.intl_limit.text"
 msgid "kwtSMS reached the daily limit for international numbers. Those SMS weren't sent. Local numbers still go out."
 msgstr "kwtSMS reached the daily limit for international numbers. Those SMS weren't sent. Local numbers still go out."
 
-# 2026-10-21 01:13 +03: Task 1.7, task 596. kwtsms.login.* are the texts of SyncService::login() (the per-code texts are
+# kwtsms.login.* are the texts of SyncService::login() (the per-code texts are
 # kwtsms.err.<code>); kwtsms.alert.<condition>.* are four more admin notices (PRD 6.13); kwtsms.cron.failed is the
 # error that makes the CLI cron exit non-zero.
 msgctxt "Languages::kwtsms.login.ok"
@@ -857,14 +855,14 @@ msgctxt "Languages::kwtsms.alert.test_mode.title"
 msgid "SMS test mode is on"
 msgstr "SMS test mode is on"
 
-# 2026-10-21 17:28 +03: plural forms (core plural langvar: two English forms, six Arabic forms 0|1|2|3-10|11-99|other; the first parameter is the number), final review M5 and cleanup 2 minors 4 and 5, task 596.
-# 2026-10-21 18:54 +03: [credits] is now the text of kwtsms.dash.credits_n ("1 credit", "3 credits"), filled by AdminAlerts::raise(), so 1 no longer reads "about 1 credits"; RC regression STEP -1 (ruling R54), task 596.
-# 2026-11-12 06:58 +03: M3.17 (P3-74), task 596. Wording only: credits stay held until the merchant deletes the test message or kwtSMS purges it automatically once a month; no day or age named (owner ruling 2026-11-11).
+# plural forms (core plural langvar: two English forms, six Arabic forms 0|1|2|3-10|11-99|other; the first parameter is the number), final review M5 and cleanup 2 minors 4 and 5.
+# [credits] is now the text of kwtsms.dash.credits_n ("1 credit", "3 credits"), filled by AdminAlerts::raise(), so 1 no longer reads "about 1 credits"; RC regression STEP -1.
+# M3.17. Wording only: credits stay held until the merchant deletes the test message or kwtSMS purges it automatically once a month; no day or age named.
 msgctxt "Languages::kwtsms.alert.test_mode.text"
 msgid "Customers are not receiving SMS because test mode is on. [count] test message may still hold about [credits] in your kwtSMS queue. Delete it at kwtsms.com > Account > Queue, then turn test mode off in the kwtSMS settings.|Customers are not receiving SMS because test mode is on. [count] test messages may still hold about [credits] in your kwtSMS queue. Delete them at kwtsms.com > Account > Queue, then turn test mode off in the kwtSMS settings."
 msgstr "Customers are not receiving SMS because test mode is on. [count] test message may still hold about [credits] in your kwtSMS queue. Delete it at kwtsms.com > Account > Queue, then turn test mode off in the kwtSMS settings.|Customers are not receiving SMS because test mode is on. [count] test messages may still hold about [credits] in your kwtSMS queue. Delete them at kwtsms.com > Account > Queue, then turn test mode off in the kwtSMS settings."
 
-# 2026-10-21 05:16 +03: Task 1.11 fix round 1, task 596. text_none is the test-mode notice when no test message holds credits.
+# text_none is the test-mode notice when no test message holds credits.
 msgctxt "Languages::kwtsms.alert.test_mode.text_none"
 msgid "Customers are not receiving SMS because test mode is on. Turn test mode off in the kwtSMS settings."
 msgstr "Customers are not receiving SMS because test mode is on. Turn test mode off in the kwtSMS settings."
@@ -877,12 +875,12 @@ msgctxt "Languages::kwtsms.alert.balance_zero.text"
 msgid "Your kwtSMS balance is zero, so no SMS are sent. Recharge your kwtSMS account at kwtsms.com."
 msgstr "Your kwtSMS balance is zero, so no SMS are sent. Recharge your kwtSMS account at kwtsms.com."
 
-# 2026-10-21 01:55 +03: Task 1.7 fix round 1 item 8, task 596. A reply that is not usable is not "could not reach kwtSMS".
+# A reply that is not usable is not "could not reach kwtSMS".
 msgctxt "Languages::kwtsms.login.bad_reply"
 msgid "kwtSMS answered with an unexpected reply. Try again in a few minutes; if it keeps happening, contact kwtSMS support."
 msgstr "kwtSMS answered with an unexpected reply. Try again in a few minutes; if it keeps happening, contact kwtSMS support."
 
-# 2026-10-21 03:23 +03: Task 1.12, task 596. kwtsms.nav.templates the page navigation, kwtsms.templates.* the Templates page
+# kwtsms.nav.templates the page navigation, kwtsms.templates.* the Templates page
 # (matrix, badges, editor, counter, placeholders, advice, preview and the notifications of its actions).
 msgctxt "Languages::kwtsms.nav.templates"
 msgid "Templates"
@@ -1144,7 +1142,7 @@ msgctxt "Languages::kwtsms.templates.ph_shipping_method"
 msgid "Shipping method"
 msgstr "Shipping method"
 
-# 2026-10-22 18:12 +03: placeholder names of the shipment text, Task A5, task 596.
+# placeholder names of the shipment text.
 msgctxt "Languages::kwtsms.templates.ph_tracking_number"
 msgid "Tracking number"
 msgstr "Tracking number"
@@ -1161,7 +1159,7 @@ msgctxt "Languages::kwtsms.templates.ph_shipment_info"
 msgid "Shipment details"
 msgstr "Shipment details"
 
-# 2026-10-22 19:09 +03: placeholder names of the profile texts, Task A6, task 596.
+# placeholder names of the profile texts.
 msgctxt "Languages::kwtsms.templates.ph_user_id"
 msgid "Customer ID"
 msgstr "Customer ID"
@@ -1326,7 +1324,7 @@ msgctxt "Languages::kwtsms.templates.switch_unknown"
 msgid "Nothing changed. That row has no SMS switch."
 msgstr "Nothing changed. That row has no SMS switch."
 
-# 2026-10-21 05:20 +03: Task 1.12 fix round 1, task 596. The badge of the Multi-Vendor checkout row, "Send a test of this template" and the SMS
+# The badge of the Multi-Vendor checkout row, "Send a test of this template" and the SMS
 # brand-name editor of the Templates page.
 msgctxt "Languages::kwtsms.templates.badge_placed"
 msgid "Uses the Order placed text"
@@ -1376,12 +1374,12 @@ msgctxt "Languages::kwtsms.templates.brand_none"
 msgid "No storefront found."
 msgstr "No storefront found."
 
-# 2026-10-21 14:06 +03: the fallback of an empty brand name, shown as text under the field (cleanup 2 item 3), task 596.
+# the fallback of an empty brand name, shown as text under the field.
 msgctxt "Languages::kwtsms.templates.brand_fallback"
 msgid "If left empty, SMS use:"
 msgstr "If left empty, SMS use:"
 
-# 2026-10-21 14:06 +03: the fallback when neither the storefront nor the company has a name (cleanup 2 item 3), task 596.
+# the fallback when neither the storefront nor the company has a name.
 msgctxt "Languages::kwtsms.templates.brand_fallback_none"
 msgid "If left empty, no name is added: this storefront and its company have no name."
 msgstr "If left empty, no name is added: this storefront and its company have no name."
@@ -1410,7 +1408,7 @@ msgctxt "Languages::kwtsms.templates.brand_unknown_storefront"
 msgid "A storefront that is not in this store was ignored."
 msgstr "A storefront that is not in this store was ignored."
 
-# 2026-10-21 02:04 +03: Task 1.10, task 596. kwtsms.status.* the status strip, kwtsms.nav.* the page navigation,
+# kwtsms.status.* the status strip, kwtsms.nav.* the page navigation,
 # kwtsms.settings.* the Settings page (kwtsms.settings.field.<key> names a setting in a "not saved" notice),
 # kwtsms.reason.* why SMS cannot go out yet or why a value was refused, kwtsms.test_sms.* the test SMS form.
 msgctxt "Languages::kwtsms.status.label"
@@ -1617,7 +1615,7 @@ msgctxt "Languages::kwtsms.settings.test_mode_label"
 msgid "Send as test messages"
 msgstr "Send as test messages"
 
-# 2026-11-12 06:58 +03: M3.17 (P3-74), task 596. Wording only: credits stay held until the merchant deletes the test message or kwtSMS purges it automatically once a month; no day or age named (owner ruling 2026-11-11).
+# M3.17. Wording only: credits stay held until the merchant deletes the test message or kwtSMS purges it automatically once a month; no day or age named.
 msgctxt "Languages::kwtsms.settings.test_mode_help"
 msgid "kwtSMS accepts test messages but doesn't deliver them. Each one holds credits in your kwtSMS queue until you delete it or it's purged automatically once a month."
 msgstr "kwtSMS accepts test messages but doesn't deliver them. Each one holds credits in your kwtSMS queue until you delete it or it's purged automatically once a month."
@@ -2006,17 +2004,17 @@ msgctxt "Languages::kwtsms.test_sms.balance_after"
 msgid "Balance after"
 msgstr "Balance after"
 
-# 2026-11-12 06:58 +03: M3.17 (P3-74), task 596. Wording only: credits stay held until the merchant deletes the test message or kwtSMS purges it automatically once a month; no day or age named (owner ruling 2026-11-11).
+# M3.17. Wording only: credits stay held until the merchant deletes the test message or kwtSMS purges it automatically once a month; no day or age named.
 msgctxt "Languages::kwtsms.test_sms.test_note"
 msgid "Accepted but not delivered. It holds credits until you delete it from your kwtSMS queue or it's purged automatically once a month."
 msgstr "Accepted but not delivered. It holds credits until you delete it from your kwtSMS queue or it's purged automatically once a month."
 
-# 2026-10-21 02:17 +03: Task 1.10, task 596. Placeholder of the empty, read-only password field of the connected view.
+# Placeholder of the empty, read-only password field of the connected view.
 msgctxt "Languages::kwtsms.settings.password_saved"
 msgid "Saved and hidden"
 msgstr "Saved and hidden"
 
-# 2026-10-21 03:19 +03: Task 1.10 fix round 1, task 596. The reason of a failed sync, the notice next to a refusal, the KWT-SMS
+# The reason of a failed sync, the notice next to a refusal, the KWT-SMS
 # acknowledgement when the sender is chosen with test mode off, SMS on but not ready, a key the store refused.
 msgctxt "Languages::kwtsms.settings.sync_failed_reason"
 msgid "The sync with kwtSMS failed. [reason] The add-on keeps its saved data and tries again later."
@@ -2042,7 +2040,7 @@ msgctxt "Languages::kwtsms.reason.not_stored"
 msgid "The store couldn't save it. Check the add-on log."
 msgstr "The store couldn't save it. Check the add-on log."
 
-# 2026-10-21 03:30 +03: Task 1.11, task 596. kwtsms.dash.* the Dashboard (PRD 6.9), kwtsms.nav.dashboard its navigation entry,
+# kwtsms.dash.* the Dashboard (PRD 6.9), kwtsms.nav.dashboard its navigation entry,
 # kwtsms.alert.cron_missing.* and kwtsms.alert.outbox_backlog.* the two new admin notices (PRD 6.13).
 msgctxt "Languages::kwtsms.nav.dashboard"
 msgid "Dashboard"
@@ -2112,7 +2110,7 @@ msgctxt "Languages::kwtsms.dash.sender_type.promotional"
 msgid "Promotional"
 msgstr "Promotional"
 
-# 2026-10-21 14:08 +03: singular and plural forms split by "|"; the number is shown in its own element before the text. Cleanup 2 item 4, task 596.
+# singular and plural forms split by "|"; the number is shown in its own element before the text. Cleanup 2 item 4.
 msgctxt "Languages::kwtsms.dash.balance.available"
 msgid "credit available|credits available"
 msgstr "credit available|credits available"
@@ -2121,7 +2119,7 @@ msgctxt "Languages::kwtsms.dash.balance.purchased"
 msgid "[count] purchased"
 msgstr "[count] purchased"
 
-# 2026-10-21 14:08 +03: singular and plural forms split by "|". Cleanup 2 item 4, task 596.
+# singular and plural forms split by "|". Cleanup 2 item 4.
 msgctxt "Languages::kwtsms.dash.balance.days"
 msgid "About [n] day left at your 30-day rate|About [n] days left at your 30-day rate"
 msgstr "About [n] day left at your 30-day rate|About [n] days left at your 30-day rate"
@@ -2338,14 +2336,14 @@ msgctxt "Languages::kwtsms.dash.test.text_disabled"
 msgid "SMS are off, so nothing is sent yet. Once you turn them on, they go to kwtSMS as tests and are never delivered."
 msgstr "SMS are off, so nothing is sent yet. Once you turn them on, they go to kwtSMS as tests and are never delivered."
 
-# 2026-10-21 14:08 +03: singular and plural forms split by "|" (core's plural langvar, __(key, [number, ...])); [credits] is the text of kwtsms.dash.credits_n. Cleanup 2 item 4, task 596.
-# 2026-11-12 06:58 +03: M3.17 (P3-74), task 596. Wording only: credits stay held until the merchant deletes the test message or kwtSMS purges it automatically once a month; no day or age named (owner ruling 2026-11-11).
+# singular and plural forms split by "|" (core's plural langvar, __(key, [number...])); [credits] is the text of kwtsms.dash.credits_n. Cleanup 2 item 4.
+# M3.17. Wording only: credits stay held until the merchant deletes the test message or kwtSMS purges it automatically once a month; no day or age named.
 msgctxt "Languages::kwtsms.dash.test.held"
 msgid "[n] test message since [date] may still hold about [credits] in your kwtSMS queue. Delete it at kwtsms.com > Account > Queue to get the credits back now. kwtSMS also purges test messages automatically once a month.|[n] test messages since [date] may still hold about [credits] in your kwtSMS queue. Delete them at kwtsms.com > Account > Queue to get the credits back now. kwtSMS also purges test messages automatically once a month."
 msgstr "[n] test message since [date] may still hold about [credits] in your kwtSMS queue. Delete it at kwtsms.com > Account > Queue to get the credits back now. kwtSMS also purges test messages automatically once a month.|[n] test messages since [date] may still hold about [credits] in your kwtSMS queue. Delete them at kwtsms.com > Account > Queue to get the credits back now. kwtSMS also purges test messages automatically once a month."
 
-# 2026-10-21 14:08 +03: a number of credits as text, "1 credit" or "3 credits" (core's plural langvar); used inside kwtsms.dash.test.held. Cleanup 2 item 4, task 596.
-# 2026-10-21 17:28 +03: plural forms (core plural langvar: two English forms, six Arabic forms 0|1|2|3-10|11-99|other; the first parameter is the number), final review M5 and cleanup 2 minors 4 and 5, task 596.
+# a number of credits as text, "1 credit" or "3 credits" (core's plural langvar); used inside kwtsms.dash.test.held. Cleanup 2 item 4.
+# plural forms (core plural langvar: two English forms, six Arabic forms 0|1|2|3-10|11-99|other; the first parameter is the number), final review M5 and cleanup 2 minors 4 and 5.
 msgctxt "Languages::kwtsms.dash.credits_n"
 msgid "[n] credit|[n] credits"
 msgstr "[n] credit|[n] credits"
@@ -2594,7 +2592,7 @@ msgctxt "Languages::kwtsms.dash.warn.balance_zero"
 msgid "Customer SMS have stopped. Your kwtSMS balance is zero."
 msgstr "Customer SMS have stopped. Your kwtSMS balance is zero."
 
-# 2026-10-21 14:08 +03: singular and plural forms split by "|". Cleanup 2 item 4, task 596.
+# singular and plural forms split by "|". Cleanup 2 item 4.
 msgctxt "Languages::kwtsms.dash.warn.low_balance"
 msgid "Your kwtSMS balance is under [n] credit. Recharge before customer SMS stop.|Your kwtSMS balance is under [n] credits. Recharge before customer SMS stop."
 msgstr "Your kwtSMS balance is under [n] credit. Recharge before customer SMS stop.|Your kwtSMS balance is under [n] credits. Recharge before customer SMS stop."
@@ -2611,7 +2609,7 @@ msgctxt "Languages::kwtsms.dash.warn.cron_missing.never"
 msgid "The cron has never run. Queued SMS and the daily sync wait for it. Add the crontab line from the kwtSMS settings."
 msgstr "The cron has never run. Queued SMS and the daily sync wait for it. Add the crontab line from the kwtSMS settings."
 
-# 2026-10-21 14:08 +03: singular and plural forms split by "|" ("1 SMS has waited", "3 SMS have waited"). Cleanup 2 item 4, task 596.
+# singular and plural forms split by "|" ("1 SMS has waited", "3 SMS have waited"). Cleanup 2 item 4.
 msgctxt "Languages::kwtsms.dash.warn.outbox_backlog"
 msgid "[n] SMS has waited in the outbox for more than 10 minutes. Check that the cron runs every minute.|[n] SMS have waited in the outbox for more than 10 minutes. Check that the cron runs every minute."
 msgstr "[n] SMS has waited in the outbox for more than 10 minutes. Check that the cron runs every minute.|[n] SMS have waited in the outbox for more than 10 minutes. Check that the cron runs every minute."
@@ -2636,7 +2634,7 @@ msgctxt "Languages::kwtsms.dash.action.sync"
 msgid "Sync now"
 msgstr "Sync now"
 
-# 2026-10-21 05:16 +03: Task 1.11 fix round 1, task 596 (ruling R36). "Mark as done" of the optional setup steps.
+# "Mark as done" of the optional setup steps.
 msgctxt "Languages::kwtsms.dash.mark.button"
 msgid "Mark as done"
 msgstr "Mark as done"
@@ -2661,12 +2659,12 @@ msgctxt "Languages::kwtsms.alert.outbox_backlog.title"
 msgid "SMS are waiting in the outbox"
 msgstr "SMS are waiting in the outbox"
 
-# 2026-10-21 17:28 +03: plural forms (core plural langvar: two English forms, six Arabic forms 0|1|2|3-10|11-99|other; the first parameter is the number), final review M5 and cleanup 2 minors 4 and 5, task 596.
+# plural forms (core plural langvar: two English forms, six Arabic forms 0|1|2|3-10|11-99|other; the first parameter is the number), final review M5 and cleanup 2 minors 4 and 5.
 msgctxt "Languages::kwtsms.alert.outbox_backlog.text"
 msgid "[count] SMS has waited in the outbox for more than 10 minutes. Check that the cron runs every minute and that your kwtSMS account works.|[count] SMS have waited in the outbox for more than 10 minutes. Check that the cron runs every minute and that your kwtSMS account works."
 msgstr "[count] SMS has waited in the outbox for more than 10 minutes. Check that the cron runs every minute and that your kwtSMS account works.|[count] SMS have waited in the outbox for more than 10 minutes. Check that the cron runs every minute and that your kwtSMS account works."
 
-# 2026-10-21 04:35 +03: Task 1.13, task 596. kwtsms.alerts.* the Admin SMS alerts page (PRD 6.6; kwtsms.alerts.reason.* why a
+# kwtsms.alerts.* the Admin SMS alerts page (PRD 6.6; kwtsms.alerts.reason.* why a
 # number was refused, kwtsms.alerts.verdict.* the kwtSMS /validate/ verdict), kwtsms.integrations.* the Integrations page
 # (PRD 6.7; phone readiness checks, Multi-Vendor settings, Clickatell warning, CAPTCHA recommendation), kwtsms.nav.integrations
 # and kwtsms.nav.admin_alerts the page navigation.
@@ -2962,8 +2960,8 @@ msgctxt "Languages::kwtsms.integrations.check.phone_required.no_field"
 msgid "The store has no phone profile field. Add one under Administration > Profile fields, then make it required at checkout."
 msgstr "The store has no phone profile field. Add one under Administration > Profile fields, then make it required at checkout."
 
-# 2026-10-21 07:04 +03: the readiness labels use the names core gives its own setting and options (title, bad,
-# mode.any_digits, mode.international_format), Tasks 1.13 and 1.15 fix round 1, task 596.
+# the readiness labels use the names core gives its own setting and options (title, bad,
+# mode.any_digits, mode.international_format), Tasks 1.13 and 1.15.
 msgctxt "Languages::kwtsms.integrations.check.validation_mode.title"
 msgid "Supported phone numbers"
 msgstr "Supported phone numbers"
@@ -2972,8 +2970,8 @@ msgctxt "Languages::kwtsms.integrations.check.validation_mode.ok"
 msgid "Customers pick their country, so every number arrives with its country code."
 msgstr "Customers pick their country, so every number arrives with its country code."
 
-# 2026-10-21 08:56 +03: the sentence read "Supported phone numbers is set to ...", which reads badly; it now reads "Supported phone
-# numbers: ..." (cleanup item 14, task 596). The Arabic text is unchanged; its msgid follows the English one.
+# the sentence read "Supported phone numbers is set to ...", which reads badly; it now reads "Supported phone
+# numbers: ...". The Arabic text is unchanged; its msgid follows the English one.
 msgctxt "Languages::kwtsms.integrations.check.validation_mode.bad"
 msgid "Supported phone numbers: \"[mode]\". Choose \"Phone number with country selection\" so numbers arrive with a country code."
 msgstr "Supported phone numbers: \"[mode]\". Choose \"Phone number with country selection\" so numbers arrive with a country code."
@@ -3130,7 +3128,7 @@ msgctxt "Languages::kwtsms.integrations.mve.vendor_triggered.help"
 msgid "A status already texted in the last 24 hours is never texted twice."
 msgstr "A status already texted in the last 24 hours is never texted twice."
 
-# 2026-10-22 22:28 +03: Task A8, task 596. Vendor SMS exists in 1.1: the Integrations note says where it is set up.
+# Vendor SMS exists in 1.1: the Integrations note says where it is set up.
 msgctxt "Languages::kwtsms.integrations.mve.vendor_sms"
 msgid "Vendor SMS: new orders and low stock go to a number you approve on the Vendor SMS page."
 msgstr "Vendor SMS: new orders and low stock go to a number you approve on the Vendor SMS page."
@@ -3203,8 +3201,8 @@ msgctxt "Languages::kwtsms.integrations.later.title"
 msgid "Other add-ons"
 msgstr "Other add-ons"
 
-# 2026-10-29 04:13 +03: Task M1.12, task 596. 1.2 ships phone rules and SMS codes; these add-ons come in 1.4.
-# 2026-11-17 07:29 +03: Task M3.13, task 596. 1.4.0 ships them: the rows are live (state, switches ON, SMS today), and
+# 1.2 ships phone rules and SMS codes; these add-ons come in 1.4.
+# 1.4.0 ships them: the rows are live (state, switches ON, SMS today), and
 # the old badge text kwtsms.integrations.later.installed is replaced by kwtsms.integrations.later.state.*.
 msgctxt "Languages::kwtsms.integrations.later.help"
 msgid "Add-ons with their own SMS events. Every switch starts OFF. Turn on the ones you want on the Templates page."
@@ -3230,7 +3228,7 @@ msgctxt "Languages::kwtsms.integrations.later.vendor_communication"
 msgid "Vendor communication"
 msgstr "Vendor communication"
 
-# 2026-10-21 04:43 +03: Task 1.15, task 596. kwtsms.help.* the Help page (PRD 6.10, English and Arabic): overview, kwtSMS account and Sender ID,
+# kwtsms.help.* the Help page (PRD 6.10, English and Arabic): overview, kwtSMS account and Sender ID,
 # setup, go-live checklist, switches, placeholders, costs, cron (PRD 6.11), test mode, IP lockdown, "message not received",
 # support, links; kwtsms.nav.help its navigation entry.
 msgctxt "Languages::kwtsms.nav.help"
@@ -3277,7 +3275,7 @@ msgctxt "Languages::kwtsms.help.overview.li4"
 msgid "A dashboard, a log of every message, and a list of administrator numbers for order alerts."
 msgstr "A dashboard, a log of every message, and a list of administrator numbers for order alerts."
 
-# 2026-10-22 22:46 +03: Task A8, task 596. Vendor SMS exists in 1.1 (Multi-Vendor), on a number the administrator approves.
+# Vendor SMS exists in 1.1 (Multi-Vendor), on a number the administrator approves.
 msgctxt "Languages::kwtsms.help.overview.p2"
 msgid "kwtSMS sends one-way messages, so customers can't reply. In Multi-Vendor, vendors get SMS too, on a number you approve on the Vendor SMS page."
 msgstr "kwtSMS sends one-way messages, so customers can't reply. In Multi-Vendor, vendors get SMS too, on a number you approve on the Vendor SMS page."
@@ -3394,7 +3392,7 @@ msgctxt "Languages::kwtsms.help.golive.g4"
 msgid "A pilot run with your own numbers worked. Pilot mode sends real SMS only to the administrator numbers and logs the rest."
 msgstr "A pilot run with your own numbers worked. Pilot mode sends real SMS only to the administrator numbers and logs the rest."
 
-# 2026-11-12 06:58 +03: M3.17 (P3-74), task 596. Wording only: credits stay held until the merchant deletes the test message or kwtSMS purges it automatically once a month; no day or age named (owner ruling 2026-11-11).
+# M3.17. Wording only: credits stay held until the merchant deletes the test message or kwtSMS purges it automatically once a month; no day or age named.
 msgctxt "Languages::kwtsms.help.golive.g5"
 msgid "Test mode is off. The test messages that held credits are deleted from your kwtSMS queue, or purged automatically once a month."
 msgstr "Test mode is off. The test messages that held credits are deleted from your kwtSMS queue, or purged automatically once a month."
@@ -3599,7 +3597,7 @@ msgctxt "Languages::kwtsms.help.test.p1"
 msgid "Test mode is on after install. Every message then goes to kwtSMS as a test: kwtSMS accepts it and never delivers it."
 msgstr "Test mode is on after install. Every message then goes to kwtSMS as a test: kwtSMS accepts it and never delivers it."
 
-# 2026-11-12 06:58 +03: M3.17 (P3-74), task 596. Wording only: credits stay held until the merchant deletes the test message or kwtSMS purges it automatically once a month; no day or age named (owner ruling 2026-11-11).
+# M3.17. Wording only: credits stay held until the merchant deletes the test message or kwtSMS purges it automatically once a month; no day or age named.
 msgctxt "Languages::kwtsms.help.test.p2"
 msgid "Each test message still holds credits in your kwtSMS queue until you delete it or it's purged automatically once a month. Delete them at kwtsms.com > Account > Queue to get the credits back now. The Dashboard shows how many credits are held."
 msgstr "Each test message still holds credits in your kwtSMS queue until you delete it or it's purged automatically once a month. Delete them at kwtsms.com > Account > Queue to get the credits back now. The Dashboard shows how many credits are held."
@@ -3716,7 +3714,7 @@ msgctxt "Languages::kwtsms.help.links.api_pdf"
 msgid "API documentation (PDF)"
 msgstr "API documentation (PDF)"
 
-# 2026-10-21 06:03 +03: Task 1.14, task 596. kwtsms.nav.logs the page navigation, kwtsms.logs.* the Logs page (PRD 6.8: tabs, filters,
+# kwtsms.nav.logs the page navigation, kwtsms.logs.* the Logs page (PRD 6.8: tabs, filters,
 # canonical outcome labels kwtsms.logs.outcome.<code> with "Accepted by kwtSMS", the detail view, Resend, Clear, CSV
 # export, the support text whose labels are always shown in English), kwtsms.order_tab.* the SMS tab of the admin order
 # page, kwtsms.gdpr.failed the notice when the GDPR anonymization of the SMS rows fails.
@@ -3856,7 +3854,7 @@ msgctxt "Languages::kwtsms.logs.outcome.no_template"
 msgid "No template"
 msgstr "No template"
 
-# 2026-10-21 12:57 +03: kwtsms.logs.reason.<reason>, the attempt reasons shown in plain language (Admin\LogsPage::LABELLED_REASONS), review M2, task 596.
+# kwtsms.logs.reason.<reason>, the attempt reasons shown in plain language (Admin\LogsPage::LABELLED_REASONS).
 msgctxt "Languages::kwtsms.logs.reason.cap_reserved"
 msgid "Held under the sending limits; this send did not finish."
 msgstr "Held under the sending limits; this send did not finish."
@@ -3865,27 +3863,27 @@ msgctxt "Languages::kwtsms.logs.reason.cap_unavailable"
 msgid "The sending limits could not be checked; the SMS waits in the queue and is tried again."
 msgstr "The sending limits could not be checked; the SMS waits in the queue and is tried again."
 
-# 2026-10-21 14:11 +03: kwtsms.logs.reason.<reason> for the reasons of Admin\LogsPage::LABELLED_REASONS added by cleanup 2 item 5, task 596.
+# kwtsms.logs.reason.<reason> for the reasons of Admin\LogsPage::LABELLED_REASONS added by cleanup 2 item 5.
 msgctxt "Languages::kwtsms.logs.reason.gateway_unreachable"
 msgid "kwtSMS could not be reached; the SMS waits in the queue and is tried again."
 msgstr "kwtSMS could not be reached; the SMS waits in the queue and is tried again."
 
-# 2026-10-21 14:11 +03: see kwtsms.logs.reason.gateway_unreachable.
+# see kwtsms.logs.reason.gateway_unreachable.
 msgctxt "Languages::kwtsms.logs.reason.suspended"
 msgid "Sending is paused because of a problem with the kwtSMS account; the SMS waits in the queue."
 msgstr "Sending is paused because of a problem with the kwtSMS account; the SMS waits in the queue."
 
-# 2026-10-21 14:11 +03: see kwtsms.logs.reason.gateway_unreachable.
+# see kwtsms.logs.reason.gateway_unreachable.
 msgctxt "Languages::kwtsms.logs.reason.quiet_hours"
 msgid "Held for quiet hours; the SMS is sent when they end."
 msgstr "Held for quiet hours; the SMS is sent when they end."
 
-# 2026-10-21 14:11 +03: see kwtsms.logs.reason.gateway_unreachable.
+# see kwtsms.logs.reason.gateway_unreachable.
 msgctxt "Languages::kwtsms.logs.reason.request_overflow"
 msgid "This request needed more kwtSMS calls than one request may make; the rest waits in the queue."
 msgstr "This request needed more kwtSMS calls than one request may make; the rest waits in the queue."
 
-# 2026-10-21 14:11 +03: see kwtsms.logs.reason.gateway_unreachable.
+# see kwtsms.logs.reason.gateway_unreachable.
 msgctxt "Languages::kwtsms.logs.reason.outbox_unavailable"
 msgid "The SMS could not be queued (database error). Check the debug log."
 msgstr "The SMS could not be queued (database error). Check the debug log."
@@ -4026,7 +4024,7 @@ msgctxt "Languages::kwtsms.logs.notice.deep"
 msgid "Only the first [rows] rows can be paged. Narrow the filter or the date range to see the rest."
 msgstr "Only the first [rows] rows can be paged. Narrow the filter or the date range to see the rest."
 
-# 2026-10-21 17:28 +03: plural forms (core plural langvar: two English forms, six Arabic forms 0|1|2|3-10|11-99|other; the first parameter is the number), final review M5 and cleanup 2 minors 4 and 5, task 596.
+# plural forms (core plural langvar: two English forms, six Arabic forms 0|1|2|3-10|11-99|other; the first parameter is the number), final review M5 and cleanup 2 minors 4 and 5.
 msgctxt "Languages::kwtsms.logs.count"
 msgid "[count] row|[count] rows"
 msgstr "[count] row|[count] rows"
@@ -4183,7 +4181,7 @@ msgctxt "Languages::kwtsms.logs.clear.help"
 msgid "You see how many rows go before anything is deleted. Every clear is recorded in the Debug log."
 msgstr "You see how many rows go before anything is deleted. Every clear is recorded in the Debug log."
 
-# 2026-10-21 17:28 +03: plural forms (core plural langvar: two English forms, six Arabic forms 0|1|2|3-10|11-99|other; the first parameter is the number), final review M5 and cleanup 2 minors 4 and 5, task 596.
+# plural forms (core plural langvar: two English forms, six Arabic forms 0|1|2|3-10|11-99|other; the first parameter is the number), final review M5 and cleanup 2 minors 4 and 5.
 msgctxt "Languages::kwtsms.logs.clear.confirm_title"
 msgid "Delete [count] row?|Delete [count] rows?"
 msgstr "Delete [count] row?|Delete [count] rows?"
@@ -4208,7 +4206,7 @@ msgctxt "Languages::kwtsms.logs.clear.audit_kept"
 msgid "The records of earlier clears stay."
 msgstr "The records of earlier clears stay."
 
-# 2026-10-21 17:28 +03: plural forms (core plural langvar: two English forms, six Arabic forms 0|1|2|3-10|11-99|other; the first parameter is the number), final review M5 and cleanup 2 minors 4 and 5, task 596.
+# plural forms (core plural langvar: two English forms, six Arabic forms 0|1|2|3-10|11-99|other; the first parameter is the number), final review M5 and cleanup 2 minors 4 and 5.
 msgctxt "Languages::kwtsms.logs.clear.submit"
 msgid "Delete [count] row|Delete [count] rows"
 msgstr "Delete [count] row|Delete [count] rows"
@@ -4225,7 +4223,7 @@ msgctxt "Languages::kwtsms.logs.clear.back"
 msgid "Back to the log"
 msgstr "Back to the log"
 
-# 2026-10-21 17:28 +03: plural forms (core plural langvar: two English forms, six Arabic forms 0|1|2|3-10|11-99|other; the first parameter is the number), final review M5 and cleanup 2 minors 4 and 5, task 596.
+# plural forms (core plural langvar: two English forms, six Arabic forms 0|1|2|3-10|11-99|other; the first parameter is the number), final review M5 and cleanup 2 minors 4 and 5.
 msgctxt "Languages::kwtsms.logs.clear.done"
 msgid "Deleted [count] row from the [log] log.|Deleted [count] rows from the [log] log."
 msgstr "Deleted [count] row from the [log] log.|Deleted [count] rows from the [log] log."
@@ -4302,38 +4300,38 @@ msgctxt "Languages::kwtsms.logs.batch"
 msgid "part [no] of [total]"
 msgstr "part [no] of [total]"
 
-# 2026-10-21 14:12 +03: the Pages line of a message in words, "1 page, GSM (English)" (Admin\LogsPage::pagesText), cleanup 2 item 6, task 596. Singular and plural forms split by "|".
-# 2026-10-21 17:28 +03: plural forms (core plural langvar: two English forms, six Arabic forms 0|1|2|3-10|11-99|other; the first parameter is the number), final review M5 and cleanup 2 minors 4 and 5, task 596.
+# the Pages line of a message in words, "1 page, GSM (English)" (Admin\LogsPage::pagesText), cleanup 2 item 6. Singular and plural forms split by "|".
+# plural forms (core plural langvar: two English forms, six Arabic forms 0|1|2|3-10|11-99|other; the first parameter is the number), final review M5 and cleanup 2 minors 4 and 5.
 msgctxt "Languages::kwtsms.logs.pages_n"
 msgid "[n] page|[n] pages"
 msgstr "[n] page|[n] pages"
 
-# 2026-10-21 14:12 +03: [pages] is kwtsms.logs.pages_n, [encoding] one of kwtsms.logs.enc.*.
+# [pages] is kwtsms.logs.pages_n, [encoding] one of kwtsms.logs.enc.*.
 msgctxt "Languages::kwtsms.logs.pages_line"
 msgid "[pages], [encoding]"
 msgstr "[pages], [encoding]"
 
-# 2026-10-21 14:12 +03: as kwtsms.logs.pages_line, with the language of the message ([language], kwtsms.logs.lang.*).
+# as kwtsms.logs.pages_line, with the language of the message ([language], kwtsms.logs.lang.*).
 msgctxt "Languages::kwtsms.logs.pages_line_lang"
 msgid "[pages], [encoding] ([language])"
 msgstr "[pages], [encoding] ([language])"
 
-# 2026-10-21 14:12 +03: the two SMS encodings, 160 and 70 characters a page.
+# the two SMS encodings, 160 and 70 characters a page.
 msgctxt "Languages::kwtsms.logs.enc.gsm"
 msgid "GSM"
 msgstr "GSM"
 
-# 2026-10-21 14:12 +03: see kwtsms.logs.enc.gsm.
+# see kwtsms.logs.enc.gsm.
 msgctxt "Languages::kwtsms.logs.enc.unicode"
 msgid "Unicode"
 msgstr "Unicode"
 
-# 2026-10-21 14:12 +03: the names of the two languages the templates ship in, as the logs name a message language.
+# the names of the two languages the templates ship in, as the logs name a message language.
 msgctxt "Languages::kwtsms.logs.lang.en"
 msgid "English"
 msgstr "English"
 
-# 2026-10-21 14:12 +03: see kwtsms.logs.lang.en.
+# see kwtsms.logs.lang.en.
 msgctxt "Languages::kwtsms.logs.lang.ar"
 msgid "Arabic"
 msgstr "Arabic"
@@ -4558,7 +4556,7 @@ msgctxt "Languages::kwtsms.gdpr.failed"
 msgid "The customer's SMS logs couldn't be anonymized. Check the PHP error log and try again."
 msgstr "The customer's SMS logs couldn't be anonymized. Check the PHP error log and try again."
 
-# 2026-10-21 08:34 +03: Task 1.14 fix round 2, task 596. gdpr_kwtsms the header of the SMS section in core's GDPR
+# gdpr_kwtsms the header of the SMS section in core's GDPR
 # personal-data view (core asks for gdpr_<schema key>), kwtsms.gdpr.collect_failed the line that section and the XML
 # export show when the customer's SMS rows could not be read.
 msgctxt "Languages::gdpr_kwtsms"
@@ -4569,7 +4567,7 @@ msgctxt "Languages::kwtsms.gdpr.collect_failed"
 msgid "SMS data couldn't be read. See the kwtSMS Debug log."
 msgstr "SMS data couldn't be read. See the kwtSMS Debug log."
 
-# 2026-10-21 07:04 +03: Tasks 1.13 and 1.15 fix round 1, task 596. kwtsms.alerts.warn.* the W notices of the kwtSMS verdict
+# Tasks 1.13 and 1.15. kwtsms.alerts.warn.* the W notices of the kwtSMS verdict
 # (shown with the badge, also when kwtSMS can't be reached), kwtsms.alerts.refused_check and kwtsms.alerts.reason.limit_check
 # the wording of a check (it saves nothing, so it never says "not saved"), kwtsms.integrations.open.checkout_fields_note the
 # note next to the Open checkout fields button.
@@ -4597,13 +4595,13 @@ msgctxt "Languages::kwtsms.integrations.open.checkout_fields_note"
 msgid "Opens the storefront block manager in edit mode."
 msgstr "Opens the storefront block manager in edit mode."
 
-# 2026-10-21 16:56 +03: final review I2 (ruling R52), task 596. kwtsms.help.cron.host_p1 says when order SMS go out on a host
+# kwtsms.help.cron.host_p1 says when order SMS go out on a host
 # without PHP-FPM or LiteSpeed (the cron sends them while it runs, else they are sent during the checkout).
 msgctxt "Languages::kwtsms.help.cron.host_p1"
 msgid "On PHP-FPM and LiteSpeed servers, order SMS go out right after the shopper's page is sent. On other servers (for example Apache with mod_php), order SMS wait in the queue for the cron while it runs every minute, so the checkout never waits for kwtSMS. If the cron does not run, they are sent during the checkout, which makes it slower."
 msgstr "On PHP-FPM and LiteSpeed servers, order SMS go out right after the shopper's page is sent. On other servers (for example Apache with mod_php), order SMS wait in the queue for the cron while it runs every minute, so the checkout never waits for kwtSMS. If the cron does not run, they are sent during the checkout, which makes it slower."
 
-# 2026-10-21 16:58 +03: final review M1, task 596. kwtsms.logs.resend.in_progress the refusal of a second resend of the same
+# kwtsms.logs.resend.in_progress the refusal of a second resend of the same
 # attempt within 60 s; kwtsms.logs.resend.confirm and kwtsms.logs.resend.confirm_unknown the confirmation of the Resend button (the
 # second for an attempt whose outcome is unknown).
 msgctxt "Languages::kwtsms.logs.resend.in_progress"
@@ -4618,13 +4616,13 @@ msgctxt "Languages::kwtsms.logs.resend.confirm_unknown"
 msgid "The store got no answer for this SMS, so kwtSMS may already have it. Check the kwtSMS message archive first. Send it again anyway?"
 msgstr "The store got no answer for this SMS, so kwtSMS may already have it. Check the kwtSMS message archive first. Send it again anyway?"
 
-# 2026-10-21 17:04 +03: final review M2, task 596. kwtsms.scope.select_all_stores the notice shown when a kwtSMS page is opened
+# kwtsms.scope.select_all_stores the notice shown when a kwtSMS page is opened
 # with a storefront or vendor selected (the page then opens in All stores).
 msgctxt "Languages::kwtsms.scope.select_all_stores"
 msgid "Select All stores to manage kwtSMS. The store selector was set to All stores."
 msgstr "Select All stores to manage kwtSMS. The store selector was set to All stores."
 
-# 2026-10-21 17:25 +03: final review M4, task 596. kwtsms.help.costs.limits_clear (Help) and kwtsms.logs.clear.caps_reset (the
+# kwtsms.help.costs.limits_clear (Help) and kwtsms.logs.clear.caps_reset (the
 # Clear confirmation of the Attempts log): the per-number and daily store limits count the attempt rows, so clearing them resets the limits.
 msgctxt "Languages::kwtsms.help.costs.limits_clear"
 msgid "The per-number and daily sending limits count the SMS in the Attempts log. Clearing the Attempts log on the Logs page also resets these limits for the SMS it deletes."
@@ -4634,13 +4632,13 @@ msgctxt "Languages::kwtsms.logs.clear.caps_reset"
 msgid "Clearing the Attempts log also resets the sending limits counted from it: the per-number and daily limits no longer count the deleted SMS."
 msgstr "Clearing the Attempts log also resets the sending limits counted from it: the per-number and daily limits no longer count the deleted SMS."
 
-# 2026-10-21 17:29 +03: final review M5 (cleanup 2 review minor 2), task 596. kwtsms.logs.reason_id the label before the stored reason id that the
+# kwtsms.logs.reason_id the label before the stored reason id that the
 # attempt detail shows for support after the plain-language reason.
 msgctxt "Languages::kwtsms.logs.reason_id"
 msgid "Reason id for support"
 msgstr "Reason id for support"
 
-# 2026-10-22 14:53 +03: Task A2, task 596. kwtsms.alert.storefront_sender_invalid.*, the admin notice when a storefront Sender ID is not usable.
+# kwtsms.alert.storefront_sender_invalid.*, the admin notice when a storefront Sender ID is not usable.
 msgctxt "Languages::kwtsms.alert.storefront_sender_invalid.title"
 msgid "A storefront Sender ID is not usable"
 msgstr "A storefront Sender ID is not usable"
@@ -4649,12 +4647,12 @@ msgctxt "Languages::kwtsms.alert.storefront_sender_invalid.text"
 msgid "The Sender ID [sender] of storefront [storefront] is no longer on your kwtSMS account or was banned, so that storefront sends under the main Sender ID. Pick another Sender ID for it in the kwtSMS settings."
 msgstr "The Sender ID [sender] of storefront [storefront] is no longer on your kwtSMS account or was banned, so that storefront sends under the main Sender ID. Pick another Sender ID for it in the kwtSMS settings."
 
-# 2026-10-22 14:53 +03: Task A2, task 596. kwtsms.logs.reason.storefront_switch, the plain-language attempt reason (Admin\LogsPage::LABELLED_REASONS).
+# kwtsms.logs.reason.storefront_switch, the plain-language attempt reason (Admin\LogsPage::LABELLED_REASONS).
 msgctxt "Languages::kwtsms.logs.reason.storefront_switch"
 msgid "This storefront has turned this SMS off."
 msgstr "This storefront has turned this SMS off."
 
-# 2026-10-22 16:16 +03: Task A3, task 596. The per-storefront selector and switches on the Templates page and the Sender ID per storefront on
+# The per-storefront selector and switches on the Templates page and the Sender ID per storefront on
 # the Settings page.
 msgctxt "Languages::kwtsms.templates.storefront_label"
 msgid "Storefront"
@@ -4776,7 +4774,7 @@ msgctxt "Languages::kwtsms.settings.sf_sender_bad_storefront"
 msgid "A storefront that is not in this store was ignored."
 msgstr "A storefront that is not in this store was ignored."
 
-# 2026-10-22 17:13 +03: Task A4, task 596. Attempt reasons of the vendor receiver and of a missing declared data class (Admin\LogsPage::LABELLED_REASONS) and the
+# Attempt reasons of the vendor receiver and of a missing declared data class (Admin\LogsPage::LABELLED_REASONS) and the
 # shared Templates heading of declared events.
 msgctxt "Languages::kwtsms.logs.reason.vendor_not_approved"
 msgid "The vendor has no approved SMS number."
@@ -4790,7 +4788,7 @@ msgctxt "Languages::kwtsms.templates.group_events"
 msgid "Other events"
 msgstr "Other events"
 
-# 2026-10-22 18:00 +03: Templates page names of the two shipped core events, Task A5, task 596.
+# Templates page names of the two shipped core events.
 msgctxt "Languages::kwtsms.templates.event.order.updated"
 msgid "Order updated"
 msgstr "Order updated"
@@ -4799,12 +4797,12 @@ msgctxt "Languages::kwtsms.templates.event.order.shipment_updated"
 msgid "Shipment created"
 msgstr "Shipment created"
 
-# 2026-10-22 18:08 +03: heading of the Templates rows of order.updated and order.shipment_updated, Task A5, task 596.
+# heading of the Templates rows of order.updated and order.shipment_updated.
 msgctxt "Languages::kwtsms.templates.group_order_updates"
 msgid "Order updates"
 msgstr "Order updates"
 
-# 2026-10-22 19:09 +03: Templates page names and heading of the profile events, and the attempt reason of a throttled recovery SMS, Task A6, task 596.
+# Templates page names and heading of the profile events, and the attempt reason of a throttled recovery SMS.
 msgctxt "Languages::kwtsms.templates.group_profile"
 msgid "Accounts"
 msgstr "Accounts"
@@ -4825,8 +4823,7 @@ msgctxt "Languages::kwtsms.logs.reason.recover_throttled"
 msgid "A reset link SMS was already sent to this account in the last 10 minutes."
 msgstr "A reset link SMS was already sent to this account in the last 10 minutes."
 
-# 2026-10-22 20:28 +03: Task A6 fix round 1 (P2-R12, P2-R13), task 596.
-# 2026-11-17 07:29 +03: Task M3.13, task 596. Call requests and discussion posts use this reason too, not only registration.
+# Call requests and discussion posts use this reason too, not only registration.
 msgctxt "Languages::kwtsms.logs.reason.antibot_required"
 msgid "Skipped: the CAPTCHA for this form is off."
 msgstr "Skipped: the CAPTCHA for this form is off."
@@ -4855,7 +4852,7 @@ msgctxt "Languages::kwtsms.help.switches.p3"
 msgid "The welcome SMS and the administrator registration alert are sent only while CAPTCHA for registration is turned on (Settings > Security), so bots cannot spend your credits."
 msgstr "The welcome SMS and the administrator registration alert are sent only while CAPTCHA for registration is turned on (Settings > Security), so bots cannot spend your credits."
 
-# 2026-10-22 21:29 +03: low-stock SMS (kwtsms.low_stock): default texts, event name, Templates heading, placeholder names and the window reason, Task A7 (SafatMall F5 part), task 596.
+# low-stock SMS (kwtsms.low_stock): default texts, event name, Templates heading, placeholder names and the window reason.
 msgctxt "Languages::kwtsms.tpl.kwtsms.low_stock.A"
 msgid "{store_name}: Low stock {product_code}: {stock_amount} left. {more_count}"
 msgstr "{store_name}: Low stock {product_code}: {stock_amount} left. {more_count}"
@@ -4897,7 +4894,7 @@ msgid "This product already triggered a low-stock SMS in the last 24 hours."
 msgstr "This product already triggered a low-stock SMS in the last 24 hours."
 
 
-# 2026-10-22 22:28 +03: Task A8, task 596. Vendor SMS (SafatMall F4): the Vendor SMS page, the vendor new-order default text, the
+# Vendor SMS: the Vendor SMS page, the vendor new-order default text, the
 # Vendor label of the Templates page, the vendor_quota reason.
 msgctxt "Languages::kwtsms.tpl.kwtsms.order_placed.V"
 msgid "{store_name}: New order {order_id}, {order_total} {currency}."
@@ -5112,18 +5109,18 @@ msgid "Open Vendor SMS"
 msgstr "Open Vendor SMS"
 
 
-# 2026-10-22 23:56 +03: Task A8 fix round 1 (M8), task 596. Vendor approval and status.
+# Vendor approval and status.
 msgctxt "Languages::kwtsms.help.overview.p3"
 msgid "A vendor that leaves the Active status (suspended or awaiting premoderation) loses its phone approval and must be approved again once it is active."
 msgstr "A vendor that leaves the Active status (suspended or awaiting premoderation) loses its phone approval and must be approved again once it is active."
 
-# 2026-10-23 00:14 +03: low kwtSMS balance SMS to staff (kwtsms.low_balance): default text, event name, group heading, placeholder names, Task A9, task 596.
+# low kwtSMS balance SMS to staff (kwtsms.low_balance): default text, event name, group heading, placeholder names.
 msgctxt "Languages::kwtsms.tpl.kwtsms.low_balance.A"
 msgid "{store_name}: kwtSMS balance is low, {balance} credits left (alert level {threshold}). Please top up."
 msgstr "{store_name}: kwtSMS balance is low, {balance} credits left (alert level {threshold}). Please top up."
 
-# 2026-11-06 22:11 +03: Task M2.11, task 596. Default text of the send failure alert SMS (staff). Its place follows the order of Defaults::events().
-# 2026-11-07 02:46 +03: Task M2.7 (M2.11 review minor), task 596. {minutes} became {window_minutes}.
+# Default text of the send failure alert SMS (staff). Its place follows the order of Defaults::events().
+# {minutes} became {window_minutes}.
 msgctxt "Languages::kwtsms.tpl.kwtsms.send_fail_spike.A"
 msgid "{store_name}: {count} SMS sends failed in the last {window_minutes} minutes. Check the kwtSMS logs and account."
 msgstr "{store_name}: {count} SMS sends failed in the last {window_minutes} minutes. Check the kwtSMS logs and account."
@@ -5148,7 +5145,7 @@ msgctxt "Languages::kwtsms.templates.ph_threshold"
 msgid "Alert level"
 msgstr "Alert level"
 
-# 2026-10-23 00:56 +03: Task A10 (SafatMall F6), task 596. The storefront opt-out box (registration and profile) and its Logs reason.
+# The storefront opt-out box (registration and profile) and its Logs reason.
 msgctxt "Languages::kwtsms.profile.order_sms_label"
 msgid "Send me SMS about my order status"
 msgstr "Send me SMS about my order status"
@@ -5161,7 +5158,6 @@ msgctxt "Languages::kwtsms.logs.reason.customer_opt_out"
 msgid "The customer turned off order status SMS in their profile."
 msgstr "The customer turned off order status SMS in their profile."
 
-# 2026-10-23 02:18 +03: Task A11 (manual SMS from the admin order page), task 596.
 msgctxt "Languages::kwtsms.order_sms.button"
 msgid "Send SMS"
 msgstr "Send SMS"
@@ -5222,7 +5218,7 @@ msgctxt "Languages::kwtsms.order_sms.err.phone_required"
 msgid "Enter a phone number."
 msgstr "Enter a phone number."
 
-# 2026-10-23 06:06 +03: Cleanup CA1-10 (A11 minor 2), task 596: names what the server accepts.
+# Cleanup CA1-10: names what the server accepts.
 msgctxt "Languages::kwtsms.order_sms.err.phone_invalid"
 msgid "Enter one phone number. Use digits, spaces, and the characters + ( ) - . only."
 msgstr "Enter one phone number. Use digits, spaces, and the characters + ( ) - . only."
@@ -5243,7 +5239,7 @@ msgctxt "Languages::kwtsms.dash.event.manual_order_sms"
 msgid "Manual SMS (order)"
 msgstr "Manual SMS (order)"
 
-# 2026-10-23 03:31 +03: Task A12 item 1 (R53), task 596. kwtsms.alert.outbox_expired_unsent.*, an order SMS expired in the outbox without one attempt.
+# kwtsms.alert.outbox_expired_unsent.*, an order SMS expired in the outbox without one attempt.
 msgctxt "Languages::kwtsms.alert.outbox_expired_unsent.title"
 msgid "An SMS expired without being sent"
 msgstr "An SMS expired without being sent"
@@ -5252,7 +5248,6 @@ msgctxt "Languages::kwtsms.alert.outbox_expired_unsent.text"
 msgid "An SMS waited in the queue until it expired, before any attempt to send it, because nothing took it from the queue. Check that the kwtSMS cron job runs every minute: the Dashboard shows the last run."
 msgstr "An SMS waited in the queue until it expired, before any attempt to send it, because nothing took it from the queue. Check that the kwtSMS cron job runs every minute: the Dashboard shows the last run."
 
-# 2026-10-23 04:22 +03: Task A13 (Integrations areas, Help sections, Dashboard vendor step), task 596.
 msgctxt "Languages::kwtsms.integrations.area.title"
 msgid "What sends SMS"
 msgstr "What sends SMS"
@@ -5405,7 +5400,7 @@ msgctxt "Languages::kwtsms.help.recovery.p3"
 msgid "One recovery SMS goes to an account every 10 minutes. Repeated requests inside that time are skipped and logged. The Arabic text can take up to 3 pages."
 msgstr "One recovery SMS goes to an account every 10 minutes. Repeated requests inside that time are skipped and logged. The Arabic text can take up to 3 pages."
 
-# 2026-11-05 20:43 +03: M2.3-fix item 4 (security review Minor), task 596. Help: recovery by code for a two-step customer.
+# M2.3-fix item 4. Help: recovery by code for a two-step customer.
 msgctxt "Languages::kwtsms.help.recovery.p4"
 msgid "Recovery by an SMS code and two-step sign-in: when the customer's two-step number is the number they recovered with, the code counts as the second step. With a different two-step number the recovery key is used up and the customer lands on the code page for that number, with no way back to the key. They sign in with the password and a code sent to the two-step number instead. A third-party two-step add-on is not consulted."
 msgstr "Recovery by an SMS code and two-step sign-in: when the customer's two-step number is the number they recovered with, the code counts as the second step. With a different two-step number the recovery key is used up and the customer lands on the code page for that number, with no way back to the key. They sign in with the password and a code sent to the two-step number instead. A third-party two-step add-on is not consulted."
@@ -5426,7 +5421,7 @@ msgctxt "Languages::kwtsms.help.switches.p4"
 msgid "Other events you can switch on: order updated, shipment created, welcome SMS, administrator registration alert, low stock, and low kwtSMS balance. All start off."
 msgstr "Other events you can switch on: order updated, shipment created, welcome SMS, administrator registration alert, low stock, and low kwtSMS balance. All start off."
 
-# 2026-10-24 23:02 +03: Task M1.7b fix round 1 (ruling P3-R9), task 596. One Help line about the Turnstile login rule.
+# One Help line about the Turnstile login rule.
 msgctxt "Languages::kwtsms.help.switches.p5"
 msgid "While Cloudflare Turnstile is on, a sign-in without a valid Turnstile token is refused, even when a script leaves out the redirect address. With Turnstile off, the store's core sign-in rules apply."
 msgstr "While Cloudflare Turnstile is on, a sign-in without a valid Turnstile token is refused, even when a script leaves out the redirect address. With Turnstile off, the store's core sign-in rules apply."
@@ -5451,7 +5446,7 @@ msgctxt "Languages::kwtsms.integrations.area.vendors.plans"
 msgid "Vendor plans can set their own quota, which replaces this number for vendors on those plans."
 msgstr "Vendor plans can set their own quota, which replaces this number for vendors on those plans."
 
-# 2026-10-23 15:15 +03: Task M1.1a, task 596. The "Phone and codes" section of Settings (shell; the fields arrive with the
+# The "Phone and codes" section of Settings (shell; the fields arrive with the
 # tasks of Milestone 1).
 msgctxt "Languages::kwtsms.settings.codes_title"
 msgid "Phone and codes"
@@ -5473,7 +5468,7 @@ msgctxt "Languages::kwtsms.settings.field.turnstile_secret"
 msgid "Turnstile secret key"
 msgstr "Turnstile secret key"
 
-# 2026-10-23 19:57 +03: Task M1.2 (P3-6, P3-7, P3-26), task 596. Fields of the "Phone and codes" section (per-IP limits,
+# Fields of the "Phone and codes" section (per-IP limits,
 # store hourly cap, trusted proxies) and the texts of the hourly cap (outcome, Logs column, alert).
 msgctxt "Languages::kwtsms.settings.field.cap_ip_hour"
 msgid "Code requests per IP address and hour"
@@ -5487,7 +5482,7 @@ msgctxt "Languages::kwtsms.settings.field.cap_store_hour"
 msgid "Store SMS per hour (0 = off)"
 msgstr "Store SMS per hour (0 = off)"
 
-# 2026-10-29 20:08 +03: Task 596 (branch review I2, ruling P3-R15). Label of the code SMS daily cap.
+# Label of the code SMS daily cap.
 msgctxt "Languages::kwtsms.settings.field.cap_code_day"
 msgid "Code SMS per day"
 msgstr "Code SMS per day"
@@ -5504,8 +5499,8 @@ msgctxt "Languages::kwtsms.settings.cap_store_hour_help"
 msgid "Most SMS the store sends in one clock hour, codes included. Above it, sending stops until the next hour and you get an alert. 0 turns the cap off."
 msgstr "Most SMS the store sends in one clock hour, codes included. Above it, sending stops until the next hour and you get an alert. 0 turns the cap off."
 
-# 2026-10-29 20:08 +03: Task 596 (branch review I2, ruling P3-R15). Help of the code SMS daily cap.
-# 2026-11-04 12:34 +03: Task RC2 item 1, task 596. The code cap counts only the code SMS this add-on sends.
+# Help of the code SMS daily cap.
+# The code cap counts only the code SMS this add-on sends.
 msgctxt "Languages::kwtsms.settings.cap_code_day_help"
 msgid "Most code SMS this add-on sends (verification codes, phone-change codes and notices) per day, counted from midnight. Codes that other add-ons send through the SMS interface are not counted. Above it, new codes are refused until tomorrow and you get an alert. Order SMS keep their own limit, so a flood of code requests cannot use it up. Default 300."
 msgstr "Most code SMS this add-on sends (verification codes, phone-change codes and notices) per day, counted from midnight. Codes that other add-ons send through the SMS interface are not counted. Above it, new codes are refused until tomorrow and you get an alert. Order SMS keep their own limit, so a flood of code requests cannot use it up. Default 300."
@@ -5514,7 +5509,7 @@ msgctxt "Languages::kwtsms.settings.trusted_proxies_help"
 msgid "One IP address or CIDR block per line, such as the load balancer in front of the store. Leave empty when visitors reach the store directly. Behind Cloudflare, list its IP ranges. The forwarded address is only believed from these proxies."
 msgstr "One IP address or CIDR block per line, such as the load balancer in front of the store. Leave empty when visitors reach the store directly. Behind Cloudflare, list its IP ranges. The forwarded address is only believed from these proxies."
 
-# 2026-10-23 21:33 +03: Task M1.3 (P3-2, P3-3, P3-29), task 596. Fields of the code engine in "Phone and codes".
+# Fields of the code engine in "Phone and codes".
 msgctxt "Languages::kwtsms.settings.field.otp_expiry_seconds"
 msgid "SMS code lifetime (seconds)"
 msgstr "SMS code lifetime (seconds)"
@@ -5583,7 +5578,7 @@ msgctxt "Languages::kwtsms.alert.store_hour_cap.text"
 msgid "The store reached its hourly limit of [cap] SMS. Further SMS are refused until the next hour."
 msgstr "The store reached its hourly limit of [cap] SMS. Further SMS are refused until the next hour."
 
-# 2026-10-24 12:39 +03: Task M1.4 (SafatMall G2, H2, I3; P3-9, P3-13, P3-24, P3-37), task 596. The code SMS and the
+# The code SMS and the
 # phone-changed notice: default texts, Templates page names, errors, placeholder names, the otp_unavailable alert and the
 # otp_unreachable setting. Codes go through Codes\CodeSender; the Web OTP last line is added by code, never edited.
 msgctxt "Languages::kwtsms.tpl.otp.code.C"
@@ -5674,7 +5669,7 @@ msgctxt "Languages::kwtsms.alert.otp_unavailable.reason.daily_cap"
 msgid "the daily SMS limit was reached"
 msgstr "the daily SMS limit was reached"
 
-# 2026-10-29 20:08 +03: Task 596 (branch review I2, ruling P3-R15). Alert reason: the code SMS daily cap.
+# Alert reason: the code SMS daily cap.
 msgctxt "Languages::kwtsms.alert.otp_unavailable.reason.code_cap"
 msgid "the daily limit of code SMS was reached"
 msgstr "the daily limit of code SMS was reached"
@@ -5699,12 +5694,12 @@ msgctxt "Languages::kwtsms.settings.otp_unreachable_help"
 msgid "Applies when SMS sending is off-line: kwtSMS unreachable or suspended, balance under 1 credit, pilot mode, or the KWT-SMS Sender ID with test mode off. Pause tells the customer that SMS codes are unavailable and to try again in a few minutes. Continue lets the form go through with the phone unverified. Both raise an alert. A problem with one number never continues."
 msgstr "Applies when SMS sending is off-line: kwtSMS unreachable or suspended, balance under 1 credit, pilot mode, or the KWT-SMS Sender ID with test mode off. Pause tells the customer that SMS codes are unavailable and to try again in a few minutes. Continue lets the form go through with the phone unverified. Both raise an alert. A problem with one number never continues."
 
-# 2026-10-24 14:36 +03: Task M1.4 fix round 1 (I2, P3-R5), task 596. Reason of the otp_unavailable alert: sending OFF while a code feature is ON.
+# Reason of the otp_unavailable alert: sending OFF while a code feature is ON.
 msgctxt "Languages::kwtsms.alert.otp_unavailable.reason.sending_off"
 msgid "SMS sending is switched off while a code feature is on"
 msgstr "SMS sending is switched off while a code feature is on"
 
-# 2026-10-24 15:30 +03: Task M1.5 (SafatMall C3, P3-15), task 596. The phone check switch, the "Add GCC countries" button and the customer-facing refusal texts.
+# The phone check switch, the "Add GCC countries" button and the customer-facing refusal texts.
 msgctxt "Languages::kwtsms.settings.field.phone_country_check"
 msgid "Check customer phone numbers"
 msgstr "Check customer phone numbers"
@@ -5753,7 +5748,7 @@ msgctxt "Languages::kwtsms.phone.error_country"
 msgid "Enter a mobile number from: [countries]."
 msgstr "Enter a mobile number from: [countries]."
 
-# 2026-10-24 17:15 +03: Task M1.6 (SafatMall C4, P3-31), task 596. The one-account-per-phone switch and its indexing state.
+# The one-account-per-phone switch and its indexing state.
 msgctxt "Languages::kwtsms.settings.field.phone_unique"
 msgid "One account per phone number"
 msgstr "One account per phone number"
@@ -5778,7 +5773,7 @@ msgctxt "Languages::kwtsms.turnstile.error"
 msgid "The security check failed. Reload the page and try again."
 msgstr "The security check failed. Reload the page and try again."
 
-# 2026-10-24 21:10 +03: Task M1.7b (PRD 6.15, P3-R7, P3-32), task 596. The "CAPTCHA (Cloudflare Turnstile)" section of
+# The "CAPTCHA (Cloudflare Turnstile)" section of
 # Settings, its notices, and the new Image verification scenario.
 msgctxt "Languages::kwtsms.settings.field.turnstile_enabled"
 msgid "Cloudflare Turnstile"
@@ -5892,7 +5887,7 @@ msgctxt "Languages::kwtsms.turnstile.use_for_sms_code"
 msgid "SMS code request"
 msgstr "SMS code request"
 
-# 2026-10-24 22:57 +03: Task M1.7b fix round 1 (review I1), task 596. The admin alert when the Turnstile widget template
+# The admin alert when the Turnstile widget template
 # could not replace the reCAPTCHA add-on's template.
 msgctxt "Languages::kwtsms.alert.captcha_template.title"
 msgid "Turnstile is not shown"
@@ -5902,7 +5897,7 @@ msgctxt "Languages::kwtsms.alert.captcha_template.text"
 msgid "The Turnstile CAPTCHA could not replace the reCAPTCHA add-on's form template, so the storefront kept its previous CAPTCHA setting. Copy the add-on's storefront templates to the theme again (upgrade or reinstall), then check Settings > CAPTCHA."
 msgstr "The Turnstile CAPTCHA could not replace the reCAPTCHA add-on's form template, so the storefront kept its previous CAPTCHA setting. Copy the add-on's storefront templates to the theme again (upgrade or reinstall), then check Settings > CAPTCHA."
 
-# 2026-10-24 23:49 +03: Task M1.8a (P3-34, SafatMall E1 E2 E3 I3), task 596. The per-phone request cap and the CAPTCHA
+# The per-phone request cap and the CAPTCHA
 # thresholds (Settings > Phone and codes), the answers of the code request, and two more alert reasons.
 msgctxt "SettingsOptions::kwtsms::cap_phone_hour"
 msgid "Code SMS per phone number and hour"
@@ -5968,12 +5963,12 @@ msgctxt "Languages::kwtsms.alert.otp_unavailable.reason.template"
 msgid "the code SMS text is missing or empty (see Templates)"
 msgstr "the code SMS text is missing or empty (see Templates)"
 
-# 2026-10-25 01:22 +03: Task M1.8a fix round 1 (review M1), task 596. A phone change to the number the account already has.
+# A phone change to the number the account already has.
 msgctxt "Languages::kwtsms.code.unchanged"
 msgid "This is already your mobile number."
 msgstr "This is already your mobile number."
 
-# 2026-10-25 02:10 +03: Task M1.8b (SafatMall B1, checklist P3-39), task 596. Texts of the storefront SMS code field
+# Texts of the storefront SMS code field
 # (components/code_field.tpl, js/addons/kwtsms/code.js): label, buttons, the visible countdown and the client-side errors.
 msgctxt "Languages::kwtsms.code.field_label"
 msgid "SMS code"
@@ -6019,7 +6014,7 @@ msgctxt "Languages::kwtsms.code.check_failed"
 msgid "Could not check the code. Try again."
 msgstr "Could not check the code. Try again."
 
-# 2026-10-28 11:07 +03: Task M1.10a (SafatMall B1, P3-28), task 596. Registration code and mandatory phone: Settings fields and refusal texts.
+# Registration code and mandatory phone: Settings fields and refusal texts.
 msgctxt "Languages::kwtsms.settings.field.register_code"
 msgid "SMS code at registration"
 msgstr "SMS code at registration"
@@ -6072,7 +6067,7 @@ msgctxt "Languages::kwtsms.code.expired"
 msgid "The code has expired. Ask for a new one."
 msgstr "The code has expired. Ask for a new one."
 
-# 2026-10-28 20:27 +03: Task M1.10b (SafatMall B5, P3-17), task 596. Phone change code and notice: Settings fields and storefront texts.
+# Phone change code and notice: Settings fields and storefront texts.
 msgctxt "Languages::kwtsms.settings.field.phone_change_code"
 msgid "SMS code at phone change"
 msgstr "SMS code at phone change"
@@ -6113,230 +6108,227 @@ msgctxt "Languages::kwtsms.phone_change.order_kept"
 msgid "Your order is placed. The new mobile number was not saved to your account: change it on your profile page with an SMS code."
 msgstr "Your order is placed. The new mobile number was not saved to your account: change it on your profile page with an SMS code."
 
-# 2026-10-29 02:16 +03: Task M1.11 (Phone and codes layout and warnings), task 596. Sub-group titles, the persistent warnings and their links.
+# (Phone and codes layout and warnings). Sub-group titles, the persistent warnings and their links.
 msgctxt "Languages::kwtsms.settings.codes_group_phone"
 msgid "Phone rules"
 msgstr "Phone rules"
 
-# 2026-10-29 02:16 +03: Task M1.11, task 596. Sub-group title.
+# Sub-group title.
 msgctxt "Languages::kwtsms.settings.codes_group_codes"
 msgid "Codes"
 msgstr "Codes"
 
-# 2026-10-29 02:16 +03: Task M1.11, task 596. Sub-group title.
+# Sub-group title.
 msgctxt "Languages::kwtsms.settings.codes_group_limits"
 msgid "Limits"
 msgstr "Limits"
 
-# 2026-10-29 02:16 +03: Task M1.11, task 596. Sub-group title.
+# Sub-group title.
 msgctxt "Languages::kwtsms.settings.codes_group_captcha"
 msgid "CAPTCHA"
 msgstr "CAPTCHA"
 
-# 2026-10-29 02:16 +03: Task M1.11, task 596. Pointer from Phone rules to the allowed countries list in General.
+# Pointer from Phone rules to the allowed countries list in General.
 msgctxt "Languages::kwtsms.settings.codes_phone_countries_note"
 msgid "The allowed countries and the Add GCC countries button are in the General settings above."
 msgstr "The allowed countries and the Add GCC countries button are in the General settings above."
 
-# 2026-10-29 02:16 +03: Task M1.11, task 596. Link text.
+# Link text.
 msgctxt "Languages::kwtsms.settings.codes_phone_countries_link"
 msgid "Go to allowed countries"
 msgstr "Go to allowed countries"
 
-# 2026-10-29 02:16 +03: Task M1.11 (P3-14), task 596. Warning: test mode with a code feature on.
+# Warning: test mode with a code feature on.
 msgctxt "Languages::kwtsms.settings.warn_test_mode"
 msgid "Test mode: customers receive no codes."
 msgstr "Test mode: customers receive no codes."
 
-# 2026-10-29 02:16 +03: Task M1.11 (P3-14), task 596. Warning: a storefront uses KWT-SMS with a code feature on. [names] = storefront names.
+# Warning: a storefront uses KWT-SMS with a code feature on. [names] = storefront names.
 msgctxt "Languages::kwtsms.settings.warn_kwt_sender"
 msgid "Sender ID KWT-SMS is used by: [names]. Codes are refused there outside test mode. Choose a private transactional Sender ID."
 msgstr "Sender ID KWT-SMS is used by: [names]. Codes are refused there outside test mode. Choose a private transactional Sender ID."
 
-# 2026-10-29 02:16 +03: Task M1.11, task 596. Name used for the whole store when it has no storefront list.
+# Name used for the whole store when it has no storefront list.
 msgctxt "Languages::kwtsms.settings.warn_main_sender"
 msgid "the store"
 msgstr "the store"
 
-# 2026-10-29 02:16 +03: Task M1.11 (P3-36), task 596. Red warning: a code feature is on and no CAPTCHA provider is active.
-# 2026-10-29 20:08 +03: Task 596 (branch review I2c, ruling P3-R15). The text now states the daily code cap ([cap]).
+# Red warning: a code feature is on and no CAPTCHA provider is active.
+# The text now states the daily code cap ([cap]).
 msgctxt "Languages::kwtsms.settings.warn_no_captcha"
 msgid "No CAPTCHA provider is active. Anyone can request code SMS; only the rate limits protect your balance, and the store sends at most [cap] code SMS a day (then new codes are refused until tomorrow). Set up Cloudflare Turnstile below or turn on the reCAPTCHA add-on."
 msgstr "No CAPTCHA provider is active. Anyone can request code SMS; only the rate limits protect your balance, and the store sends at most [cap] code SMS a day (then new codes are refused until tomorrow). Set up Cloudflare Turnstile below or turn on the reCAPTCHA add-on."
 
-# 2026-10-29 02:16 +03: Task M1.11 (P3-8), task 596. Warning: reCAPTCHA is the provider but the SMS code request scenario is not ticked.
+# Warning: reCAPTCHA is the provider but the SMS code request scenario is not ticked.
 msgctxt "Languages::kwtsms.settings.warn_recaptcha_tick"
 msgid "Tick 'SMS code request' in Settings > Image verification to protect the code form with reCAPTCHA."
 msgstr "Tick 'SMS code request' in Settings > Image verification to protect the code form with reCAPTCHA."
 
-# 2026-10-29 02:16 +03: Task M1.11 (C3), task 596. Warning: the phone field mode is not the country selection one while C3 is on.
+# Warning: the phone field mode is not the country selection one while C3 is on.
 msgctxt "Languages::kwtsms.settings.warn_phone_mode"
 msgid "The phone field accepts any format; the add-on checks it on the server."
 msgstr "The phone field accepts any format; the add-on checks it on the server."
 
-# 2026-10-29 20:37 +03: Task 596 (4.20.1 hardening items 2). Settings warning.
+# (4.20.1 hardening items 2). Settings warning.
 msgctxt "Languages::kwtsms.settings.warn_platform_missing"
 msgid "Not enforced on this CS-Cart version: [hooks] reached the add-on without the data it needs, so the code and phone rules cannot refuse a save. Update CS-Cart or the add-on, and do not rely on these rules until then."
 msgstr "Not enforced on this CS-Cart version: [hooks] reached the add-on without the data it needs, so the code and phone rules cannot refuse a save. Update CS-Cart or the add-on, and do not rely on these rules until then."
 
-# 2026-10-29 20:37 +03: Task 596 (4.20.1 hardening items 6). Settings warning.
+# (4.20.1 hardening items 6). Settings warning.
 msgctxt "Languages::kwtsms.settings.warn_scenario_unselectable"
 msgid "This CS-Cart version does not list \"SMS code request\" under Settings > Image verification, so it cannot be ticked and the CAPTCHA does not protect the code form."
 msgstr "This CS-Cart version does not list \"SMS code request\" under Settings > Image verification, so it cannot be ticked and the CAPTCHA does not protect the code form."
 
-# 2026-10-29 02:16 +03: Task M1.11 (P3-R5), task 596. Warning: global sending is off while a registration or phone change code is on.
+# Warning: global sending is off while a registration or phone change code is on.
 msgctxt "Languages::kwtsms.settings.warn_sending_off"
 msgid "Sending is OFF while a code feature is ON. The code forms are refused (or let through unverified under 'Continue') until sending is turned on."
 msgstr "Sending is OFF while a code feature is ON. The code forms are refused (or let through unverified under 'Continue') until sending is turned on."
 
-# 2026-10-29 02:16 +03: Task M1.11 (P3-35), task 596. Warning: the CAPTCHA threshold is not below the hourly IP limit. [after] and [cap] are numbers.
+# Warning: the CAPTCHA threshold is not below the hourly IP limit. [after] and [cap] are numbers.
 msgctxt "Languages::kwtsms.settings.warn_captcha_threshold"
 msgid "CAPTCHA after IP requests ([after]) is not below the per-IP hourly limit ([cap]), so the CAPTCHA can never trigger. Lower it."
 msgstr "CAPTCHA after IP requests ([after]) is not below the per-IP hourly limit ([cap]), so the CAPTCHA can never trigger. Lower it."
 
-# 2026-10-29 02:16 +03: Task M1.11 (P3-38), task 596. Always-visible notice on the section.
+# Always-visible notice on the section.
 msgctxt "Languages::kwtsms.settings.notice_transactional"
 msgid "Codes need a private transactional Sender ID. Promotional Sender IDs are filtered for numbers on DND and are still charged. KWT-SMS is refused outside test mode."
 msgstr "Codes need a private transactional Sender ID. Promotional Sender IDs are filtered for numbers on DND and are still charged. KWT-SMS is refused outside test mode."
 
-# 2026-10-29 02:16 +03: Task M1.11, task 596. Link text.
+# Link text.
 msgctxt "Languages::kwtsms.settings.link_appearance"
 msgid "Settings > Appearance"
 msgstr "Settings > Appearance"
 
-# 2026-10-29 02:16 +03: Task M1.11, task 596. Link text.
+# Link text.
 msgctxt "Languages::kwtsms.settings.link_image_verification"
 msgid "Settings > Image verification"
 msgstr "Settings > Image verification"
 
-# 2026-10-29 02:16 +03: Task M1.11, task 596. Link text.
+# Link text.
 msgctxt "Languages::kwtsms.settings.link_turnstile"
 msgid "Set up Turnstile"
 msgstr "Set up Turnstile"
 
-# 2026-10-29 03:27 +03: Task M1.11 fix round 1 (I2), task 596. Storefront(s) whose Image verification list lacks the tick.
+# Storefront(s) whose Image verification list lacks the tick.
 msgctxt "Languages::kwtsms.settings.warn_recaptcha_tick_for"
 msgid "Not ticked on: [names]."
 msgstr "Not ticked on: [names]."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Dashboard go-live line, shown while a code feature is ON.
+# Dashboard go-live line, shown while a code feature is ON.
 msgctxt "Languages::kwtsms.dash.golive.captcha"
 msgid "Set a CAPTCHA provider for SMS codes"
 msgstr "Set a CAPTCHA provider for SMS codes"
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Dashboard go-live line, shown while a code feature is ON.
+# Dashboard go-live line, shown while a code feature is ON.
 msgctxt "Languages::kwtsms.dash.golive.captcha.link"
 msgid "Set up"
 msgstr "Set up"
 
-# 2026-11-07 02:46 +03: Task M2.7 (1.3.0), task 596. Dashboard go-live line, shown while two-step sign-in is on for administrators.
+# (1.3.0). Dashboard go-live line, shown while two-step sign-in is on for administrators.
 msgctxt "Languages::kwtsms.dash.golive.backup_codes"
 msgid "Backup codes saved"
 msgstr "Backup codes saved"
 
-# 2026-11-07 02:46 +03: Task M2.7 (1.3.0), task 596.
 msgctxt "Languages::kwtsms.dash.golive.backup_codes.link"
 msgid "Open settings"
 msgstr "Open settings"
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Integrations: the phone rules and SMS codes section.
+# Integrations: the phone rules and SMS codes section.
 msgctxt "Languages::kwtsms.integrations.codes.title"
 msgid "Phone rules and SMS codes"
 msgstr "Phone rules and SMS codes"
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Integrations: the phone rules and SMS codes section.
+# Integrations: the phone rules and SMS codes section.
 msgctxt "Languages::kwtsms.integrations.codes.help"
 msgid "New in 1.2. Every option is off until you turn it on in Settings."
 msgstr "New in 1.2. Every option is off until you turn it on in Settings."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Integrations: the phone rules and SMS codes section.
+# Integrations: the phone rules and SMS codes section.
 msgctxt "Languages::kwtsms.integrations.codes.on"
 msgid "On"
 msgstr "On"
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Integrations: the phone rules and SMS codes section.
+# Integrations: the phone rules and SMS codes section.
 msgctxt "Languages::kwtsms.integrations.codes.off"
 msgid "Off"
 msgstr "Off"
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Integrations: the phone rules and SMS codes section.
+# Integrations: the phone rules and SMS codes section.
 msgctxt "Languages::kwtsms.integrations.codes.phone.title"
 msgid "Phone rules"
 msgstr "Phone rules"
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Integrations: the phone rules and SMS codes section.
+# Integrations: the phone rules and SMS codes section.
 msgctxt "Languages::kwtsms.integrations.codes.phone.text"
 msgid "Country check: [country]. One account per phone: [unique]."
 msgstr "Country check: [country]. One account per phone: [unique]."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Integrations: the phone rules and SMS codes section.
-# 2026-10-29 05:13 +03: Task M1.12 fix round 1, task 596. Reworded after review (accuracy of the text).
+# Integrations: the phone rules and SMS codes section.
+# Reworded after review (accuracy of the text).
 msgctxt "Languages::kwtsms.integrations.codes.index.off"
 msgid "No phone rule or code feature is on, so no phone is indexed."
 msgstr "No phone rule or code feature is on, so no phone is indexed."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Integrations: the phone rules and SMS codes section.
+# Integrations: the phone rules and SMS codes section.
 msgctxt "Languages::kwtsms.integrations.codes.index.building"
 msgid "Indexing customer phones: [done] of [total]."
 msgstr "Indexing customer phones: [done] of [total]."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Integrations: the phone rules and SMS codes section.
+# Integrations: the phone rules and SMS codes section.
 msgctxt "Languages::kwtsms.integrations.codes.index.ready"
 msgid "Every customer phone is indexed."
 msgstr "Every customer phone is indexed."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Integrations: the phone rules and SMS codes section.
+# Integrations: the phone rules and SMS codes section.
 msgctxt "Languages::kwtsms.integrations.codes.sms.title"
 msgid "SMS codes"
 msgstr "SMS codes"
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Integrations: the phone rules and SMS codes section.
+# Integrations: the phone rules and SMS codes section.
 msgctxt "Languages::kwtsms.integrations.codes.sms.text"
 msgid "Code to create an account: [register]. Code to change the phone number: [change]."
 msgstr "Code to create an account: [register]. Code to change the phone number: [change]."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Integrations: the phone rules and SMS codes section.
-# 2026-10-29 05:13 +03: Task M1.12 fix round 1, task 596. Reworded after review (accuracy of the text).
+# Integrations: the phone rules and SMS codes section.
+# Reworded after review (accuracy of the text).
 msgctxt "Languages::kwtsms.integrations.codes.sms.today"
 msgid "Today: [issued] codes issued, [lockouts] lockouts, [bypasses] let through without a code."
 msgstr "Today: [issued] codes issued, [lockouts] lockouts, [bypasses] let through without a code."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Integrations: the phone rules and SMS codes section.
+# Integrations: the phone rules and SMS codes section.
 msgctxt "Languages::kwtsms.integrations.codes.sms.none"
 msgid "No code feature is on."
 msgstr "No code feature is on."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Integrations: the CAPTCHA provider line.
+# Integrations: the CAPTCHA provider line.
 msgctxt "Languages::kwtsms.integrations.captcha.provider.turnstile"
 msgid "CAPTCHA provider for SMS codes: Cloudflare Turnstile."
 msgstr "CAPTCHA provider for SMS codes: Cloudflare Turnstile."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Integrations: the CAPTCHA provider line.
+# Integrations: the CAPTCHA provider line.
 msgctxt "Languages::kwtsms.integrations.captcha.provider.recaptcha"
 msgid "CAPTCHA provider for SMS codes: the reCAPTCHA add-on."
 msgstr "CAPTCHA provider for SMS codes: the reCAPTCHA add-on."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Integrations: the CAPTCHA provider line.
+# Integrations: the CAPTCHA provider line.
 msgctxt "Languages::kwtsms.integrations.captcha.provider.none"
 msgid "CAPTCHA provider for SMS codes: none. Only the rate limits protect code requests."
 msgstr "CAPTCHA provider for SMS codes: none. Only the rate limits protect code requests."
 
-# 2026-11-07 02:46 +03: Task M2.7 (1.3.0), task 596. Integrations: the "Sign-in and security" section replaces the "Coming in 1.3" list.
+# (1.3.0). Integrations: the "Sign-in and security" section replaces the "Coming in 1.3" list.
 msgctxt "Languages::kwtsms.integrations.sec.title"
 msgid "Sign-in and security"
 msgstr "Sign-in and security"
 
-# 2026-11-07 02:46 +03: Task M2.7 (1.3.0), task 596.
 msgctxt "Languages::kwtsms.integrations.sec.help"
 msgid "New in 1.3. Every option is off until you turn it on in Settings."
 msgstr "New in 1.3. Every option is off until you turn it on in Settings."
 
-# 2026-11-07 02:46 +03: Task M2.7 (1.3.0), task 596.
 msgctxt "Languages::kwtsms.integrations.sec.off_note"
 msgid "This option is off."
 msgstr "This option is off."
 
-# 2026-11-07 02:46 +03: Task M2.7 (1.3.0), task 596. The words of the switch states.
+# (1.3.0). The words of the switch states.
 msgctxt "Languages::kwtsms.integrations.sec.mode.off"
 msgid "Off"
 msgstr "Off"
@@ -6361,7 +6353,7 @@ msgctxt "Languages::kwtsms.integrations.sec.mode.cod"
 msgid "Cash on delivery only"
 msgstr "Cash on delivery only"
 
-# 2026-11-07 02:46 +03: Task M2.7 (1.3.0), task 596. Sign-in by code row.
+# (1.3.0). Sign-in by code row.
 msgctxt "Languages::kwtsms.integrations.sec.login_code.title"
 msgid "Sign in with an SMS code"
 msgstr "Sign in with an SMS code"
@@ -6374,7 +6366,7 @@ msgctxt "Languages::kwtsms.integrations.sec.login_code.today"
 msgid "Signed in with a code today: [count]."
 msgstr "Signed in with a code today: [count]."
 
-# 2026-11-07 02:46 +03: Task M2.7 (1.3.0), task 596. Two-step row.
+# (1.3.0). Two-step row.
 msgctxt "Languages::kwtsms.integrations.sec.twofa.title"
 msgid "Two-step sign-in"
 msgstr "Two-step sign-in"
@@ -6403,7 +6395,7 @@ msgctxt "Languages::kwtsms.integrations.sec.twofa.backup_ok"
 msgid "Every administrator with two-step on has 3 or more backup codes left."
 msgstr "Every administrator with two-step on has 3 or more backup codes left."
 
-# 2026-11-07 02:46 +03: Task M2.7 (1.3.0), task 596. Recovery by code row.
+# (1.3.0). Recovery by code row.
 msgctxt "Languages::kwtsms.integrations.sec.recover_code.title"
 msgid "Password recovery by code"
 msgstr "Password recovery by code"
@@ -6416,7 +6408,7 @@ msgctxt "Languages::kwtsms.integrations.sec.recover_code.today"
 msgid "Recovery codes issued today: [count]."
 msgstr "Recovery codes issued today: [count]."
 
-# 2026-11-07 02:46 +03: Task M2.7 (1.3.0), task 596. Checkout code row.
+# (1.3.0). Checkout code row.
 msgctxt "Languages::kwtsms.integrations.sec.checkout_code.title"
 msgid "Code before an order"
 msgstr "Code before an order"
@@ -6429,7 +6421,7 @@ msgctxt "Languages::kwtsms.integrations.sec.checkout_code.today"
 msgid "Checkout codes issued today: [count]."
 msgstr "Checkout codes issued today: [count]."
 
-# 2026-11-07 02:46 +03: Task M2.7 (1.3.0), task 596. Country selector row.
+# (1.3.0). Country selector row.
 msgctxt "Languages::kwtsms.integrations.sec.country_selector.title"
 msgid "Country selector on phone fields"
 msgstr "Country selector on phone fields"
@@ -6446,7 +6438,7 @@ msgctxt "Languages::kwtsms.integrations.sec.country_selector.needs_check"
 msgid "On, but not shown: it needs the country check under Phone rules to be on."
 msgstr "On, but not shown: it needs the country check under Phone rules to be on."
 
-# 2026-11-07 02:46 +03: Task M2.7 (1.3.0), task 596. Vendor phone row (Multi-Vendor).
+# (1.3.0). Vendor phone row (Multi-Vendor).
 msgctxt "Languages::kwtsms.integrations.sec.vendor_phone.title"
 msgid "Vendors confirm their SMS number"
 msgstr "Vendors confirm their SMS number"
@@ -6459,220 +6451,220 @@ msgctxt "Languages::kwtsms.integrations.sec.vendor_phone.counts"
 msgid "Approved phones: [approved] of [total] vendors."
 msgstr "Approved phones: [approved] of [total] vendors."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
+# Help page, 1.2.0 sections and carry-forward lines.
 msgctxt "Languages::kwtsms.help.golive.g7"
 msgid "If you use SMS codes, set a CAPTCHA provider so a bot can't spend your credits."
 msgstr "If you use SMS codes, set a CAPTCHA provider so a bot can't spend your credits."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
+# Help page, 1.2.0 sections and carry-forward lines.
 msgctxt "Languages::kwtsms.help.codes.title"
 msgid "SMS codes"
 msgstr "SMS codes"
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
+# Help page, 1.2.0 sections and carry-forward lines.
 msgctxt "Languages::kwtsms.help.codes.intro"
 msgid "An SMS code confirms that a phone number belongs to the person who typed it. Two features use it: a code to create an account and a code to change the account phone number. Both are off until you turn them on under Phone and codes in Settings."
 msgstr "An SMS code confirms that a phone number belongs to the person who typed it. Two features use it: a code to create an account and a code to change the account phone number. Both are off until you turn them on under Phone and codes in Settings."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
+# Help page, 1.2.0 sections and carry-forward lines.
 msgctxt "Languages::kwtsms.help.codes.p1"
 msgid "A code has 6 digits. It works once, only in the browser that asked for it, and by default for 5 minutes (you can set 60 to 900 seconds). A new code cancels the one before it. The SMS carries the store name and the code, and it goes out at once, even during quiet hours."
 msgstr "A code has 6 digits. It works once, only in the browser that asked for it, and by default for 5 minutes (you can set 60 to 900 seconds). A new code cancels the one before it. The SMS carries the store name and the code, and it goes out at once, even during quiet hours."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
+# Help page, 1.2.0 sections and carry-forward lines.
 msgctxt "Languages::kwtsms.help.codes.p2"
 msgid "By default a customer gets 5 wrong tries for one phone number from one network. After that, that network is locked out of that number for 15 minutes, and asking for a new code doesn't reset the count. All networks together get 20 wrong tries per phone number per hour. Above that, the number is locked for everyone."
 msgstr "By default a customer gets 5 wrong tries for one phone number from one network. After that, that network is locked out of that number for 15 minutes, and asking for a new code doesn't reset the count. All networks together get 20 wrong tries per phone number per hour. Above that, the number is locked for everyone."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
-# 2026-10-29 05:13 +03: Task M1.12 fix round 1, task 596. Reworded after review (accuracy of the text).
+# Help page, 1.2.0 sections and carry-forward lines.
+# Reworded after review (accuracy of the text).
 msgctxt "Languages::kwtsms.help.codes.p3"
 msgid "By default a customer waits 60 seconds for a second code, 2 minutes for a third, and 5 minutes for every code after that. You can set 1 to 5 waits of 30 to 3600 seconds each in Settings. The waits start over after an hour without a request. The form shows the countdown."
 msgstr "By default a customer waits 60 seconds for a second code, 2 minutes for a third, and 5 minutes for every code after that. You can set 1 to 5 waits of 30 to 3600 seconds each in Settings. The waits start over after an hour without a request. The form shows the countdown."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
+# Help page, 1.2.0 sections and carry-forward lines.
 msgctxt "Languages::kwtsms.help.codes.p4"
 msgid "Codes need a private transactional Sender ID. kwtSMS filters promotional Sender IDs for numbers on the Do Not Disturb (DND) list, and still charges for those messages. The shared KWT-SMS Sender ID is refused for codes unless test mode is on."
 msgstr "Codes need a private transactional Sender ID. kwtSMS filters promotional Sender IDs for numbers on the Do Not Disturb (DND) list, and still charges for those messages. The shared KWT-SMS Sender ID is refused for codes unless test mode is on."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
+# Help page, 1.2.0 sections and carry-forward lines.
 msgctxt "Languages::kwtsms.help.codes.p5"
 msgid "Logs show a code message with the code hidden, and Logs can't resend one. A customer asks for a new code on the form."
 msgstr "Logs show a code message with the code hidden, and Logs can't resend one. A customer asks for a new code on the form."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
+# Help page, 1.2.0 sections and carry-forward lines.
 msgctxt "Languages::kwtsms.help.codes.p6"
 msgid "Code to create an account: the registration form shows a phone field and a code field, and the account is created only after the right code. Other ways to create an account can't carry a code, so the store refuses them: social login, sign-ups through the mobile app (the storefront REST API), accounts created at checkout, and the create account block on the order confirmation page, which the store hides. Guest checkout, where your store allows it, is not affected."
 msgstr "Code to create an account: the registration form shows a phone field and a code field, and the account is created only after the right code. Other ways to create an account can't carry a code, so the store refuses them: social login, sign-ups through the mobile app (the storefront REST API), accounts created at checkout, and the create account block on the order confirmation page, which the store hides. Guest checkout, where your store allows it, is not affected."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
-# 2026-10-29 05:13 +03: Task M1.12 fix round 1, task 596. Reworded after review (accuracy of the text).
+# Help page, 1.2.0 sections and carry-forward lines.
+# Reworded after review (accuracy of the text).
 msgctxt "Languages::kwtsms.help.codes.p7"
 msgid "Code to change the phone number: a signed-in customer enters a code sent to the new number. Customers change the number on the profile page; the checkout profile editor refuses a changed number without a verified code. The mobile app can't change the phone number while this switch is on, but it can clear it. Changes made in the admin panel need no code."
 msgstr "Code to change the phone number: a signed-in customer enters a code sent to the new number. Customers change the number on the profile page; the checkout profile editor refuses a changed number without a verified code. The mobile app can't change the phone number while this switch is on, but it can clear it. Changes made in the admin panel need no code."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
+# Help page, 1.2.0 sections and carry-forward lines.
 msgctxt "Languages::kwtsms.help.codes.p8"
 msgid "The notice to the old number goes out after every change of the phone number made in the storefront: a change confirmed with a code, a change saved while codes are unavailable (Continue), and removing the number. It needs the change code switch. It names no new number and has no link, and the customer's order SMS opt-out doesn't stop it. Edit its text under Templates."
 msgstr "The notice to the old number goes out after every change of the phone number made in the storefront: a change confirmed with a code, a change saved while codes are unavailable (Continue), and removing the number. It needs the change code switch. It names no new number and has no link, and the customer's order SMS opt-out doesn't stop it. Edit its text under Templates."
 
-# 2026-11-05 02:37 +03: Task M2.2a fix 1 (M3, I2), task 596. Help: two-step sign-in, break-glass, commerceml and the REST API.
+# Help: two-step sign-in, break-glass, commerceml and the REST API.
 msgctxt "Languages::kwtsms.help.codes.p9"
 msgid "Two-step sign-in asks for an SMS code after the password. Customers, vendor administrators and administrators opt in on their own profile with a code sent to their own mobile number. The number can't be one that another account uses for its second step or one that belongs to an administrator or vendor account. Turn it on under Sign-in and security in Settings. When Required is saved for vendors, the vendor administrators without a mobile number are listed and you tick a box to confirm. They sign in again once a phone is added to their account, or after you switch Vendors back to Optional."
 msgstr "Two-step sign-in asks for an SMS code after the password. Customers, vendor administrators and administrators opt in on their own profile with a code sent to their own mobile number. The number can't be one that another account uses for its second step or one that belongs to an administrator or vendor account. Turn it on under Sign-in and security in Settings. When Required is saved for vendors, the vendor administrators without a mobile number are listed and you tick a box to confirm. They sign in again once a phone is added to their account, or after you switch Vendors back to Optional."
 
-# 2026-11-05 02:37 +03: Task M2.2a fix 1 (M3, I2), task 596. Help: two-step sign-in, break-glass, commerceml and the REST API.
+# Help: two-step sign-in, break-glass, commerceml and the REST API.
 msgctxt "Languages::kwtsms.help.codes.p10"
 msgid "Break-glass for the second step: add define('KWTSMS_2FA_OFF', true); to config.local.php to turn every second step off, or run php admin.php --dispatch=kwtsms_twofa.cli_reset --user_id=ID on the server to clear one account (add --types=admins, vendors or customers to turn one switch off). An administrator who has opted in under Optional signs in with a backup code while the code SMS can't be sent, for example when the kwtSMS balance is empty. Locked out for good? Add the constant, sign in, fix the phone, then remove the line."
 msgstr "Break-glass for the second step: add define('KWTSMS_2FA_OFF', true); to config.local.php to turn every second step off, or run php admin.php --dispatch=kwtsms_twofa.cli_reset --user_id=ID on the server to clear one account (add --types=admins, vendors or customers to turn one switch off). An administrator who has opted in under Optional signs in with a backup code while the code SMS can't be sent, for example when the kwtSMS balance is empty. Locked out for good? Add the constant, sign in, fix the phone, then remove the line."
 
-# 2026-11-05 02:37 +03: Task M2.2a fix 1 (M3, I2), task 596. Help: two-step sign-in, break-glass, commerceml and the REST API.
+# Help: two-step sign-in, break-glass, commerceml and the REST API.
 msgctxt "Languages::kwtsms.help.codes.p11"
 msgid "The commerceml add-on signs in with an e-mail and password over HTTP Basic, outside the sign-in form. It is refused with a 401 for an account that needs a second step. The REST API signs in with an e-mail and an API key, which is a separate secret, and it is not held for a code. The commerceml add-on exists only from CS-Cart 4.21.1, so this refusal applies from that version."
 msgstr "The commerceml add-on signs in with an e-mail and password over HTTP Basic, outside the sign-in form. It is refused with a 401 for an account that needs a second step. The REST API signs in with an e-mail and an API key, which is a separate secret, and it is not held for a code. The commerceml add-on exists only from CS-Cart 4.21.1, so this refusal applies from that version."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
+# Help page, 1.2.0 sections and carry-forward lines.
 msgctxt "Languages::kwtsms.help.phones.title"
 msgid "Phone numbers and accounts"
 msgstr "Phone numbers and accounts"
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
+# Help page, 1.2.0 sections and carry-forward lines.
 msgctxt "Languages::kwtsms.help.phones.p1"
 msgid "A customer can type a number with or without the country code, and with Arabic or Persian digits. An 8-digit number without + or 00 gets the default country code (965 for Kuwait unless you changed it). The store saves the number in international form, such as +96550123401."
 msgstr "A customer can type a number with or without the country code, and with Arabic or Persian digits. An 8-digit number without + or 00 gets the default country code (965 for Kuwait unless you changed it). The store saves the number in international form, such as +96550123401."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
+# Help page, 1.2.0 sections and carry-forward lines.
 msgctxt "Languages::kwtsms.help.phones.p2"
 msgid "The country check accepts only mobile numbers from the countries you choose under Phone and codes in Settings. The Add GCC countries button picks Kuwait, Saudi Arabia, the United Arab Emirates, Bahrain, Qatar, and Oman."
 msgstr "The country check accepts only mobile numbers from the countries you choose under Phone and codes in Settings. The Add GCC countries button picks Kuwait, Saudi Arabia, the United Arab Emirates, Bahrain, Qatar, and Oman."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
+# Help page, 1.2.0 sections and carry-forward lines.
 msgctxt "Languages::kwtsms.help.phones.p3"
 msgid "One account per phone refuses a new or changed number that another account already uses. The check starts once every existing customer phone is indexed. The cron job indexes them in batches, and Settings shows the progress. Accounts that already share a number are left alone."
 msgstr "One account per phone refuses a new or changed number that another account already uses. The check starts once every existing customer phone is indexed. The cron job indexes them in batches, and Settings shows the progress. Accounts that already share a number are left alone."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
+# Help page, 1.2.0 sections and carry-forward lines.
 msgctxt "Languages::kwtsms.help.phones.p4"
 msgid "Only a new or changed number is checked. A customer with an old number that fails the rules can still change their name or check out."
 msgstr "Only a new or changed number is checked. A customer with an old number that fails the rules can still change their name or check out."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
-# 2026-10-29 05:13 +03: Task M1.12 fix round 1, task 596. Reworded after review (accuracy of the text).
+# Help page, 1.2.0 sections and carry-forward lines.
+# Reworded after review (accuracy of the text).
 msgctxt "Languages::kwtsms.help.phones.p5"
 msgid "When two requests save the same number at the same moment, the store makes the second wait up to 2 seconds. If the number is still busy after that, it refuses the save and asks the customer to try again."
 msgstr "When two requests save the same number at the same moment, the store makes the second wait up to 2 seconds. If the number is still busy after that, it refuses the save and asks the customer to try again."
 
-# 2026-11-04 21:20 +03: review fix M5 of Task M2.1, task 596. Help: the register code answers "in use" for an indexed phone (accepted enumeration path).
+# Help: the register code answers "in use" for an indexed phone (accepted enumeration path).
 msgctxt "Languages::kwtsms.help.phones.p6"
 msgid "With one account per phone on, the sign-up code form never says that a number is already used. When another account holds the number, the form answers like a sent code and sends nothing, so a visitor can't learn which numbers have an account. The text that a number is in use shows only when a signed-in customer saves a profile, and repeated attempts there are rate-limited. To slow a bot that probes numbers, set a CAPTCHA provider and keep the per-network limits."
 msgstr "With one account per phone on, the sign-up code form never says that a number is already used. When another account holds the number, the form answers like a sent code and sends nothing, so a visitor can't learn which numbers have an account. The text that a number is in use shows only when a signed-in customer saves a profile, and repeated attempts there are rate-limited. To slow a bot that probes numbers, set a CAPTCHA provider and keep the per-network limits."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
+# Help page, 1.2.0 sections and carry-forward lines.
 msgctxt "Languages::kwtsms.help.limits.title"
 msgid "Limits and proxies"
 msgstr "Limits and proxies"
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
-# 2026-10-29 05:13 +03: Task M1.12 fix round 1, task 596. Reworded after review (accuracy of the text).
+# Help page, 1.2.0 sections and carry-forward lines.
+# Reworded after review (accuracy of the text).
 msgctxt "Languages::kwtsms.help.limits.p1"
 msgid "The store counts code requests for each visitor address. By default one address may ask for 5 codes an hour and 20 a day, enter 30 codes an hour, and one phone number gets at most 5 codes an hour from all addresses together. The store hourly cap (off by default) and the daily caps count code SMS too. A code SMS can use up to 2 pages, so one code can cost up to 2 credits. All the numbers are in Settings."
 msgstr "The store counts code requests for each visitor address. By default one address may ask for 5 codes an hour and 20 a day, enter 30 codes an hour, and one phone number gets at most 5 codes an hour from all addresses together. The store hourly cap (off by default) and the daily caps count code SMS too. A code SMS can use up to 2 pages, so one code can cost up to 2 credits. All the numbers are in Settings."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
-# 2026-10-29 05:13 +03: Task M1.12 fix round 1, task 596. Reworded after review (accuracy of the text).
+# Help page, 1.2.0 sections and carry-forward lines.
+# Reworded after review (accuracy of the text).
 msgctxt "Languages::kwtsms.help.limits.p2"
 msgid "The add-on reads the visitor address from the connection, not from headers a visitor can forge. Behind Cloudflare or a load balancer, every visitor looks like one address, so list the proxy IP ranges under Trusted proxies in Settings. The add-on then reads the forwarded address from the X-Forwarded-For header, and believes it only when the request comes from a listed proxy. An IPv6 visitor is counted by its /64 network."
 msgstr "The add-on reads the visitor address from the connection, not from headers a visitor can forge. Behind Cloudflare or a load balancer, every visitor looks like one address, so list the proxy IP ranges under Trusted proxies in Settings. The add-on then reads the forwarded address from the X-Forwarded-For header, and believes it only when the request comes from a listed proxy. An IPv6 visitor is counted by its /64 network."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
+# Help page, 1.2.0 sections and carry-forward lines.
 msgctxt "Languages::kwtsms.help.limits.p3"
 msgid "Mobile carriers share one address between many customers. If real customers are refused with \"Too many tries from your network\", raise the per-address numbers."
 msgstr "Mobile carriers share one address between many customers. If real customers are refused with \"Too many tries from your network\", raise the per-address numbers."
 
-# 2026-10-29 20:10 +03: Task 596 (branch review I1/I2, rulings P3-R14, P3-R15). Help line.
-# 2026-11-04 12:34 +03: Task RC2 item 1, task 596. The code cap counts only the code SMS this add-on sends.
+# Help line.
+# The code cap counts only the code SMS this add-on sends.
 msgctxt "Languages::kwtsms.help.limits.p4"
 msgid "The code SMS this add-on sends also have their own daily cap for the whole store (default 300, in Settings); codes that other add-ons send through the SMS interface are not counted. When it is reached, new codes are refused until the next day and you get an alert, and order SMS keep their own cap. A code request refused by a limit never goes through unverified: the setting \"When SMS codes can't be sent\" applies only when sending itself is off-line, never to a limit."
 msgstr "The code SMS this add-on sends also have their own daily cap for the whole store (default 300, in Settings); codes that other add-ons send through the SMS interface are not counted. When it is reached, new codes are refused until the next day and you get an alert, and order SMS keep their own cap. A code request refused by a limit never goes through unverified: the setting \"When SMS codes can't be sent\" applies only when sending itself is off-line, never to a limit."
 
-# 2026-10-29 20:10 +03: Task 596 (branch review I1/I2, rulings P3-R14, P3-R15). Help line.
+# Help line.
 msgctxt "Languages::kwtsms.help.limits.p5"
 msgid "The SMS to the old number after a phone change counts against the same per-address limits, and an account gets at most 1 such SMS an hour. A further change inside the hour is saved without the SMS and is noted in the debug log."
 msgstr "The SMS to the old number after a phone change counts against the same per-address limits, and an account gets at most 1 such SMS an hour. A further change inside the hour is saved without the SMS and is noted in the debug log."
 
-# 2026-11-17 00:30 +03: task M3.22 P2, task 596. Help line.
+# task M3.22 P2. Help line.
 msgctxt "Languages::kwtsms.help.limits.p6"
 msgid "A customer gets at most 5 SMS a day from the events the customer does not start: gift certificate updates and vendor replies in a message thread. More are refused and show in Logs as a customer limit. The limit counts each customer, over all vendors."
 msgstr "A customer gets at most 5 SMS a day from the events the customer does not start: gift certificate updates and vendor replies in a message thread. More are refused and show in Logs as a customer limit. The limit counts each customer, over all vendors."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
+# Help page, 1.2.0 sections and carry-forward lines.
 msgctxt "Languages::kwtsms.help.captcha.title"
 msgid "CAPTCHA for codes"
 msgstr "CAPTCHA for codes"
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
+# Help page, 1.2.0 sections and carry-forward lines.
 msgctxt "Languages::kwtsms.help.captcha.intro"
 msgid "Anyone can ask your store to send a code, so a bot can spend your credits. A CAPTCHA makes a visitor prove they're a person first. Only one provider is active at a time: Cloudflare Turnstile, set up in this add-on, or the core reCAPTCHA add-on."
 msgstr "Anyone can ask your store to send a code, so a bot can spend your credits. A CAPTCHA makes a visitor prove they're a person first. Only one provider is active at a time: Cloudflare Turnstile, set up in this add-on, or the core reCAPTCHA add-on."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
+# Help page, 1.2.0 sections and carry-forward lines.
 msgctxt "Languages::kwtsms.help.captcha.modes"
 msgid "There are two modes. If you tick SMS code request under Settings > Image verification, every code request needs a fresh CAPTCHA, even from a signed-in customer; this works with Turnstile and with reCAPTCHA. Without the tick, and with Turnstile on, a CAPTCHA is asked only when a request looks suspicious: the 4th request from one address in an hour, the 3rd code for one phone number in an hour, or the 31st request to the store in 10 minutes. With reCAPTCHA or no provider and no tick, only the rate limits protect you."
 msgstr "There are two modes. If you tick SMS code request under Settings > Image verification, every code request needs a fresh CAPTCHA, even from a signed-in customer; this works with Turnstile and with reCAPTCHA. Without the tick, and with Turnstile on, a CAPTCHA is asked only when a request looks suspicious: the 4th request from one address in an hour, the 3rd code for one phone number in an hour, or the 31st request to the store in 10 minutes. With reCAPTCHA or no provider and no tick, only the rate limits protect you."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
+# Help page, 1.2.0 sections and carry-forward lines.
 msgctxt "Languages::kwtsms.help.captcha.setup_title"
 msgid "Set up Turnstile"
 msgstr "Set up Turnstile"
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
+# Help page, 1.2.0 sections and carry-forward lines.
 msgctxt "Languages::kwtsms.help.captcha.setup"
 msgid "Create a widget in the Cloudflare dashboard (Turnstile). Add your store domain to its hostnames, with and without www if both open your store. Paste the site key and the secret key under CAPTCHA in Settings, tick Use Cloudflare Turnstile as the CAPTCHA, save, and press Check keys. Check keys sends Cloudflare a test token. The secret key is never shown again after you save it."
 msgstr "Create a widget in the Cloudflare dashboard (Turnstile). Add your store domain to its hostnames, with and without www if both open your store. Paste the site key and the secret key under CAPTCHA in Settings, tick Use Cloudflare Turnstile as the CAPTCHA, save, and press Check keys. Check keys sends Cloudflare a test token. The secret key is never shown again after you save it."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
+# Help page, 1.2.0 sections and carry-forward lines.
 msgctxt "Languages::kwtsms.help.captcha.testkeys"
 msgid "To try the setup, Cloudflare publishes test keys. The site key 1x00000000000000000000AA with the secret key 1x0000000000000000000000000000000AA always passes. The site key 2x00000000000000000000AB with the secret key 2x0000000000000000000000000000000AA always fails. Use them on a test store only: they protect nothing."
 msgstr "To try the setup, Cloudflare publishes test keys. The site key 1x00000000000000000000AA with the secret key 1x0000000000000000000000000000000AA always passes. The site key 2x00000000000000000000AB with the secret key 2x0000000000000000000000000000000AA always fails. Use them on a test store only: they protect nothing."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
+# Help page, 1.2.0 sections and carry-forward lines.
 msgctxt "Languages::kwtsms.help.captcha.csp"
 msgid "If your store sends a Content-Security-Policy header, allow https://challenges.cloudflare.com in both script-src and frame-src. Without it the Turnstile widget doesn't load and customers can't pass the check."
 msgstr "If your store sends a Content-Security-Policy header, allow https://challenges.cloudflare.com in both script-src and frame-src. Without it the Turnstile widget doesn't load and customers can't pass the check."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
+# Help page, 1.2.0 sections and carry-forward lines.
 msgctxt "Languages::kwtsms.help.captcha.outage"
 msgid "If Cloudflare can't be reached or answers with a server error, the check doesn't block the visitor, and the rate limits still apply. A wrong secret key or a failed check is refused."
 msgstr "If Cloudflare can't be reached or answers with a server error, the check doesn't block the visitor, and the rate limits still apply. A wrong secret key or a failed check is refused."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
+# Help page, 1.2.0 sections and carry-forward lines.
 msgctxt "Languages::kwtsms.help.captcha.recaptcha"
 msgid "The core reCAPTCHA add-on comes installed without keys, and Turnstile replaces it while it has none. When reCAPTCHA has its keys saved, it stays the provider: turn it off before you switch Turnstile on."
 msgstr "The core reCAPTCHA add-on comes installed without keys, and Turnstile replaces it while it has none. When reCAPTCHA has its keys saved, it stays the provider: turn it off before you switch Turnstile on."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
+# Help page, 1.2.0 sections and carry-forward lines.
 msgctxt "Languages::kwtsms.help.unreachable.title"
 msgid "When the store can't send SMS"
 msgstr "When the store can't send SMS"
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
-# 2026-10-29 05:13 +03: Task M1.12 fix round 1, task 596. Reworded after review (accuracy of the text).
+# Help page, 1.2.0 sections and carry-forward lines.
+# Reworded after review (accuracy of the text).
 msgctxt "Languages::kwtsms.help.unreachable.p1"
 msgid "A code can't leave when sending is off, kwtSMS is unreachable or suspended, the balance is under 1 credit, pilot mode is on, the store daily cap is reached, or the Sender ID is KWT-SMS and test mode is off. The setting When codes cannot be sent decides what customers see."
 msgstr "A code can't leave when sending is off, kwtSMS is unreachable or suspended, the balance is under 1 credit, pilot mode is on, the store daily cap is reached, or the Sender ID is KWT-SMS and test mode is off. The setting When codes cannot be sent decides what customers see."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
+# Help page, 1.2.0 sections and carry-forward lines.
 msgctxt "Languages::kwtsms.help.unreachable.p2"
 msgid "Pause refuses the code request and the form, and tells the customer that SMS codes are unavailable and to try again in a few minutes. Continue lets the form go through with the phone unverified. Both raise an alert."
 msgstr "Pause refuses the code request and the form, and tells the customer that SMS codes are unavailable and to try again in a few minutes. Continue lets the form go through with the phone unverified. Both raise an alert."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
-# 2026-10-29 05:13 +03: Task M1.12 fix round 1, task 596. Reworded after review (accuracy of the text).
+# Help page, 1.2.0 sections and carry-forward lines.
+# Reworded after review (accuracy of the text).
 msgctxt "Languages::kwtsms.help.unreachable.p3"
 msgid "A problem with one number never lets the form continue. The customer sees the same answer as for a sent code, so nobody can probe which numbers work. The store hourly cap never lets the form continue either: customers are asked to try again later."
 msgstr "A problem with one number never lets the form continue. The customer sees the same answer as for a sent code, so nobody can probe which numbers work. The store hourly cap never lets the form continue either: customers are asked to try again later."
 
-# 2026-11-07 02:46 +03: Task M2.7 (1.3.0), task 596. Help page: sign-in and recovery by code.
+# (1.3.0). Help page: sign-in and recovery by code.
 msgctxt "Languages::kwtsms.help.signin.title"
 msgid "Sign in and recover by code"
 msgstr "Sign in and recover by code"
@@ -6701,7 +6693,7 @@ msgctxt "Languages::kwtsms.help.signin.p6"
 msgid "Recovery by code and two-step sign-in: when the two-step number of the account is the number it was recovered with, the recovery code counts as the second step. This is a deliberate choice. Whoever controls that SIM, for example after a SIM swap, can recover the account and pass the second step as well. Where that risk matters, use a different number for the second step: the customer then signs in with the password and a code sent to that number."
 msgstr "Recovery by code and two-step sign-in: when the two-step number of the account is the number it was recovered with, the recovery code counts as the second step. This is a deliberate choice. Whoever controls that SIM, for example after a SIM swap, can recover the account and pass the second step as well. Where that risk matters, use a different number for the second step: the customer then signs in with the password and a code sent to that number."
 
-# 2026-11-07 02:46 +03: Task M2.7 (1.3.0), task 596. Help page: two-step sign-in.
+# (1.3.0). Help page: two-step sign-in.
 msgctxt "Languages::kwtsms.help.twofa.title"
 msgid "Two-step sign-in"
 msgstr "Two-step sign-in"
@@ -6730,12 +6722,12 @@ msgctxt "Languages::kwtsms.help.twofa.p6"
 msgid "Second, clear the second step of one account from the command line, replacing ID with the user id:"
 msgstr "Second, clear the second step of one account from the command line, replacing ID with the user id:"
 
-# 2026-11-07 07:11 +03: Task M2.7, task 596. The option literals moved out of the sentence into pre blocks (isolates did not keep them in order in Arabic).
+# The option literals moved out of the sentence into pre blocks (isolates did not keep them in order in Arabic).
 msgctxt "Languages::kwtsms.help.twofa.p7"
 msgid "To turn one switch off instead of clearing an account, run the same command with one of these options in place of the user id option:"
 msgstr "To turn one switch off instead of clearing an account, run the same command with one of these options in place of the user id option:"
 
-# 2026-11-07 07:11 +03: Task M2.7, task 596. Second half of the old text of twofa.p7.
+# Second half of the old text of twofa.p7.
 msgctxt "Languages::kwtsms.help.twofa.p10"
 msgid "The command runs as the server user, writes an audit row and raises an alert. A root administrator can also reset the second step of another administrator from that account's profile page, never their own."
 msgstr "The command runs as the server user, writes an audit row and raises an alert. A root administrator can also reset the second step of another administrator from that account's profile page, never their own."
@@ -6748,7 +6740,7 @@ msgctxt "Languages::kwtsms.help.twofa.p9"
 msgid "The second step raises its own alerts: the last root administrator let in without a code, the break-glass line on while a switch is on, a second step that was reset, and repeated wrong backup codes."
 msgstr "The second step raises its own alerts: the last root administrator let in without a code, the break-glass line on while a switch is on, a second step that was reset, and repeated wrong backup codes."
 
-# 2026-11-07 02:46 +03: Task M2.7 (1.3.0), task 596. Help page: the code before an order.
+# (1.3.0). Help page: the code before an order.
 msgctxt "Languages::kwtsms.help.checkoutcode.title"
 msgid "Code before an order"
 msgstr "Code before an order"
@@ -6773,12 +6765,12 @@ msgctxt "Languages::kwtsms.help.checkoutcode.p5"
 msgid "When kwtSMS can't be reached, the setting When codes cannot be sent decides: Pause refuses the order, Continue lets it through with the phone unverified. Both raise an alert."
 msgstr "When kwtSMS can't be reached, the setting When codes cannot be sent decides: Pause refuses the order, Continue lets it through with the phone unverified. Both raise an alert."
 
-# 2026-11-07 02:57 +03: Task M2.7 (1.3.0, Open 10), task 596. Help page: another add-on that asks for a checkout code.
+# (1.3.0, Open 10). Help page: another add-on that asks for a checkout code.
 msgctxt "Languages::kwtsms.help.checkoutcode.p6"
 msgid "If another add-on of yours already asks for a code at checkout and sends it through kwtSMS, switch one of the two off. With this mode on, the shopper would get two codes. The store does not detect the other add-on."
 msgstr "If another add-on of yours already asks for a code at checkout and sends it through kwtSMS, switch one of the two off. With this mode on, the shopper would get two codes. The store does not detect the other add-on."
 
-# 2026-11-07 02:46 +03: Task M2.7 (1.3.0), task 596. Help page: country selector and phone validation modes.
+# (1.3.0). Help page: country selector and phone validation modes.
 msgctxt "Languages::kwtsms.help.selector.title"
 msgid "Country selector and phone checks"
 msgstr "Country selector and phone checks"
@@ -6795,7 +6787,7 @@ msgctxt "Languages::kwtsms.help.selector.p3"
 msgid "In the international format mode there is no real country picker: the field already holds the number with its own country code, so the selector only changes the placeholder and follows the code the customer types. Country names come from the core country names in the page language. Where your store keeps English names for Arabic, the Arabic list shows English names."
 msgstr "In the international format mode there is no real country picker: the field already holds the number with its own country code, so the selector only changes the placeholder and follows the code the customer types. Country names come from the core country names in the page language. Where your store keeps English names for Arabic, the Arabic list shows English names."
 
-# 2026-11-07 02:46 +03: Task M2.7 (1.3.0), task 596. Help page: vendor phone confirmation (Multi-Vendor).
+# (1.3.0). Help page: vendor phone confirmation (Multi-Vendor).
 msgctxt "Languages::kwtsms.help.vendorphone.title"
 msgid "Vendor phone confirmation"
 msgstr "Vendor phone confirmation"
@@ -6808,7 +6800,7 @@ msgctxt "Languages::kwtsms.help.vendorphone.p2"
 msgid "A vendor can confirm only the phone of their own company, and only the number the code was sent to; the code works once, in that browser. For each company and each vendor user the limits are 3 codes an hour and 10 a day, and one company may ask for at most 2 different numbers a day, on top of the per-address limits."
 msgstr "A vendor can confirm only the phone of their own company, and only the number the code was sent to; the code works once, in that browser. For each company and each vendor user the limits are 3 codes an hour and 10 a day, and one company may ask for at most 2 different numbers a day, on top of the per-address limits."
 
-# 2026-11-07 02:46 +03: Task M2.7 (1.3.0), task 596. Help page: the send failure alert.
+# (1.3.0). Help page: the send failure alert.
 msgctxt "Languages::kwtsms.help.spike.title"
 msgid "Send failure alert"
 msgstr "Send failure alert"
@@ -6821,90 +6813,90 @@ msgctxt "Languages::kwtsms.help.spike.p2"
 msgid "A failure is a send that failed, was rejected or ended unknown (except one held back by a daily cap), or was deferred because kwtSMS was unreachable or the account is suspended. The SMS of the alert itself is never counted. To get the alert by SMS too, turn on the Send failure alert text on the Templates page: it goes to the administrator phones, once an hour, and it is off by default."
 msgstr "A failure is a send that failed, was rejected or ended unknown (except one held back by a daily cap), or was deferred because kwtSMS was unreachable or the account is suspended. The SMS of the alert itself is never counted. To get the alert by SMS too, turn on the Send failure alert text on the Templates page: it goes to the administrator phones, once an hour, and it is off by default."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
+# Help page, 1.2.0 sections and carry-forward lines.
 msgctxt "Languages::kwtsms.help.optout.p4"
 msgid "The opt-out box shows only while a customer SMS for an order status change, an order update, or a shipment is on for the storefront. With all three off, the box is hidden, and a customer's saved choice is kept."
 msgstr "The opt-out box shows only while a customer SMS for an order status change, an order update, or a shipment is on for the storefront. With all three off, the box is hidden, and a customer's saved choice is kept."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
+# Help page, 1.2.0 sections and carry-forward lines.
 msgctxt "Languages::kwtsms.help.test.p4"
 msgid "While test mode is on, kwtSMS accepts code SMS but delivers none, so customers can't finish a sign-up that needs a code. Turn off test mode before you turn on a code feature for customers."
 msgstr "While test mode is on, kwtSMS accepts code SMS but delivers none, so customers can't finish a sign-up that needs a code. Turn off test mode before you turn on a code feature for customers."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
+# Help page, 1.2.0 sections and carry-forward lines.
 msgctxt "Languages::kwtsms.help.upgrade.title"
 msgid "Upgrading"
 msgstr "Upgrading"
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
-# 2026-10-29 05:13 +03: Task M1.12 fix round 1, task 596. Reworded after review (accuracy of the text).
+# Help page, 1.2.0 sections and carry-forward lines.
+# Reworded after review (accuracy of the text).
 msgctxt "Languages::kwtsms.help.upgrade.p1"
 msgid "An upgrade keeps your credentials, settings, switches, and edited texts, and sends nothing new: every new feature stays off until you turn it on. It doesn't process customer data. The phone index builds only after you turn on a phone rule or a code feature."
 msgstr "An upgrade keeps your credentials, settings, switches, and edited texts, and sends nothing new: every new feature stays off until you turn it on. It doesn't process customer data. The phone index builds only after you turn on a phone rule or a code feature."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
+# Help page, 1.2.0 sections and carry-forward lines.
 msgctxt "Languages::kwtsms.help.upgrade.p2"
 msgid "The Upgrade Center requests its own restore script over HTTP before it installs a package. If your store sits behind a login wall (Cloudflare Access, HTTP basic authentication, an IP allow list), that check fails. Allow the request, or lift the wall, while you upgrade."
 msgstr "The Upgrade Center requests its own restore script over HTTP before it installs a package. If your store sits behind a login wall (Cloudflare Access, HTTP basic authentication, an IP allow list), that check fails. Allow the request, or lift the wall, while you upgrade."
 
-# 2026-10-29 04:12 +03: Task M1.12, task 596. Help page, 1.2.0 sections and carry-forward lines.
-# 2026-11-11 16:55 +03: task 596. upgrade.p3 rewritten: the core notice names the file only for a syntax error, not for a
-# header language that does not match its folder (Languages::installLanguagePack); SafatMall saw FAILED with no file.
+# Help page, 1.2.0 sections and carry-forward lines.
+# upgrade.p3 rewritten: the core notice names the file only for a syntax error, not for a
+# header language that does not match its folder (Languages::installLanguagePack), so a store saw FAILED with no file.
 msgctxt "Languages::kwtsms.help.upgrade.p3"
 msgid "If the Upgrade Center marks a language FAILED, a .po file of another add-on or theme is usually broken. CS-Cart reloads every .po file of that language and stops at the first one that fails. The red notice names that file only when it has a syntax error. If no file is named, look for a .po file whose Language: header doesn't match its folder, for example an English file under var/langs/ar. Fix or remove that file, then run the upgrade again."
 msgstr "If the Upgrade Center marks a language FAILED, a .po file of another add-on or theme is usually broken. CS-Cart reloads every .po file of that language and stops at the first one that fails. The red notice names that file only when it has a syntax error. If no file is named, look for a .po file whose Language: header doesn't match its folder, for example an English file under var/langs/ar. Fix or remove that file, then run the upgrade again."
 
-# 2026-10-29 05:13 +03: Task M1.12 fix round 1 (I1), task 596. reCAPTCHA is configured but the SMS code request is not ticked.
+# reCAPTCHA is configured but the SMS code request is not ticked.
 msgctxt "Languages::kwtsms.integrations.captcha.provider.recaptcha_unticked"
 msgid "CAPTCHA provider for SMS codes: none. reCAPTCHA is on, but SMS code request isn't ticked under Settings > Image verification."
 msgstr "CAPTCHA provider for SMS codes: none. reCAPTCHA is on, but SMS code request isn't ticked under Settings > Image verification."
 
-# 2026-11-04 12:42 +03: Task RC2 item 3, task 596. Any active CAPTCHA provider.
+# Any active CAPTCHA provider.
 msgctxt "Languages::kwtsms.integrations.captcha.provider.third_party"
 msgid "CAPTCHA provider for SMS codes: [name] (a third-party CAPTCHA add-on)."
 msgstr "CAPTCHA provider for SMS codes: [name] (a third-party CAPTCHA add-on)."
 
-# 2026-11-04 12:42 +03: Task RC2 item 3, task 596. Any active CAPTCHA provider.
+# Any active CAPTCHA provider.
 msgctxt "Languages::kwtsms.integrations.captcha.provider.third_party_unticked"
 msgid "CAPTCHA provider for SMS codes: none. [name] is the active CAPTCHA, but SMS code request isn't ticked under Settings > Image verification."
 msgstr "CAPTCHA provider for SMS codes: none. [name] is the active CAPTCHA, but SMS code request isn't ticked under Settings > Image verification."
 
-# 2026-11-04 12:42 +03: Task RC2 item 3, task 596. Any active CAPTCHA provider.
+# Any active CAPTCHA provider.
 msgctxt "Languages::kwtsms.integrations.captcha.driver"
 msgid "Active CAPTCHA driver: [class]."
 msgstr "Active CAPTCHA driver: [class]."
 
-# 2026-11-04 12:42 +03: Task RC2 item 3, task 596. Any active CAPTCHA provider.
+# Any active CAPTCHA provider.
 msgctxt "Languages::kwtsms.integrations.captcha.inactive"
 msgid "[name] is active but does not protect the SMS code form; use Cloudflare Turnstile or a CAPTCHA that registers with CS-Cart's image verification."
 msgstr "[name] is active but does not protect the SMS code form; use Cloudflare Turnstile or a CAPTCHA that registers with CS-Cart's image verification."
 
-# 2026-11-04 12:42 +03: Task RC2 item 3, task 596. Any active CAPTCHA provider.
+# Any active CAPTCHA provider.
 msgctxt "Languages::kwtsms.settings.warn_captcha_tick"
 msgid "Tick 'SMS code request' in Settings > Image verification to protect the code form with [name]."
 msgstr "Tick 'SMS code request' in Settings > Image verification to protect the code form with [name]."
 
-# 2026-11-04 12:42 +03: Task RC2 item 3, task 596. Any active CAPTCHA provider.
+# Any active CAPTCHA provider.
 msgctxt "Languages::kwtsms.settings.info_captcha_addon"
 msgid "[name] is active but does not protect the SMS code form; use Cloudflare Turnstile or a CAPTCHA that registers with CS-Cart's image verification."
 msgstr "[name] is active but does not protect the SMS code form; use Cloudflare Turnstile or a CAPTCHA that registers with CS-Cart's image verification."
 
-# 2026-11-04 12:42 +03: Task RC2 item 3, task 596. Any active CAPTCHA provider.
+# Any active CAPTCHA provider.
 msgctxt "Languages::kwtsms.settings.info_turnstile_idle"
 msgid "Cloudflare Turnstile is saved but not used: [name] is the active CAPTCHA provider. Turn that add-on off to use Turnstile."
 msgstr "Cloudflare Turnstile is saved but not used: [name] is the active CAPTCHA provider. Turn that add-on off to use Turnstile."
 
-# 2026-11-04 14:35 +03: RC2 fix1 item 1, task 596. The active third-party CAPTCHA driver is not set up: it protects nothing.
+# The active third-party CAPTCHA driver is not set up: it protects nothing.
 msgctxt "Languages::kwtsms.settings.warn_captcha_unconfigured"
 msgid "[name] is the active CAPTCHA but is not set up, so the code form has no CAPTCHA. Anyone can request code SMS; only the rate limits protect your balance, and the store sends at most [cap] code SMS a day (then new codes are refused until tomorrow). Finish setting up [name], or set up Cloudflare Turnstile below."
 msgstr "[name] is the active CAPTCHA but is not set up, so the code form has no CAPTCHA. Anyone can request code SMS; only the rate limits protect your balance, and the store sends at most [cap] code SMS a day (then new codes are refused until tomorrow). Finish setting up [name], or set up Cloudflare Turnstile below."
 
-# 2026-11-04 14:35 +03: RC2 fix1 item 1, task 596. Integrations line for the same state.
+# Integrations line for the same state.
 msgctxt "Languages::kwtsms.integrations.captcha.unconfigured"
 msgid "[name] is the active CAPTCHA but is not set up, so it does not protect the SMS code form."
 msgstr "[name] is the active CAPTCHA but is not set up, so it does not protect the SMS code form."
 
-# 2026-11-04 18:21 +03: Task M2.0 (1.3.0), task 596. The "Sign-in and security" section of Settings (shell; the fields arrive with the
+# (1.3.0). The "Sign-in and security" section of Settings (shell; the fields arrive with the
 # tasks of Milestone 2).
 msgctxt "Languages::kwtsms.settings.signin_title"
 msgid "Sign-in and security"
@@ -6914,7 +6906,7 @@ msgctxt "Languages::kwtsms.settings.signin_help"
 msgid "Sign-in by code, two-step sign-in, recovery by code and checkout verification appear here. Every option is off until you turn it on."
 msgstr "Sign-in by code, two-step sign-in, recovery by code and checkout verification appear here. Every option is off until you turn it on."
 
-# 2026-11-04 18:40 +03: Task M2.0 (1.3.0), task 596. Labels of the 11 hidden settings (the Lifecycle test requires one per setting).
+# (1.3.0). Labels of the 11 hidden settings (the Lifecycle test requires one per setting).
 msgctxt "SettingsOptions::kwtsms::login_code"
 msgid "Sign in with an SMS code"
 msgstr "Sign in with an SMS code"
@@ -6959,7 +6951,7 @@ msgctxt "SettingsOptions::kwtsms::fail_spike_threshold"
 msgid "Failures in 15 minutes before the alert"
 msgstr "Failures in 15 minutes before the alert"
 
-# 2026-11-04 19:06 +03: Task M2.1 (sign-in with a phone and an SMS code, P3-42, P3-46), task 596. Neutral request message, blind wrong-code copy, the
+# Neutral request message, blind wrong-code copy, the
 # sign-in link and page, and the Settings field.
 msgctxt "Languages::kwtsms.code.blind_login"
 msgid "If this number belongs to an account, a code is on its way. No SMS within a minute? Check the number or sign in with your email."
@@ -7021,17 +7013,17 @@ msgctxt "Languages::kwtsms.settings.signin_verified_note"
 msgid "Sign-in and recovery by code work only for numbers verified by a code: [n] accounts have one."
 msgstr "Sign-in and recovery by code work only for numbers verified by a code: [n] accounts have one."
 
-# 2026-11-04 19:56 +03: Task M2.1 (e2e screenshot review), task 596. The save button of the Sign-in and security section.
+# (e2e screenshot review). The save button of the Sign-in and security section.
 msgctxt "Languages::kwtsms.settings.signin_save"
 msgid "Save sign-in settings"
 msgstr "Save sign-in settings"
 
-# 2026-11-04 22:50 +03: Task M2.2a (SafatMall B3), task 596. The code page, the opt-in page and the Settings fields of the two-step sign-in.
+# The code page, the opt-in page and the Settings fields of the two-step sign-in.
 msgctxt "Languages::kwtsms.twofa.title"
 msgid "Enter your code"
 msgstr "Enter your code"
 
-# 2026-11-07 02:42 +03: Task M2.7 (ruling 22:04), task 596. No [phone] placeholder: the masked number is a bdi dir=ltr element after the sentence (it read reversed in Arabic).
+# No [phone] placeholder: the masked number is a bdi dir=ltr element after the sentence (it read reversed in Arabic).
 msgctxt "Languages::kwtsms.twofa.intro"
 msgid "Enter the code we sent to this number:"
 msgstr "Enter the code we sent to this number:"
@@ -7108,7 +7100,7 @@ msgctxt "Languages::kwtsms.twofa.profile_title"
 msgid "SMS code at sign-in"
 msgstr "SMS code at sign-in"
 
-# 2026-11-07 02:42 +03: Task M2.7 (ruling 22:04), task 596. No [phone] placeholder, see twofa.intro.
+# No [phone] placeholder, see twofa.intro.
 msgctxt "Languages::kwtsms.twofa.state_on"
 msgid "An SMS code is asked at sign-in. Codes go to this number:"
 msgstr "An SMS code is asked at sign-in. Codes go to this number:"
@@ -7117,7 +7109,7 @@ msgctxt "Languages::kwtsms.twofa.state_off"
 msgid "No SMS code is asked at sign-in."
 msgstr "No SMS code is asked at sign-in."
 
-# 2026-11-07 02:42 +03: Task M2.7 (ruling 22:04), task 596. No [phone] placeholder, see twofa.intro.
+# No [phone] placeholder, see twofa.intro.
 msgctxt "Languages::kwtsms.twofa.profile_enable_hint"
 msgid "To turn this on, enter the code we send to the mobile number on your account:"
 msgstr "To turn this on, enter the code we send to the mobile number on your account:"
@@ -7211,7 +7203,7 @@ msgid "KWTSMS_2FA_OFF is set in config.local.php: no sign-in is held for a code.
 msgstr "KWTSMS_2FA_OFF is set in config.local.php: no sign-in is held for a code. Remove the line to use the second step again."
 
 
-# 2026-11-05 07:31 +03: Task M2.2b (SafatMall B3, P3-52), task 596. Backup codes, the guard of required, reset, alerts.
+# Backup codes, the guard of required, reset, alerts.
 msgctxt "Languages::kwtsms.twofa.backup_link"
 msgid "Use a backup code instead"
 msgstr "Use a backup code instead"
@@ -7432,7 +7424,7 @@ msgctxt "Languages::kwtsms.settings.twofa_vend.error"
 msgid "Required for vendors could not be checked, so nothing was changed. Try again."
 msgstr "Required for vendors could not be checked, so nothing was changed. Try again."
 
-# 2026-11-05 16:38 +03: Task M2.3 (SafatMall B4, P3-53), task 596. Recovery by an SMS code: the login form link, the page, the
+# Recovery by an SMS code: the login form link, the page, the
 # failure text and the Settings field.
 msgctxt "Languages::kwtsms.recover.link"
 msgid "Forgot your password? Use your mobile number"
@@ -7470,7 +7462,7 @@ msgctxt "Languages::kwtsms.settings.recover_code_help"
 msgid "When on, the login form links to a page where a customer asks for a code on a mobile number and then sets a new password. Only active customer accounts whose number was verified by a code can use it. The page never says whether a number has an account. The email reset stays as it is."
 msgstr "When on, the login form links to a page where a customer asks for a code on a mobile number and then sets a new password. Only active customer accounts whose number was verified by a code can use it. The page never says whether a number has an account. The email reset stays as it is."
 
-# 2026-11-05 20:52 +03: Task M2.4 (SafatMall B6, P3-54), task 596. The SMS code before an order is placed.
+# The SMS code before an order is placed.
 msgctxt "Languages::kwtsms.checkout.code_required"
 msgid "Verify your mobile number with the SMS code to place your order."
 msgstr "Verify your mobile number with the SMS code to place your order."
@@ -7479,7 +7471,7 @@ msgctxt "Languages::kwtsms.checkout.field_label"
 msgid "SMS code for this order"
 msgstr "SMS code for this order"
 
-# 2026-11-06 03:09 +03: Task M2.4 fix 1 (security review I2), task 596. A customer's own API order is asked for the checkout code.
+# A customer's own API order is asked for the checkout code.
 msgctxt "Languages::kwtsms.checkout.api_code_required"
 msgid "This order needs a verified mobile number. A customer account can place orders through the API only when the phone number of the order is the verified phone number of the account. Verify the number in the store first, or place the order in the store."
 msgstr "This order needs a verified mobile number. A customer account can place orders through the API only when the phone number of the order is the verified phone number of the account. Verify the number in the store first, or place the order in the store."
@@ -7632,7 +7624,7 @@ msgctxt "Languages::kwtsms.vendorphone.edit_company"
 msgid "Edit the company profile"
 msgstr "Edit the company profile"
 
-# 2026-11-06 22:07 +03: Task M2.11 (P3-41, P3-57), task 596. The send-failure spike alert: the admin notice and e-mail
+# The send-failure spike alert: the admin notice and e-mail
 # (plural on [count]), the staff SMS default text, the event and placeholder names, the Settings fields.
 msgctxt "Languages::kwtsms.alert.send_fail_spike.title"
 msgid "SMS sends are failing"
@@ -7654,7 +7646,7 @@ msgctxt "Languages::kwtsms.templates.ph_count"
 msgid "Number of failed sends"
 msgstr "Number of failed sends"
 
-# 2026-11-07 02:46 +03: Task M2.7 (M2.11 review minor), task 596. Own label for the failure window placeholder (the code lifetime keeps ph_minutes).
+# Own label for the failure window placeholder (the code lifetime keeps ph_minutes).
 msgctxt "Languages::kwtsms.templates.ph_window_minutes"
 msgid "Minutes of the failure window"
 msgstr "Minutes of the failure window"
@@ -7683,37 +7675,37 @@ msgctxt "Languages::kwtsms.settings.fail_spike_threshold_help"
 msgid "Alert when more than this many sends fail within 15 minutes (1 to 10000). The default is 10."
 msgstr "Alert when more than this many sends fail within 15 minutes (1 to 10000). The default is 10."
 
-# 2026-11-07 23:57 +03: M2.10 G1 (CS-Cart 4.20.1 guards), task 596. Settings refusal and red note.
+# M2.10 G1 (CS-Cart 4.20.1 guards). Settings refusal and red note.
 msgctxt "Languages::kwtsms.settings.core_twofa"
 msgid "Two-step sign-in stays off. This CS-Cart can't hold a sign-in for the second step: the login_user_pre hook is missing or doesn't pass the user by reference, or the password sign-in functions are missing. A recovery key or social sign-in would skip the second step."
 msgstr "Two-step sign-in stays off. This CS-Cart can't hold a sign-in for the second step: the login_user_pre hook is missing or doesn't pass the user by reference, or the password sign-in functions are missing. A recovery key or social sign-in would skip the second step."
 
-# 2026-11-08 00:04 +03: M2.10 G3 (CS-Cart 4.20.1 guards), task 596. Settings refusal and red note.
+# M2.10 G3 (CS-Cart 4.20.1 guards). Settings refusal and red note.
 msgctxt "Languages::kwtsms.settings.core_recover"
 msgid "Sign-in recovery by code stays off. This CS-Cart can't issue the session-bound recovery key the add-on needs: fn_generate_ekey doesn't take the data parameter, or a recovery key function is missing. Recovery by e-mail still works."
 msgstr "Sign-in recovery by code stays off. This CS-Cart can't issue the session-bound recovery key the add-on needs: fn_generate_ekey doesn't take the data parameter, or a recovery key function is missing. Recovery by e-mail still works."
 
-# 2026-11-08 00:04 +03: M2.10 G4 (CS-Cart 4.20.1 guards), task 596. Settings refusal and red note.
+# M2.10 G4 (CS-Cart 4.20.1 guards). Settings refusal and red note.
 msgctxt "Languages::kwtsms.settings.core_checkout"
 msgid "The checkout code stays off. This CS-Cart doesn't call the order hooks pre_place_order and place_order, so the add-on couldn't refuse an order without a code."
 msgstr "The checkout code stays off. This CS-Cart doesn't call the order hooks pre_place_order and place_order, so the add-on couldn't refuse an order without a code."
 
-# 2026-11-08 00:06 +03: M2.10 G5 (CS-Cart 4.20.1 guards), task 596. Settings refusal (feature stays off).
+# M2.10 G5 (CS-Cart 4.20.1 guards). Settings refusal (feature stays off).
 msgctxt "Languages::kwtsms.settings.core_anchor"
 msgid "This feature stays off. The storefront theme is missing a template hook that shows the SMS code box or link: [anchors]. Add the hook to the theme template, then save again."
 msgstr "This feature stays off. The storefront theme is missing a template hook that shows the SMS code box or link: [anchors]. Add the hook to the theme template, then save again."
 
-# 2026-11-08 00:06 +03: M2.10 G5 (CS-Cart 4.20.1 guards), task 596. Settings red note (feature is on).
+# M2.10 G5 (CS-Cart 4.20.1 guards). Settings red note (feature is on).
 msgctxt "Languages::kwtsms.settings.core_anchor_on"
 msgid "This feature is on, but the storefront theme is missing a template hook that shows the SMS code box or link: [anchors]. Customers can't see it, so the feature can't work, and the checkout code refuses orders that need a code. Add the hook to the theme template, or turn the feature off."
 msgstr "This feature is on, but the storefront theme is missing a template hook that shows the SMS code box or link: [anchors]. Customers can't see it, so the feature can't work, and the checkout code refuses orders that need a code. Add the hook to the theme template, or turn the feature off."
 
-# 2026-11-08 00:09 +03: M2.10 (CS-Cart 4.20.1 guards), task 596. Help: the red notes of the Settings page.
+# M2.10 (CS-Cart 4.20.1 guards). Help: the red notes of the Settings page.
 msgctxt "Languages::kwtsms.help.codes.p12"
 msgid "A red note on the Settings page means this CS-Cart can't carry a feature, and the feature stays off. Two-step sign-in needs the login_user_pre hook and the password sign-in functions. Recovery by code needs fn_generate_ekey with its data parameter and the recovery key functions. The checkout code needs the hooks pre_place_order and place_order. The checkout code and sign-in by code also need template hooks in the storefront theme: checkout:final_section_customer_notes in views/checkout/components/final_section.tpl, orders:repay in views/orders/details.tpl, and index:login_buttons in views/auth/login_form.tpl. A custom theme that removed one of them needs it back."
 msgstr "A red note on the Settings page means this CS-Cart can't carry a feature, and the feature stays off. Two-step sign-in needs the login_user_pre hook and the password sign-in functions. Recovery by code needs fn_generate_ekey with its data parameter and the recovery key functions. The checkout code needs the hooks pre_place_order and place_order. The checkout code and sign-in by code also need template hooks in the storefront theme: checkout:final_section_customer_notes in views/checkout/components/final_section.tpl, orders:repay in views/orders/details.tpl, and index:login_buttons in views/auth/login_form.tpl. A custom theme that removed one of them needs it back."
 
-# 2026-11-12 02:06 +03: task 596 M3.0 (1.4.0 data model). Labels of the 5 hidden 1.4.0 settings (the Lifecycle test requires one per setting).
+# M3.0 (1.4.0 data model). Labels of the 5 hidden 1.4.0 settings (the Lifecycle test requires one per setting).
 msgctxt "SettingsOptions::kwtsms::bis_max_recipients"
 msgid "Most recipients of one back-in-stock SMS"
 msgstr "Most recipients of one back-in-stock SMS"
@@ -7730,12 +7722,12 @@ msgctxt "SettingsOptions::kwtsms::missing_phone_prompt"
 msgid "Ask customers without a phone to add one"
 msgstr "Ask customers without a phone to add one"
 
-# 2026-11-12 02:06 +03: task 596 M3.0 (P3-64). The attempt reason of a required dedupe key that did not resolve (Admin\LogsPage::LABELLED_REASONS).
+# M3.0. The attempt reason of a required dedupe key that did not resolve (Admin\LogsPage::LABELLED_REASONS).
 msgctxt "Languages::kwtsms.logs.reason.dedupe_unresolved"
 msgid "Not sent: the repeat check of this SMS could not be worked out from the event data."
 msgstr "Not sent: the repeat check of this SMS could not be worked out from the event data."
 
-# 2026-11-12 07:40 +03: Task M3.1 (B1, RMA return status SMS), task 596. Default family texts of rma.status_changed (C, A, V), the Templates heading and row names.
+# (B1, RMA return status SMS). Default family texts of rma.status_changed (C, A, V), the Templates heading and row names.
 msgctxt "Languages::kwtsms.tpl.rma.status_changed.C"
 msgid "{store_name}: Return {return_id} for order {order_id} is now {return_status}."
 msgstr "{store_name}: Return {return_id} for order {order_id} is now {return_status}."
@@ -7760,7 +7752,7 @@ msgctxt "Languages::kwtsms.templates.row_return_status"
 msgid "Return status: [status]"
 msgstr "Return status: [status]"
 
-# 2026-11-12 07:40 +03: Task M3.1 (B1), task 596. Names of the two return placeholders in the Templates editor.
+# Names of the two return placeholders in the Templates editor.
 msgctxt "Languages::kwtsms.templates.ph_return_id"
 msgid "Return number"
 msgstr "Return number"
@@ -7769,7 +7761,7 @@ msgctxt "Languages::kwtsms.templates.ph_return_status"
 msgid "Return status"
 msgstr "Return status"
 
-# 2026-11-14 05:30 +03: Task M3.2 (B2, call request SMS), task 596. Default A and V texts of the two call request events, the Templates heading, row names and the request number placeholder. {customer_phone} is the requester's number as digits; the requester's name is never a placeholder.
+# (B2, call request SMS). Default A and V texts of the two call request events, the Templates heading, row names and the request number placeholder. {customer_phone} is the requester's number as digits; the requester's name is never a placeholder.
 msgctxt "Languages::kwtsms.tpl.call_requests.request_created.A"
 msgid "{store_name}: New call request {request_id}. Phone: {customer_phone}"
 msgstr "{store_name}: New call request {request_id}. Phone: {customer_phone}"
@@ -7802,7 +7794,7 @@ msgctxt "Languages::kwtsms.templates.ph_request_id"
 msgid "Request number"
 msgstr "Request number"
 
-# 2026-11-14 07:53 +03: task 596 M3.2 review I2. Logs reasons of the vendor SMS guards.
+# M3.2 review I2. Logs reasons of the vendor SMS guards.
 msgctxt "Languages::kwtsms.logs.reason.vendor_day_ceiling"
 msgid "A vendor SMS from a public form was refused: the vendor reached its daily limit for that form."
 msgstr "A vendor SMS from a public form was refused: the vendor reached its daily limit for that form."
@@ -7811,7 +7803,7 @@ msgctxt "Languages::kwtsms.logs.reason.vendor_quota_reserved"
 msgid "A vendor SMS from a public form was refused: the vendor already used half of its monthly SMS quota."
 msgstr "A vendor SMS from a public form was refused: the vendor already used half of its monthly SMS quota."
 
-# 2026-11-17 00:30 +03: task M3.22 P2, task 596. Logs reason of the per-customer daily ceiling.
+# task M3.22 P2. Logs reason of the per-customer daily ceiling.
 msgctxt "Languages::kwtsms.logs.reason.customer_day_ceiling"
 msgid "A customer SMS was refused: the customer already got 5 SMS of this kind today."
 msgstr "A customer SMS was refused: the customer already got 5 SMS of this kind today."
@@ -7824,7 +7816,7 @@ msgctxt "Languages::kwtsms.logs.reason.coalesced"
 msgid "This SMS was combined with a later SMS about the same order, so only the later one was sent."
 msgstr "This SMS was combined with a later SMS about the same order, so only the later one was sent."
 
-# 2026-11-14 09:40 +03: Task M3.3 (B3, back-in-stock SMS), task 596. The customer text, the Templates row name, the {product_url} placeholder and the Settings field of the fan-out cap. One SMS goes to each registered subscriber that has a phone, at most the cap per restock.
+# (B3, back-in-stock SMS). The customer text, the Templates row name, the {product_url} placeholder and the Settings field of the fan-out cap. One SMS goes to each registered subscriber that has a phone, at most the cap per restock.
 msgctxt "Languages::kwtsms.tpl.product.back_in_stock.C"
 msgid "{store_name}: {product_name} is back in stock. {product_url}"
 msgstr "{store_name}: {product_name} is back in stock. {product_url}"
@@ -7849,7 +7841,7 @@ msgctxt "Languages::kwtsms.settings.bis_max_recipients_help"
 msgid "The most subscribers who get the back in stock SMS for one restock (1 to 500, the default is 500). Only registered customers with a phone number are counted; the rest of the subscribers get the e-mail only. Switch the SMS on in Administration > Notifications."
 msgstr "The most subscribers who get the back in stock SMS for one restock (1 to 500, the default is 500). Only registered customers with a phone number are counted; the rest of the subscribers get the e-mail only. Switch the SMS on in Administration > Notifications."
 
-# 2026-11-14 13:26 +03: Task M3.4 (B4, gift certificate SMS to the purchaser), task 596. Default C texts of the status family and of "updated", the Templates heading, row names and the placeholder names. The certificate code is never a placeholder.
+# (B4, gift certificate SMS to the purchaser). Default C texts of the status family and of "updated", the Templates heading, row names and the placeholder names. The certificate code is never a placeholder.
 msgctxt "Languages::kwtsms.tpl.gift_certificates.gift_certificate.status_changed.C"
 msgid "{store_name}: Your gift certificate {gift_cert_id} ({amount} {currency}) is now {gc_status}."
 msgstr "{store_name}: Your gift certificate {gift_cert_id} ({amount} {currency}) is now {gc_status}."
@@ -7902,7 +7894,7 @@ msgctxt "Languages::kwtsms.templates.ph_gc_status"
 msgid "Gift certificate status"
 msgstr "Gift certificate status"
 
-# 2026-11-14 17:25 +03: Task M3.5 (B5, review, discussion and vendor message SMS), task 596. Default texts of the ten events, the Templates heading, row names and the placeholder names. No post, review or message text, rating or author name is a placeholder.
+# (B5, review, discussion and vendor message SMS). Default texts of the ten events, the Templates heading, row names and the placeholder names. No post, review or message text, rating or author name is a placeholder.
 msgctxt "Languages::kwtsms.tpl.discussion.products.new_post.A"
 msgid "{store_name}: New post on {object_name}."
 msgstr "{store_name}: New post on {object_name}."
@@ -8027,7 +8019,7 @@ msgctxt "Languages::kwtsms.templates.ph_thread_id"
 msgid "Thread number"
 msgstr "Thread number"
 
-# 2026-11-15 01:51 +03: Task M3.6 (B6, vendor status, update and plan SMS), task 596. Default texts of the vendor status family, the vendor order update and the two plan change texts, the Templates heading, the row name and the placeholder name. No vendor or customer name is a placeholder.
+# (B6, vendor status, update and plan SMS). Default texts of the vendor status family, the vendor order update and the two plan change texts, the Templates heading, the row name and the placeholder name. No vendor or customer name is a placeholder.
 msgctxt "Languages::kwtsms.templates.group_vendor_plans"
 msgid "Vendor plans"
 msgstr "Vendor plans"
@@ -8044,7 +8036,7 @@ msgctxt "Languages::kwtsms.templates.ph_company_id"
 msgid "Vendor id"
 msgstr "Vendor id"
 
-# 2026-11-15 21:02 +03: Task M3.18 (G2, P3-75), task 596. Per-vendor Sender ID: the Vendor SMS page column, the Settings switch and the admin alert vendor_sender_invalid.
+# Per-vendor Sender ID: the Vendor SMS page column, the Settings switch and the admin alert vendor_sender_invalid.
 msgctxt "Languages::kwtsms.vendors.col.sender"
 msgid "Sender ID"
 msgstr "Sender ID"
@@ -8149,7 +8141,7 @@ msgctxt "Languages::kwtsms.alert.vendor_sender_invalid.text"
 msgid "The Sender ID [sender] of vendor [vendor] is no longer on your kwtSMS account or was banned, so that vendor's SMS go out under the storefront Sender ID. Pick another Sender ID for it on the Vendor SMS page."
 msgstr "The Sender ID [sender] of vendor [vendor] is no longer on your kwtSMS account or was banned, so that vendor's SMS go out under the storefront Sender ID. Pick another Sender ID for it on the Vendor SMS page."
 
-# 2026-11-16 14:00 +03: Task M3.7 (B7, P3-68), task 596. SMS conditions per event: the Conditions dialog of a Templates row and its Logs reasons.
+# SMS conditions per event: the Conditions dialog of a Templates row and its Logs reasons.
 msgctxt "Languages::kwtsms.conditions.button"
 msgid "Conditions"
 msgstr "Conditions"
@@ -8238,7 +8230,7 @@ msgctxt "Languages::kwtsms.logs.reason.condition_shipping"
 msgid "The order's shipping method is not in the Conditions of this row, so no SMS was sent."
 msgstr "The order's shipping method is not in the Conditions of this row, so no SMS was sent."
 
-# 2026-11-16 16:50 +03: M3.7 fix round 1, task 596 (I2, I3): storefront override notes and the quiet-hours exemption line.
+# M3.7: storefront override notes and the quiet-hours exemption line.
 msgctxt "Languages::kwtsms.conditions.overrides"
 msgid "This storefront has its own conditions. They replace the ones of All storefronts, even when they are empty."
 msgstr "This storefront has its own conditions. They replace the ones of All storefronts, even when they are empty."
@@ -8251,12 +8243,12 @@ msgctxt "Languages::kwtsms.conditions.quiet_exempt"
 msgid "Quiet hours never hold a new order alert, so there is no quiet hours option here."
 msgstr "Quiet hours never hold a new order alert, so there is no quiet hours option here."
 
-# 2026-11-16 23:54 +03: Task M3.20, task 596. Logs label of the attempt reason not_mobile (Admin\LogsPage::LABELLED_REASONS).
+# Logs label of the attempt reason not_mobile (Admin\LogsPage::LABELLED_REASONS).
 msgctxt "Languages::kwtsms.logs.reason.not_mobile"
 msgid "Not a mobile number"
 msgstr "Not a mobile number"
 
-# 2026-11-16 23:30 +03: Task M3.11 (B11, P3-72), task 596. Bulk resend from the Logs: checkboxes, confirm step, notifications.
+# Bulk resend from the Logs: checkboxes, confirm step, notifications.
 msgctxt "Languages::kwtsms.logs.bulk.pick"
 msgid "Select for resend"
 msgstr "Select for resend"
@@ -8329,7 +8321,7 @@ msgctxt "Languages::kwtsms.logs.resend.bulk_cap"
 msgid "A sending limit was reached, so the bulk resend stopped here."
 msgstr "A sending limit was reached, so the bulk resend stopped here."
 
-# 2026-11-16 23:55 +03: Task M3.10 (B10, P3-71), task 596. Templates export and import.
+# Templates export and import.
 msgctxt "Languages::kwtsms.templates.transfer_title"
 msgid "Export and import texts"
 msgstr "Export and import texts"
@@ -8490,7 +8482,7 @@ msgctxt "Languages::kwtsms.templates.import_reason_bad_language"
 msgid "The language code is not valid."
 msgstr "The language code is not valid."
 
-# 2026-11-17 00:40 +03: Task M3.10 fix round 1, task 596. Refusal reasons of the write set.
+# Refusal reasons of the write set.
 msgctxt "Languages::kwtsms.templates.import_reason_too_many_changes"
 msgid "More than 300 rows would change or be refused. Split the file so that every row can be checked in the preview."
 msgstr "More than 300 rows would change or be refused. Split the file so that every row can be checked in the preview."
@@ -8503,7 +8495,7 @@ msgctxt "Languages::kwtsms.templates.import_reason_not_previewed"
 msgid "This row was not part of the preview. Preview again."
 msgstr "This row was not part of the preview. Preview again."
 
-# 2026-11-16 23:47 +03: Task M3.19 (G3, G4, G6; P3-76, P3-77), task 596: code KPIs and Unlock, test SMS safeguards, IP lockdown guidance.
+# code KPIs and Unlock, test SMS safeguards, IP lockdown guidance.
 msgctxt "Languages::kwtsms.settings.ip_lockdown"
 msgid "If your kwtSMS account limits API access to listed IP addresses, add this server's outgoing IP address at kwtsms.com, or kwtSMS answers ERR024."
 msgstr "If your kwtSMS account limits API access to listed IP addresses, add this server's outgoing IP address at kwtsms.com, or kwtSMS answers ERR024."
@@ -8568,12 +8560,12 @@ msgctxt "Languages::kwtsms.dash.codes.unlock_none"
 msgid "That number is not locked now. Nothing was changed."
 msgstr "That number is not locked now. Nothing was changed."
 
-# 2026-11-17 00:30 +03: Task M3.19 ruling (M6), task 596. The unlock needs the store's crypt_key.
+# The unlock needs the store's crypt_key.
 msgctxt "Languages::kwtsms.dash.codes.unlock_key"
 msgid "Unlock is off: this store has no encryption key (crypt_key in config.php). Nothing was changed."
 msgstr "Unlock is off: this store has no encryption key (crypt_key in config.php). Nothing was changed."
 
-# 2026-11-16 23:59 +03: Task M3.21 (G9, P3-79), task 596: the missing phone prompt (setting and the add page).
+# the missing phone prompt (setting and the add page).
 msgctxt "Languages::kwtsms.settings.phone_prompt_title"
 msgid "Ask for a missing phone number"
 msgstr "Ask for a missing phone number"
@@ -8614,17 +8606,17 @@ msgctxt "Languages::kwtsms.phone_prompt.failed"
 msgid "Your mobile number could not be saved. Try again in a few minutes."
 msgstr "Your mobile number could not be saved. Try again in a few minutes."
 
-# 2026-11-17 12:06 +03: tester 4 fix, task 596. A code typed before any code was requested: say so instead of "0 tries left".
+# tester 4 fix. A code typed before any code was requested: say so instead of "0 tries left".
 msgctxt "Languages::kwtsms.phone_prompt.no_code"
 msgid "Request a code first: type your number and press Send code."
 msgstr "Request a code first: type your number and press Send code."
 
-# 2026-11-17 00:50 +03: task M3.22 P4 (M3.7 review M3), task 596. Stored methods that are not active any more.
+# task M3.22 P4. Stored methods that are not active any more.
 msgctxt "Languages::kwtsms.conditions.unavailable"
 msgid "[n] saved method(s) are inactive or deleted. They still count in this condition until you save this form."
 msgstr "[n] saved method(s) are inactive or deleted. They still count in this condition until you save this form."
 
-# 2026-11-17 07:29 +03: Task M3.13, task 596. Help sections of 1.4.0 (events, forms, back in stock, gift certificates,
+# Help sections of 1.4.0 (events, forms, back in stock, gift certificates,
 # vendor alerts, conditions and coalescing, template transfer, bulk resend, code KPIs, test SMS safeguards, phones),
 # the live add-on rows of the Integrations page, the vendor family note and the conditions_unreadable Logs label.
 msgctxt "Languages::kwtsms.help.events.title"
@@ -8831,13 +8823,13 @@ msgctxt "Languages::kwtsms.logs.reason.conditions_unreadable"
 msgid "The Conditions of this row could not be read, so no SMS was sent. Save the Conditions again."
 msgstr "The Conditions of this row could not be read, so no SMS was sent. Save the Conditions again."
 
-# 2026-11-17 15:23 +03: FIX-B M5, task 596. kwtsms.logs.resend.customer_cap the refusal of a resend of a customer SMS whose
+# kwtsms.logs.resend.customer_cap the refusal of a resend of a customer SMS whose
 # customer already reached the per-customer daily ceiling of that event (the same ceiling as the first send).
 msgctxt "Languages::kwtsms.logs.resend.customer_cap"
 msgid "This customer already got the daily maximum of this kind of SMS. Try again tomorrow."
 msgstr "This customer already got the daily maximum of this kind of SMS. Try again tomorrow."
 
-# 2026-11-17 15:25 +03: FIX-A (branch review 1.4.0 security M1), task 596. A Resend refuses a row of an event whose owning
+# A Resend refuses a row of an event whose owning
 # add-on is off or of a vendor that is not active.
 msgctxt "Languages::kwtsms.logs.resend.event_inactive"
 msgid "This SMS belongs to an add-on that is off or to a vendor that is not active, so it isn't resent."

@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Admin/Navigation.php
- * CREATED:   2026-10-21 01:59 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The navigation between the kwtSMS admin pages: one entry per page that exists, in PRD 7 order, each shown
  *            only to an administrator holding that page's privilege.
@@ -22,23 +20,22 @@ namespace Tygh\Addons\Kwtsms\Admin;
 final class Navigation
 {
     /**
-     * Pages that exist, in PRD 7 order. Task 1.10 builds Settings; later tasks add theirs.
+     * Pages that exist, in PRD 7 order. builds Settings; later tasks add theirs.
      *
      * @var string[]
      */
-    // 2026-10-21 04:38 +03: Templates added (PRD 7 order: Settings, then Templates), Task 1.12, task 596.
-    // 2026-10-21 03:24 +03: dashboard first (PRD 7 order), Task 1.11, task 596.
-    // 2026-10-21 04:20 +03: Integrations and Admin SMS Alerts added after Templates (PRD 7 order), Task 1.13, task 596.
-    // 2026-10-21 05:55 +03: Logs added after Admin SMS Alerts (PRD 7 order), Task 1.14, task 596.
-    // 2026-10-21 06:07 +03: Help added last (PRD 7 order), Task 1.15, task 596.
-    // 2026-10-22 22:22 +03: vendors added after Admin SMS Alerts (Multi-Vendor only, see sections()), Task A8, task
-    // 596.
+    // Templates added (PRD 7 order: Settings, then Templates).
+    // dashboard first (PRD 7 order).
+    // Integrations and Admin SMS Alerts added after Templates (PRD 7 order).
+    // Logs added after Admin SMS Alerts (PRD 7 order).
+    // Help added last (PRD 7 order).
+    // vendors added after Admin SMS Alerts (Multi-Vendor only, see sections()).
     public const PAGES = [
         'dashboard', 'settings', 'templates', 'integrations', 'admin_alerts', 'vendors', 'logs', 'help',
     ];
 
     /**
-     * Pages that exist in Multi-Vendor only (2026-10-22 22:22 +03: Task A8, task 596).
+     * Pages that exist in Multi-Vendor only.
      *
      * @var string[]
      */
@@ -51,7 +48,7 @@ final class Navigation
      */
     public static function sections(string $active, callable $has_privilege, ?bool $multivendor = null): array
     {
-        // 2026-10-22 22:22 +03: Task A8, task 596. The Vendor SMS tab exists in Multi-Vendor only (null = ask the
+        // The Vendor SMS tab exists in Multi-Vendor only (null = ask the
         // store).
         $multivendor = $multivendor ?? (function_exists('fn_allowed_for') && fn_allowed_for('MULTIVENDOR'));
         $sections = [];

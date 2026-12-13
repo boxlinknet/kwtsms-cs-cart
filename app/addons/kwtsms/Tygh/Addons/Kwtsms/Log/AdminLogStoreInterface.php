@@ -2,21 +2,19 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Log/AdminLogStoreInterface.php
- * CREATED:   2026-10-21 05:45 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The operations of the Logs page on a log store: one sorted page, the search horizon, the counts and
  *            deletes
  *            of a clear (chunked or TRUNCATE), the attempts of an order and its parent (the order SMS tab), and the SQL
  *            text of those statements for EXPLAIN / ANALYZE.
- * WHY:       PRD 6.8 and 10, Task 1.14. A separate interface keeps LogStoreInterface (and every test double of it)
+ * WHY:       PRD 6.8 and 10 A separate interface keeps LogStoreInterface (and every test double of it)
  *            unchanged, the way BulkLogStoreInterface and PrunableLogStoreInterface do. Filters are those of
  *            LogStoreInterface plus "text" (a LIKE on Schema::textColumns(), the pattern escaped by the store) and,
  *            on the
  *            messages table, "phone" (through the indexed kwtsms_attempts.phone).
  *            The audit rows of a clear (LogStoreInterface::AUDIT_ACTION on the debug table) are immune to every clear:
  *            countClearable() and deleteChunk() never count or delete one, truncate() puts them back.
- *            The search horizon (PRD 6.8 performance, ruling R35): a filter that no index orders by time (a vendor, a
+ *            The search horizon: a filter that no index orders by time (a vendor, a
  *            storefront, Test/Live, text, a list of outcomes, ...) is answered from the newest HORIZON_ROWS rows of the
  *            period only, so no list or count reads more than that many rows; the caller tells the administrator where
  *            the search stopped.

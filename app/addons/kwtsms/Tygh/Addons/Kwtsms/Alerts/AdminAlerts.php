@@ -2,15 +2,13 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Alerts/AdminAlerts.php
- * CREATED:   2026-10-21 00:09 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Notices (the admin bell) and admin e-mails about the add-on's own health, at most once per period:
  *            raise($condition, $params, $email, $every_seconds, $instance).
- * WHY:       PRD 6.13. Task 1.6 raises the conditions its send pipeline detects: daily_cap (notice and e-mail,
+ * WHY:       PRD 6.13. raises the conditions its send pipeline detects: daily_cap (notice and e-mail,
  *            once per day), low_balance (notice and e-mail, once per crossing; the caller detects the crossing),
  *            suspended (notice and e-mail, once per code per 24 h), tls_failure and intl_limit (notice only, once
- *            per 24 h). Task 1.11 adds the dashboard-side conditions (test mode, cron, backlog) on the same class.
+ *            per 24 h). adds the dashboard-side conditions (test mode, cron, backlog) on the same class.
  *            Texts are language variables kwtsms.alert.<condition>.title / .text in the alert language
  *            (admin_alert_lang, else the backend default language); every parameter is HTML-escaped (PRD 10).
  *            A failing notice or mail channel is logged at error and never thrown: an alert must not break a send.
@@ -36,48 +34,48 @@ class AdminAlerts
 
     /**
      * Conditions with language variables kwtsms.alert.<condition>.title and .text.
-     * 2026-10-21 01:13 +03: sender_removed, sender_banned (sync, ERR008), test_mode and balance_zero (the daily cron
-     * health job) added, Task 1.7, task 596.
-     * 2026-10-21 03:17 +03: cron_missing (the cron has not run for 2 h) and outbox_backlog (rows waiting over 10 min)
+     * sender_removed, sender_banned (sync, ERR008), test_mode and balance_zero (the daily cron
+     * health job) added.
+     * cron_missing (the cron has not run for 2 h) and outbox_backlog (rows waiting over 10 min)
      * added: notices only, raised from the Dashboard page view because the cron cannot report its own absence
-     * (PRD 6.13), Task 1.11, task 596.
+     * (PRD 6.13).
      */
     public const CONDITIONS = [
         'daily_cap', 'low_balance', 'suspended', 'tls_failure', 'intl_limit',
         'sender_removed', 'sender_banned', 'test_mode', 'balance_zero', 'cron_missing', 'outbox_backlog',
-        // 2026-10-21 04:22 +03: sms_not_attached (notice only, once a day): the store's notification services
-        // were built before the add-on could add its SMS column, Task 1.9 fix round 1 item 5, task 596.
+        // sms_not_attached (notice only, once a day): the store's notification services
+        // were built before the add-on could add its SMS column.
         'sms_not_attached',
-        // 2026-10-22 14:53 +03: a storefront Sender ID that left the synced list or was banned; the storefront
-        // sends under the global Sender ID (P2-2). Bell and e-mail, once per storefront per 24 h. Task A2, task 596.
+        // a storefront Sender ID that left the synced list or was banned; the storefront
+        // sends under the global Sender ID. Bell and e-mail, once per storefront per 24 h.
         'storefront_sender_invalid',
-        // 2026-10-23 03:31 +03: Task A12 item 1 (R53), task 596. An after-response row expired with no attempt: nothing
+        // An after-response row expired with no attempt: nothing
         // drained the outbox for 30 minutes (cron stopped, no storefront traffic). Bell and e-mail, once per hour.
         'outbox_expired_unsent',
-        // 2026-10-23 19:55 +03: Task M1.2 (P3-26), task 596. The store hourly SMS cap was reached: bell and e-mail,
+        // The store hourly SMS cap was reached: bell and e-mail,
         // once per clock hour (the instance is the hour).
         'store_hour_cap',
-        // 2026-10-24 12:36 +03: Task M1.4 (P3-13, P3-24), task 596. SMS codes cannot be sent (gateway, balance, pilot
+        // SMS codes cannot be sent (gateway, balance, pilot
         // mode, sender, daily cap): bell and e-mail, once per reason per 24 h (the instance is the reason). The text
         // names the reason through kwtsms.alert.otp_unavailable.reason.<reason>.
         'otp_unavailable',
-        // 2026-10-24 22:56 +03: Task M1.7b fix round 1 (I1), task 596. The Turnstile widget template could not be
+        // The Turnstile widget template could not be
         // put in place of the reCAPTCHA add-on's, so the previous CAPTCHA driver was kept: bell only, once per day.
         'captcha_template',
-        // 2026-11-05 07:30 +03: Task M2.2b (P3-52 (4), (5), P3-49), task 596. twofa_degraded: the last root
+        // twofa_degraded: the last root
         // administrator was let in with
         // the password only (bell and e-mail, once a day); twofa_disabled_by_config: KWTSMS_2FA_OFF is set while a
         // switch
         // is on (bell, once a day); twofa_reset: a root administrator cleared another account's second step (bell).
         'twofa_degraded', 'twofa_disabled_by_config', 'twofa_reset',
-        // 2026-11-05 11:18 +03: Task M2.2b fix 1 (review I2), task 596. 10 wrong backup codes for one account within an
+        // 10 wrong backup codes for one account within an
         // hour (BackupFailureWatch): bell, once per hour per account (the instance is the user id).
         'twofa_backup_guessing',
-        // 2026-11-06 22:06 +03: Task M2.11 (P3-41, P3-57), task 596. More failed sends than fail_spike_threshold within
+        // More failed sends than fail_spike_threshold within
         // 15 minutes (Alerts\FailSpike): bell and e-mail, once per clock hour (the instance is the hour). The text
         // carries [count] and [minutes] only.
         'send_fail_spike',
-        // 2026-11-15 20:36 +03: Task M3.18 (G2, P3-75), task 596. A vendor's Sender ID left the synced list or was
+        // A vendor's Sender ID left the synced list or was
         // banned; its SMS go out under the storefront Sender ID. Bell and e-mail, once per vendor per 24 h (the
         // instance
         // is v<company id>).
@@ -85,9 +83,8 @@ class AdminAlerts
     ];
 
     /**
-     * 2026-10-21 05:16 +03: conditions whose text has a variant for "[count] is 0"
-     * (kwtsms.alert.<condition>.text_none): "0 test messages hold about 0 credits" is not said (Task 1.11 fix round 1
-     * item 12, task 596).
+     * conditions whose text has a variant for "[count] is 0"
+     * (kwtsms.alert.<condition>.text_none): "0 test messages hold about 0 credits" is not said (
      */
     private const ZERO_COUNT_TEXT = ['test_mode'];
 
@@ -112,7 +109,7 @@ class AdminAlerts
     /** @var callable|null */
     private $clock;
 
-    /** @var CapLock|null 2026-10-23 05:47 +03: Task CA1-3 (A9 M1), task 596. The low-balance state lock; null = none. */
+    /** @var CapLock|null. The low-balance state lock; null = none. */
     private $state_lock;
 
     /**
@@ -173,7 +170,7 @@ class AdminAlerts
             }
             $seen[$key] = $now;
             $this->store->set(self::KEY, (string) json_encode($seen));
-            // 2026-10-23 00:13 +03: Task A9, task 596. The crossing is recorded for the low-balance SMS
+            // The crossing is recorded for the low-balance SMS
             // (LowBalanceSms::dispatchPending(), run by the cron); the SMS is never sent from here.
             if ($condition === 'low_balance') {
                 LowBalanceSms::recordCrossing(
@@ -186,10 +183,10 @@ class AdminAlerts
             }
 
             $lang = $this->language();
-            // 2026-10-21 18:54 +03: a numeric [credits] becomes the text of kwtsms.dash.credits_n in the alert's
+            // a numeric [credits] becomes the text of kwtsms.dash.credits_n in the alert's
             // language ("1 credit", "3 credits", the Arabic forms), so the test_mode text no longer reads "about 1
-            // credits"; RC regression STEP -1 (ruling R54), task 596. 2026-10-21 18:57 +03: filled before the escaping
-            // loop (the loop escapes it like every value), so the build's placeholder audit passes, task 596.
+            // credits"; RC regression STEP -1. filled before the escaping
+            // loop (the loop escapes it like every value), so the build's placeholder audit passes.
             if (isset($params['[credits]']) && is_numeric($params['[credits]'])) {
                 $params['[credits]'] = (string) __(
                     'kwtsms.dash.credits_n',
@@ -197,7 +194,7 @@ class AdminAlerts
                     $lang
                 );
             }
-            // 2026-10-24 12:36 +03: Task M1.4 (P3-24), task 596. The reason key becomes its name in the alert's
+            // The reason key becomes its name in the alert's
             // language.
             if ($condition === 'otp_unavailable' && isset($params['[reason]'])) {
                 $reason_key = (string) preg_replace('/[^a-z_]/', '', (string) $params['[reason]']);
@@ -216,8 +213,8 @@ class AdminAlerts
             ) {
                 $text_key .= '_none';
             }
-            // 2026-10-21 17:28 +03: a [count] picks the plural form of the text (core plural langvar, the number
-            // first), final review M5, task 596.
+            // a [count] picks the plural form of the text (core plural langvar, the number
+            // first).
             if (isset($params['[count]']) && is_numeric($params['[count]'])) {
                 $safe = [0 => (int) $params['[count]']] + $safe;
             }
@@ -276,8 +273,7 @@ class AdminAlerts
                 'area' => 'A',
                 'section' => 'administration',
                 'tag' => 'kwtsms',
-                // 2026-10-21 03:17 +03: the notice opens the Dashboard, where the problem and its fix are, Task 1.11,
-                // task 596.
+                // the notice opens the Dashboard, where the problem and its fix are,
                 'action_url' => 'kwtsms.dashboard',
                 'severity' => 'W',
                 'language_code' => $lang,
@@ -301,7 +297,7 @@ class AdminAlerts
     }
 
     /**
-     * 2026-11-07 02:46 +03: Task M2.7 (M2.11 review minor), task 596. The e-mail body: one paragraph, right to left for
+     * The e-mail body: one paragraph, right to left for
      * an Arabic recipient (the Arabic alert e-mails were left-aligned LTR paragraphs). $text is already escaped by the
      * caller's language variable path, as before.
      */

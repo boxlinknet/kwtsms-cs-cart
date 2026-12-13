@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Sms/ApiGuard.php
- * CREATED:   2026-10-20 22:25 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The gate in front of every kwtSMS call: one request slot every 200 ms (5 calls per second) for
  *            each store database, and the circuit breaker for transport failures.
@@ -17,7 +15,7 @@
  *            reserve the one after it, release the lock, then sleep until the reserved slot. The breaker
  *            (kwtsms_gateway_state, through GatewayState) is also written only while holding that lock, so
  *            two requests cannot overwrite each other's count. Only ONE failure is counted per request.
- *            2026-10-20 23:18 +03, ruling R19, task 596: the lock name carries the first 16 hex digits of
+ *            the lock name carries the first 16 hex digits of
  *            md5(database name . table prefix). MariaDB locks are server wide, so without that two stores
  *            on one server would block each other while each keeps its own slot clock in its own
  *            storage_data. The lock and the slot clock are therefore per store database, not per server:
@@ -29,20 +27,19 @@
  *            $guard->recordTransportFailure();   // dns, connect, tls or timeout: once per request counts;
  *                                                // returns the breaker after it, with 'opened' = this one opened it
  *            $guard->recordReached();            // any reply from the gateway: resets the failure count
- *            $guard->runLocked($write);          // 2026-10-21 00:05 +03: $write under the same lock (GatewayState
- *                                                // suspend / resume), false = lock busy, Task 1.6, task 596
+ *            $guard->runLocked($write);          // $write under the same lock (GatewayState
+ *                                                // suspend / resume), false = lock busy
  *            Constants: LOCK_PREFIX kwtsms_api_, LOCK_WAIT_SECONDS 2, SLOT_KEY kwtsms_api_slot, SPACING_MS 210
- *            (2026-10-21 10:46 +03: was 200, Task 1.16, task 596; see the constant).
  *            lockName() is the full lock name for this store's database.
  *            A slot value that is not a number, is in the past, or is more than 10 s ahead (corrupt) is
  *            treated as "now", so a bad row can never stall the store. Suspension is NOT checked here:
  *            the /balance/ probe that ends a suspension has to go out.
  *            Test seams (protected): lock(), unlock(), nowMs(), sleepMs(), databaseIdentity().
- *            2026-10-21 16:53 +03, final review I2 (ruling R52), task 596: acquire($max_wait_ms) refuses a slot
+ *            acquire($max_wait_ms) refuses a slot
  *            further ahead than $max_wait_ms with LOCAL_BUSY and reserves nothing; ApiClient passes WEB_MAX_WAIT_MS
  *            (1 s) for a web call, so a storefront request never sleeps longer than that for the slot (the send is
  *            deferred to the outbox for the cron or the next request).
- *            2026-10-23 03:45 +03, Task A12 item 5 (R53), task 596: ApiClient picks the cap by (context, interactive):
+ *            ApiClient picks the cap by (context, interactive):
  *            WEB_MAX_WAIT_MS (1 s) for the storefront, ADMIN_BACKGROUND_MAX_WAIT_MS (3 s) for a non-interactive admin
  *            web call (the Dashboard drain, the sync an admin page runs on open), MAX_WAIT_MS (10 s) for an
  *            interactive admin call and the command line. A refused slot is LOCAL_BUSY: the send is deferred
@@ -60,7 +57,7 @@ class ApiGuard
 {
     /**
      * Lock name prefix; lockName() appends 16 hex digits that identify the store database.
-     * 2026-10-20 23:18 +03: was the fixed name kwtsms_api (ruling R19, task 596).
+     * was the fixed name kwtsms_api.
      */
     public const LOCK_PREFIX = 'kwtsms_api_';
 
@@ -69,26 +66,26 @@ class ApiGuard
     public const SLOT_KEY = 'kwtsms_api_slot';
 
     /**
-     * At most 5 requests per second for one store database. 2026-10-21 10:46 +03: 210 ms, was 200. With exactly 200 ms
+     * At most 5 requests per second for one store database. 210 ms, was 200. With exactly 200 ms
      * the slot times are 1000 ms apart for six calls, and the millisecond rounding of the wait let six calls start
-     * within 998 ms (Task 1.16: 8 processes x 10 calls on the real slot clock). Task 596.
-     * 2026-10-21 13:03 +03: reworded, review M5, task 596. The 10 ms are a margin, not a guarantee: six slots are now
+     * within 998 ms.
+     * reworded, review M5. The 10 ms are a margin, not a guarantee: six slots are now
      * 1050 ms apart, so six calls start inside one second only when a call starts more than 50 ms after its slot (a
      * slow sleep or a busy worker); the measured spans of six were 1045 to 1049 ms.
-     * 2026-10-21 13:42 +03: the span read "1042 to 1049"; the evidence on disk (min_span_of_6_ms in
+     * the span read "1042 to 1049"; the evidence on disk (min_span_of_6_ms in
      * docs/evidence/1.0.0/1.16/security-{cscart,mve}[-fix].json) holds 1045, 1047, 1047 and 1049, so the comment now
-     * says 1045 to 1049 ms. Cleanup 2 item 11, comment only, task 596.
+     * says 1045 to 1049 ms. Cleanup 2 item 11, comment only.
      */
     public const SPACING_MS = 210;
 
     /** A reserved slot further ahead than this is a corrupt value, not a queue. */
     private const MAX_BACKLOG_MS = 10000;
 
-    /** The longest slot wait of a web call (2026-10-21 16:53 +03: final review I2, ruling R52, task 596). */
+    /** The longest slot wait of a web call. */
     public const WEB_MAX_WAIT_MS = 1000;
 
     /**
-     * 2026-11-04 21:17 +03: review fix M1 of Task M2.1, task 596. The longest slot wait of the inline blind code
+     * The longest slot wait of the inline blind code
      * send: with the 2 s
      * total timeout of ApiClient::BLIND_INLINE the gateway side stays at 2.5 s, below the 3000 ms answer floor.
      */
@@ -96,13 +93,13 @@ class ApiGuard
 
     /**
      * The longest slot wait of a non-interactive admin web call (the Dashboard drain, a sync an admin page runs on
-     * open): a page load must not sleep longer than that for the slot. 2026-10-23 03:45 +03: Task A12 item 5 (R53),
-     * task 596. An interactive admin call (a human waits on that very call) keeps MAX_WAIT_MS, the storefront keeps
+     * open): a page load must not sleep longer than that for the slot.,
+     * An interactive admin call (a human waits on that very call) keeps MAX_WAIT_MS, the storefront keeps
      * WEB_MAX_WAIT_MS, the command line is unchanged.
      */
     public const ADMIN_BACKGROUND_MAX_WAIT_MS = 3000;
 
-    /** The longest slot wait of any other call (2026-10-21 16:53 +03: final review I2, task 596). */
+    /** The longest slot wait of any other call. */
     public const MAX_WAIT_MS = self::MAX_BACKLOG_MS;
 
     /** @var KeyValueStoreInterface */
@@ -136,8 +133,7 @@ class ApiGuard
 
     /**
      * Takes the next global slot and waits for it.
-     * 2026-10-21 16:53 +03: a slot more than $max_wait_ms ahead is not taken (LOCAL_BUSY, nothing reserved), final
-     * review I2, task 596.
+     * a slot more than $max_wait_ms ahead is not taken (LOCAL_BUSY, nothing reserved), final
      *
      * @param int $max_wait_ms The longest wait this call accepts (WEB_MAX_WAIT_MS for a web call)
      *
@@ -159,7 +155,7 @@ class ApiGuard
             if ($next < $now || $next - $now > self::MAX_BACKLOG_MS) {
                 $next = $now;
             }
-            // 2026-10-21 16:53 +03: too far ahead for this caller: refuse before reserving (final review I2), task 596.
+            // too far ahead for this caller: refuse before reserving.
             if ($next - $now > max(0, $max_wait_ms)) {
                 throw new ApiGuardException('LOCAL_BUSY');
             }
@@ -181,7 +177,7 @@ class ApiGuard
      * @return array{failures:int, open_until:int, open:bool, opened:bool}|null The breaker after this failure,
      *         where "opened" is true when this very failure closed-to-open flipped it (the caller logs that);
      *         null when nothing was written (a failure was already recorded in this request, or the lock was
-     *         not available). 2026-10-20 23:18 +03: was a bool, M8, task 596.
+     *         not available). was a bool.
      */
     public function recordTransportFailure(): ?array
     {
@@ -217,8 +213,7 @@ class ApiGuard
 
     /**
      * Runs $write while holding this store's API lock (the one the slot clock and the breaker use).
-     * GatewayState::suspend() and resume() write through it (Task 1.5 review carry).
-     * 2026-10-21 00:05 +03: added, Task 1.6, task 596.
+     * GatewayState::suspend() and resume() write through it.
      *
      * @return bool False when the lock was not available in LOCK_WAIT_SECONDS ($write did not run)
      */

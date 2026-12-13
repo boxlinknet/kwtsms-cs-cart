@@ -2,14 +2,12 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Profiles/ProfileSmsData.php
- * CREATED:   2026-10-22 19:08 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The data_class of profile.created.c, profile.password_recover.c and kwtsms.customer_registered: turns the
  *            profile event data into the placeholders user_id, customer_phone, customer_first_name,
  *            customer_last_name and (recovery only) reset_url, the phone with its b_phone fallback, the secret values
  *            of the recovery SMS and its TTL.
- * WHY:       Phase 2 Task A6 (SafatMall F5 part, rulings R4, R19). The reset URL is built from the one-time ekey and is
+ * WHY:       Phase 2 The reset URL is built from the one-time ekey and is
  *            a secret: it goes into the send context secret_values (URL and ekey) so every log copy shows it masked,
  *            and into the outbox with the TTL of the ekey (RECOVERY_PASSWORD_TTL, 900 s) so a link that expired is
  *            never delivered. The event data also carries the password of the new customer; no value of this class
@@ -53,7 +51,7 @@ final class ProfileSmsData implements DeclaredSmsData
             $out['placeholders']['reset_url'] = $url;
             $out['secret_values'] = [$url, $ekey];
             $out['ttl'] = defined('RECOVERY_PASSWORD_TTL') ? (int) RECOVERY_PASSWORD_TTL : self::DEFAULT_RECOVERY_TTL;
-            // 2026-10-22 20:28 +03: Task A6 fix round 1 (P2-R13, M2), task 596. The validity the text states comes
+            // The validity the text states comes
             // from the same constant as
             // the ttl (a store may override RECOVERY_PASSWORD_TTL), rounded up to whole minutes.
             $out['placeholders']['valid_minutes'] = (string) max(1, (int) ceil($out['ttl'] / 60));
@@ -75,13 +73,13 @@ final class ProfileSmsData implements DeclaredSmsData
     /**
      * The storefront link of the password recovery page for an ekey, built like core builds it for the e-mail
      * (events.php, profile.password_recover.c).
-     * 2026-10-23 05:55 +03: Cleanup CA1-6 (A6 M4), task 596. It is built for the storefront the event came from:
+     * It is built for the storefront the event came from:
      * core's fn_url() reads storefront_id from the path (and strips it from the result), so a recovery started from
      * the admin area or the cron no longer links to the default storefront. 0 = the current request's storefront.
      *
      * @param callable|null $url_builder (string $path, string $area): string; null = fn_url (test seam)
      */
-    // 2026-10-22 20:17 +03: the ekey is a one-time secret (package gate: SensitiveParameter), task 596.
+    // the ekey is a one-time secret (package gate: SensitiveParameter).
     public static function resetUrl(
         #[\SensitiveParameter]
         string $ekey,

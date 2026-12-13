@@ -1,13 +1,11 @@
 /*
 FILE:      js/addons/kwtsms/counter.js
-CREATED:   2026-10-21 03:12 +03
-TASK:      596
 AUTHOR:    kwtSMS
 WHAT:      The SMS counter of the Templates page: a mirror of Sms\MessageCleaner (clean, isUnicode, units, pages) and of
            the template rendering of the page (placeholder values from the sample data), plus the same advice as
            Templates\TemplateChecks (store_name missing, HTML-like span, touching placeholders, entity fragments,
            promotional wording).
-WHY:       PRD 6.4 and Task 1.12: the live counter must give the number the gateway will bill. Rules mirrored exactly:
+WHY:       PRD 6.4 and: the live counter must give the number the gateway will bill. Rules mirrored exactly:
            a message is Unicode when any character is above U+007F; length is UTF-16 units (a character above U+FFFF
            counts 2, which is what a JavaScript string length is); pages are 160 / 153 for ASCII and 70 / 67 for Unicode,
            the gateway refuses more than 7. Cleaning runs first, in the order of PRD 6.2.1 (entities, comments and real
@@ -21,8 +19,8 @@ WHY:       PRD 6.4 and Task 1.12: the live counter must give the number the gate
            html_entity_decode uses); where there is no DOM (Node, the parity test) a short table stands in. The page's
            Preview button asks the server for the exact answer. tests/fixtures/templates-counter-parity.json proves the
            two agree on the bodies of the fixture (the rows marked dom_only run in the browser test only).
-           2026-10-21 04:59 +03: stored form and detached-textarea entities added, Task 1.12 fix round 1 items 1 and 8, task 596.
-           2026-10-21 11:36 +03, ruling R40, task 596: clean() also decodes literal \uXXXX the way kwtSMS does (MessageCleaner
+           stored form and detached-textarea entities added.
+           clean() also decodes literal \uXXXX the way kwtSMS does (MessageCleaner
            header, change 20: lowercase u and four hex digits, an escaped surrogate pair is one character, any other
            surrogate is "?", in every pass after the entities, until none is left; the stored form keeps them as typed),
            and render() drops a template backslash that would start a \uXXXX a value completes, like TemplateRenderer.
@@ -35,7 +33,7 @@ USAGE:     Browser: window.kwtsmsCounter. Node: require('./counter.js').
              render(body, values)            -> body with {name} replaced (known names only)
              analyze(body, receiver, config, eventId) -> {code: [found, ...]} for the codes of TemplateChecks, in its
                                                 order; config = {placeholders, promo_en, promo_ar, tlds, code_events,
-                                                code_placeholders}; eventId (2026-10-24 12:36 +03, Task M1.4) selects
+                                                code_placeholders}; eventId selects
                                                 the code rules of a code text
              unknownPlaceholders(body, allowed) -> ['{typo}', ...]
 DEPENDS:   Nothing (plain JavaScript, no library); document.createElement('textarea') when a DOM exists, for the named
@@ -55,8 +53,8 @@ DEPENDS:   Nothing (plain JavaScript, no library); document.createElement('texta
     var BRAND_MAX = 20;
     var MAX_PASSES = 8;
 
-    // 2026-10-21 04:59 +03: the table is only the stand-in where there is no DOM (Node); in a browser the textarea below
-    // decodes every named entity. Task 1.12 fix round 1 item 8, task 596.
+    // the table is only the stand-in where there is no DOM (Node); in a browser the textarea below
+    // decodes every named entity.
     var ENTITIES = {
         amp: '&', lt: '<', gt: '>', quot: '"', apos: "'",
         nbsp: '\u{A0}', copy: '\u{A9}', reg: '\u{AE}', hellip: '\u{2026}', mdash: '\u{2014}',
@@ -151,15 +149,15 @@ DEPENDS:   Nothing (plain JavaScript, no library); document.createElement('texta
 
     /**
      * MessageCleaner::gatewayEntities(): the decimal entities kwtSMS decodes itself when the text holds a complete one
-     * (1 to 10 digits, at most U+10FFFF, the ";" optional; a surrogate is removed). 2026-10-21 11:51 +03: added,
-     * ruling R40, task 596. 2026-10-21 12:51 +03: and the hex references "&#x" + 1 to 8 hex digits under the same
-     * condition (review I1), task 596.
+     * (1 to 10 digits, at most U+10FFFF, the ";" optional; a surrogate is removed). added,
+     * and the hex references "&#x" + 1 to 8 hex digits under the same
+     * condition.
      */
     function gatewayEntities(text) {
         if (text.indexOf('&#') === -1 || !/&(?:amp;)?#[0-9]+;/.test(text)) {
             return text;
         }
-        // 2026-10-21 12:51 +03: also "&#x" (lowercase x) + 1 to 8 hex digits, like MessageCleaner (review I1), task 596.
+        // also "&#x" (lowercase x) + 1 to 8 hex digits, like MessageCleaner.
         return text.replace(/&amp;#([0-9]+);/g, '&#$1;').replace(/&#(?:([0-9]{1,10})(?![0-9])|x([0-9a-fA-F]{1,8})(?![0-9a-fA-F]));?/g, function (whole, dec, hex) {
             var cp;
             var isHex = hex !== undefined && hex !== '';
@@ -180,7 +178,7 @@ DEPENDS:   Nothing (plain JavaScript, no library); document.createElement('texta
         var before;
         for (pass = 0; pass < MAX_PASSES; pass++) {
             before = text;
-            // 2026-10-21 11:51 +03: then the gateway's own decimal entities (ruling R40), task 596.
+            // then the gateway's own decimal entities.
             text = gatewayEntities(decodeEntities(text));
             text = text.replace(COMMENT, '').replace(TAG, '');
             if (text === before) {
@@ -207,8 +205,7 @@ DEPENDS:   Nothing (plain JavaScript, no library); document.createElement('texta
 
     /**
      * MessageCleaner::decodeUnicode(): the kwtSMS decoder's pattern (API/Send.php:57), one left-to-right round at a time,
-     * until no escape is left; throws when one is still left after MAX_PASSES rounds. 2026-10-21 11:36 +03: added,
-     * ruling R40, task 596.
+     * until no escape is left; throws when one is still left after MAX_PASSES rounds. added,
      */
     var UNICODE_ESCAPE = /\\u([dD][89abAB][0-9a-fA-F]{2})\\u([dD][c-fC-F][0-9a-fA-F]{2})|\\u([0-9a-fA-F]{4})/g;
 
@@ -254,8 +251,7 @@ DEPENDS:   Nothing (plain JavaScript, no library); document.createElement('texta
 
     /**
      * MessageCleaner::cleanBody(): the passes of PRD 6.2.1; throws when the text does not settle.
-     * 2026-10-21 11:36 +03: unicode (default true) decodes \uXXXX in every pass; only cleanForStorage() passes false
-     * (ruling R40), task 596.
+     * unicode (default true) decodes \uXXXX in every pass; only cleanForStorage() passes false
      */
     function cleanBody(text, decode, unicode) {
         var pass;
@@ -294,7 +290,7 @@ DEPENDS:   Nothing (plain JavaScript, no library); document.createElement('texta
         var expected;
         var encoded;
         try {
-            // 2026-10-21 11:36 +03: the stored form keeps \uXXXX as typed too (ruling R40), task 596.
+            // the stored form keeps \uXXXX as typed too.
             stored = cleanBody(text, false, false);
             expected = cleanBody(text, true);
             if (cleanBody(stored, true) === expected) {
@@ -320,7 +316,7 @@ DEPENDS:   Nothing (plain JavaScript, no library); document.createElement('texta
     /**
      * Templates\BrandNames::normalize(): the stored form of a typed SMS brand name. Cleaned for storage, the characters
      * above U+FFFF removed before the cut, every run of white space one space, cut to 20 characters, trimmed. The brand
-     * editor shows its length as "n/20". 2026-10-21 05:10 +03: added, Task 1.12 fix round 1 item 3, task 596.
+     * editor shows its length as "n/20". added.
      */
     function brandName(value) {
         var text = cleanForStorage(String(value)).replace(/[\u{10000}-\u{10FFFF}]/gu, '');
@@ -355,9 +351,9 @@ DEPENDS:   Nothing (plain JavaScript, no library); document.createElement('texta
 
     /**
      * The body with every known {name} replaced by its value (the sample values need no cleaning).
-     * 2026-10-21 11:36 +03: first, like TemplateRenderer::dropEscapeStartsBefore(), every run of backslashes directly in
+     * first, like TemplateRenderer::dropEscapeStartsBefore(), every run of backslashes directly in
      * front of a placeholder of values, or in front of "u" and up to three hex digits that run into one, is removed,
-     * until nothing changes (ruling R40), task 596.
+     * until nothing changes.
      */
     function render(body, values) {
         var names = Object.keys(values).map(function (name) {
@@ -387,7 +383,7 @@ DEPENDS:   Nothing (plain JavaScript, no library); document.createElement('texta
         allowed.forEach(function (name) {
             known[String(name).replace(/^\{+|\}+$/g, '')] = true;
         });
-        // 2026-10-21 11:51 +03: no double quote inside the braces, like TemplateRenderer::TOKEN (ruling R42), task 596.
+        // no double quote inside the braces, like TemplateRenderer::TOKEN.
         work = String(body).replace(/[\u0001\u0002]/g, '').replace(/\{([^{}\r\n"]*)\}/g, function (whole, inner) {
             return known[inner] === true ? '\u0001' + inner + '\u0002' : whole;
         });
@@ -416,7 +412,7 @@ DEPENDS:   Nothing (plain JavaScript, no library); document.createElement('texta
         var re;
         var text;
         var cleaned;
-        // 2026-10-24 12:36 +03: Task M1.4 (P3-9, P3-37), task 596. A code text (config.code_events) has its own rules,
+        // A code text (config.code_events) has its own rules,
         // the same as TemplateChecks::codeErrors(): a link, a placeholder outside its set, otp.code without {code}
         // (code_template), {store_name} missing (code_store_name); no promotional advice.
         var isCode = Boolean(eventId) && Array.isArray(config.code_events) && config.code_events.indexOf(eventId) !== -1;
@@ -485,7 +481,7 @@ DEPENDS:   Nothing (plain JavaScript, no library); document.createElement('texta
         }
 
         list = [];
-        // 2026-10-21 11:51 +03: the placeholder shape without a double quote, like TemplateChecks (ruling R42), task 596.
+        // the placeholder shape without a double quote, like TemplateChecks.
         text = body.replace(/\{[^{}\r\n"]*\}/g, ' ');
         if (text.indexOf('%') !== -1) {
             list.push('%');

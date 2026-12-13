@@ -1,12 +1,10 @@
 {*
 FILE:      design/backend/templates/addons/kwtsms/views/kwtsms/components/event_conditions.tpl
-CREATED:   2026-11-16 13:55 +03
-TASK:      596
 AUTHOR:    kwtSMS
 WHAT:      The "Conditions" dialog of one Templates row: minimum order total, payment methods, shipping methods and, for
            an admin or vendor row, "hold during quiet hours". A native details element with a form (POST
            kwtsms.update_event_conditions).
-WHY:       Task M3.7 (B7, P3-68): send an SMS only for orders that match, or hold a staff alert until the quiet window ends.
+WHY:: send an SMS only for orders that match, or hold a staff alert until the quiet window ends.
 USAGE:     {include file="addons/kwtsms/views/kwtsms/components/event_conditions.tpl" row=$row t=$t row_label=$row_label receiver_label=$receiver_label}
            $row.conditions: min_total, payment_ids, shipping_ids, staff_quiet, has, can_quiet; $t.conditions_options:
            payments and shippings (id => name); $t.storefront_id the scope (0 = All storefronts). Auto-escaped.
@@ -36,7 +34,7 @@ DEPENDS:   templates.less (.kwtsms-cond).
             {foreachelse}
                 <span class="muted">{__("kwtsms.conditions.none_available")}</span>
             {/foreach}
-            {* 2026-11-17 00:50 +03: task M3.22 P4 (M3.7 review M3), task 596. Stored methods that are inactive or deleted. *}
+            {* task M3.22 P4. Stored methods that are inactive or deleted. *}
             {if $c.unavailable_payments}
                 <span class="muted kwtsms-cond__hint" id="kwtsms_cond_unavail_pay_{$row.dom_id}">{__("kwtsms.conditions.unavailable", ["[n]" => $c.unavailable_payments|intval|fn_html_escape])}</span>
             {/if}
@@ -54,7 +52,7 @@ DEPENDS:   templates.less (.kwtsms-cond).
             {/if}
             <span class="muted kwtsms-cond__hint">{__("kwtsms.conditions.any")}</span>
         </fieldset>
-        {* 2026-11-16 16:45 +03: M3.7 fix round 1 (I2, I3), task 596. Storefront inheritance note; one-line reason for the missing quiet-hours box on the placed events. *}
+        {* M3.7. Storefront inheritance note; one-line reason for the missing quiet-hours box on the placed events. *}
         {if $c.inherit == "overrides"}
             <p class="kwtsms-cond__help muted" id="kwtsms_cond_inherit_{$row.dom_id}">{__("kwtsms.conditions.overrides")}</p>
         {elseif $c.inherit == "uses"}

@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Admin/OrderSmsTab.php
- * CREATED:   2026-10-21 05:53 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The read-only "SMS" tab of the admin order page: every attempt of the order and of its parent (and, for a
  *            Multi-Vendor checkout, of its child orders), newest first, with the same labels as the Logs page.

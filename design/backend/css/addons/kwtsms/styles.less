@@ -1,16 +1,14 @@
 /*
 FILE:      design/backend/css/addons/kwtsms/styles.less
-CREATED:   2026-10-20 19:55 +03
-TASK:      596
 AUTHOR:    kwtSMS
-WHAT:      Stylesheet of the kwtSMS admin pages (empty in Task 1.1).
+WHAT:      Stylesheet of the kwtSMS admin pages.
 WHY:       Pages arrive in Tasks 1.10 to 1.15; every selector will sit under a ".kwtsms-" root class.
 USAGE:     Compiled and loaded by hooks/index/styles.post.tpl.
 DEPENDS:   Nothing.
 */
 
 /*
-2026-10-21 02:07 +03: Task 1.10, task 596. Settings page styles. Everything sits under .kwtsms-page so nothing leaks
+Settings page styles. Everything sits under .kwtsms-page so nothing leaks
 into other admin pages. Native backend components carry the page; the brand shows in one place, the status strip
 (an orange rule on its inline-start edge, PRD 7: brand #FFA200 with text #434345, accent #79CCF2). Logical properties
 only, so the page reads right in RTL without the core's CSS flip. Usable at 1280 and 768 px.
@@ -18,7 +16,7 @@ only, so the page reads right in RTL without the core's CSS flip. Usable at 1280
 @kwtsms-brand: #FFA200;
 @kwtsms-brand-tint: #FFF1D6;
 @kwtsms-text: #434345;
-// 2026-10-21 09:01 +03: cleanup item 12, task 596. One muted grey for every add-on page: #666669 is 5.72:1 on white and 5.35:1 on
+// One muted grey for every add-on page: #666669 is 5.72:1 on white and 5.35:1 on
 // the #F7F7F8 wash (AA needs 4.5:1). It replaces the text colour made 18% lighter (#707074, 4.93:1 on white, less on a wash)
 // and the core .muted grey (#7A7A7A, 4.29:1). The link blue #0B62A0 is 6.42:1 on white and 5.84:1 on the #E9F6FF
 // info wash; the core link blue (#1D9FF8) is 2.85:1.
@@ -26,7 +24,7 @@ only, so the page reads right in RTL without the core's CSS flip. Usable at 1280
 @kwtsms-link: #0B62A0;
 @kwtsms-link-hover: #084A78;
 @kwtsms-info-text: #0F5E80;
-// 2026-10-21 13:59 +03: cleanup 2, task 596. The core warning text (#9F6F12) is 4.17:1 on its #FFF8E9 wash; this amber is
+// The core warning text (#9F6F12) is 4.17:1 on its #FFF8E9 wash; this amber is
 // 5.33:1 there and keeps the hue.
 @kwtsms-warning-text: #8A5F0F;
 @kwtsms-accent: #79CCF2;
@@ -38,7 +36,7 @@ only, so the page reads right in RTL without the core's CSS flip. Usable at 1280
 .kwtsms-page {
     max-width: 1040px;
 
-    /* 2026-10-21 09:01 +03: cleanup item 12, task 596. The core .muted grey is 4.29:1 on white; on every add-on page it is the
+    /* The core .muted grey is 4.29:1 on white; on every add-on page it is the
        token above, a link inside it is the link blue with an underline (the colour alone would not set it apart
        from the grey around it), and the table headers (core grey, 4.29:1) take the token too. */
     .muted {
@@ -60,19 +58,19 @@ only, so the page reads right in RTL without the core's CSS flip. Usable at 1280
         color: @kwtsms-muted;
     }
 
-    /* 2026-10-21 13:59 +03: cleanup 2 item 1, task 596. Links in tables, lists and the back link of the detail view use the
+    /* Links in tables, lists and the back link of the detail view use the
        link blue, underlined (the colour alone would not set a link apart from the grey and black text around it): the
        core link blue (#1D9FF8) is 2.85:1 on white and the core table-header link grey (#7A7A7A) is 4.29:1; #0B62A0 is
        6.42:1 on white and 6.09:1 on the #F7F9FB card wash of the narrow layout. The nav tabs (.nav) and the buttons
-       made of links (.btn) keep their own look. 2026-10-21 14:02 +03: the table-header link (the sort link of the Logs) is
+       made of links (.btn) keep their own look. the table-header link (the sort link of the Logs) is
        matched once more with the core selector's own shape (`.table thead:not(:hover) th a` sets it to the core grey,
        4.29:1, and is more specific than the first selector). */
     table a:not(.btn),
     table thead:not(:hover) th a:not(.btn),
     dl a:not(.btn),
     ol a:not(.btn),
-    /* 2026-10-21 17:29 +03: the Templates language tabs (ul.kwtsms-langs) are left out, so their own rule no longer ties with this one
-       on specificity (0,3,2 each) and wins only by stylesheet order (final review M5, cleanup 2 review minor 3), task 596. */
+    /* the Templates language tabs (ul.kwtsms-langs) are left out, so their own rule no longer ties with this one
+       on specificity (0,3,2 each) and wins only by stylesheet order. */
     ul:not(.nav):not(.kwtsms-langs) a:not(.btn),
     .kwtsms-logs-back a {
         color: @kwtsms-link;
@@ -84,7 +82,7 @@ only, so the page reads right in RTL without the core's CSS flip. Usable at 1280
         }
     }
 
-    /* 2026-10-21 13:59 +03: cleanup 2 item 2, task 596 (controller ruling). Our primary buttons (Apply filter, Send test
+    /* Our primary buttons (Apply filter, Send test
        SMS, ...) are white on #0B62A0 (6.42:1), hover, focus and active white on #084A78 (9.29:1); the core primary is white
        on #1D9FF8 (2.85:1). Only inside .kwtsms-page: the buttons of the core pages keep the core look. */
     .btn-primary {
@@ -103,7 +101,7 @@ only, so the page reads right in RTL without the core's CSS flip. Usable at 1280
         }
     }
 
-    /* 2026-10-21 14:24 +03: cleanup 2, task 596. The destructive button of the Logs clear confirmation (white on the core pink
+    /* The destructive button of the Logs clear confirmation (white on the core pink
        #F84F8C, 3.24:1) is white on the danger red #B42318 (6.57:1), hover, focus and active #8E1A10 (9.11:1). Same rule as the
        primary button: only inside .kwtsms-page. */
     .btn-danger {
@@ -122,7 +120,7 @@ only, so the page reads right in RTL without the core's CSS flip. Usable at 1280
         }
     }
 
-    /* 2026-10-21 13:59 +03: cleanup 2, task 596. The core warning alert text is 4.17:1 on its wash (seen on the Dashboard
+    /* The core warning alert text is 4.17:1 on its wash (seen on the Dashboard
        sync warning and the Settings test sender notice); the amber token is 5.33:1. */
     .alert-warning {
         color: @kwtsms-warning-text;
@@ -152,8 +150,8 @@ only, so the page reads right in RTL without the core's CSS flip. Usable at 1280
         gap: 8px;
         dt {
             font-weight: normal;
-            // 2026-10-21 13:43 +03: was lighten(@kwtsms-text, 18%) (#707074); the muted token is 5.72:1 on white. Swap
-            // made in f1422b9 (cleanup item 12), dated here by cleanup 2 item 8, task 596.
+            // was lighten(@kwtsms-text, 18%) (#707074); the muted token is 5.72:1 on white. Swap
+            // made in f1422b9, dated here by cleanup 2 item 8.
             color: @kwtsms-muted;
         }
         dd {
@@ -196,7 +194,7 @@ only, so the page reads right in RTL without the core's CSS flip. Usable at 1280
     .kwtsms-section__note {
         margin-inline-start: 0;
     }
-    /* 2026-10-29 02:17 +03: Task M1.11, task 596. The four groups of "Phone and codes" and the warnings above them. */
+    /* The four groups of "Phone and codes" and the warnings above them. */
     .kwtsms-codes-warning {
         margin-block: 0 8px;
         a {
@@ -206,7 +204,7 @@ only, so the page reads right in RTL without the core's CSS flip. Usable at 1280
         &.alert-info {
             color: @kwtsms-info-text;
         }
-        /* 2026-10-29 21:44 +03: M1.13a part 2 (admin e2e AA scan after the reinstall), task 596. The red "No CAPTCHA provider is
+        /* M1.13a part 2 (admin e2e AA scan after the reinstall). The red "No CAPTCHA provider is
            active" note: the core error text (#B94A48) is 4.49:1 on its #F2DEDE wash, and the link inside it took the core
            link blue (2.48:1). The text is the dark red #9E2B28 and the link follows the text colour (bold, underlined). */
         &.alert-error {
@@ -233,7 +231,7 @@ only, so the page reads right in RTL without the core's CSS flip. Usable at 1280
         width: auto;
     }
     .kwtsms-alert {
-        /* 2026-10-21 09:01 +03: cleanup item 12, task 596. The core info text (#2D95B4) is 3.14:1 on its #E9F6FF wash. */
+        /* The core info text (#2D95B4) is 3.14:1 on its #E9F6FF wash. */
         &.alert-info {
             color: @kwtsms-info-text;
         }
@@ -260,8 +258,8 @@ only, so the page reads right in RTL without the core's CSS flip. Usable at 1280
         align-items: center;
         gap: 8px;
     }
-    /* 2026-10-21 02:36 +03: direction comes from the dir="ltr" attribute only: the core flips CSS for RTL (cssjanus)
-       and turned a "direction: ltr" declaration into rtl (the cron line read backwards in Arabic). Task 1.10, task 596. */
+    /* direction comes from the dir="ltr" attribute only: the core flips CSS for RTL (cssjanus)
+       and turned a "direction: ltr" declaration into rtl (the cron line read backwards in Arabic). */
     .control-group input.input-large,
     .control-group input.kwtsms-ltr {
         width: 100%;
@@ -279,8 +277,8 @@ only, so the page reads right in RTL without the core's CSS flip. Usable at 1280
         font-family: Menlo, Consolas, "Liberation Mono", monospace;
         font-size: 12px;
     }
-    /* 2026-10-21 02:36 +03: time fields wide enough for "10:00 PM" and the clock icon; the unit beside its number
-       field (Task 1.10, task 596). */
+    /* time fields wide enough for "10:00 PM" and the clock icon; the unit beside its number
+       field. */
     input[type=time] {
         width: 140px;
         box-sizing: border-box;
@@ -293,7 +291,7 @@ only, so the page reads right in RTL without the core's CSS flip. Usable at 1280
             margin: 0;
         }
     }
-    /* 2026-11-28 15:53 +03: task 596 (1.4.1 re-seal, Arabic layout). The core "label.checkbox" pads its START side with a physical
+    /* (1.4.1 re-seal, Arabic layout). The core "label.checkbox" pads its START side with a physical
        padding-left (28 px on 4.22.1) while the checkbox floats to the inline start with a physical negative margin; in RTL the padding
        stayed on the left and the box hung 28 px outside the right edge of the label, over the control label at 1280 and out of the
        375 px viewport. One flex row with a gap replaces the float and the hanging margin: same look in LTR, correct in RTL. */
@@ -319,8 +317,8 @@ only, so the page reads right in RTL without the core's CSS flip. Usable at 1280
         }
     }
     .kwtsms-unit {
-        // 2026-10-21 13:43 +03: was lighten(@kwtsms-text, 18%) (#707074); the muted token is 5.72:1 on white. Swap made
-        // in f1422b9 (cleanup item 12), dated here by cleanup 2 item 8, task 596.
+        // was lighten(@kwtsms-text, 18%) (#707074); the muted token is 5.72:1 on white. Swap made
+        // in f1422b9, dated here by cleanup 2 item 8.
         color: @kwtsms-muted;
     }
     .kwtsms-static {
@@ -337,7 +335,7 @@ only, so the page reads right in RTL without the core's CSS flip. Usable at 1280
     }
     .kwtsms-ack {
         margin-block-start: 8px;
-        /* 2026-10-23 08:30 +0300: cleanup CA2-2 (A3 M3), task 596. The core checkbox hangs 20 px outside its label: the start padding keeps it
+        /* The core checkbox hangs 20 px outside its label: the start padding keeps it
            inside the box for every acknowledgement (it was only fixed for the storefront Sender ID block), RTL included. */
         padding: 8px 12px;
         padding-inline-start: 34px;
@@ -348,7 +346,7 @@ only, so the page reads right in RTL without the core's CSS flip. Usable at 1280
             margin: 0;
         }
     }
-    /* 2026-10-22 16:58 +03: Task A3, task 596. The core checkbox hangs 20 px outside its label; on the narrow Arabic layout it was cut by the
+    /* The core checkbox hangs 20 px outside its label; on the narrow Arabic layout it was cut by the
        edge of the page, so the storefront acknowledgement keeps that space inside its own padding. */
     .kwtsms-sf-senders .kwtsms-ack {
         padding-inline-start: 34px;
@@ -387,8 +385,8 @@ only, so the page reads right in RTL without the core's CSS flip. Usable at 1280
         margin: 0;
         dt {
             font-weight: normal;
-            // 2026-10-21 13:43 +03: was lighten(@kwtsms-text, 18%) (#707074); the muted token is 5.72:1 on white. Swap
-            // made in f1422b9 (cleanup item 12), dated here by cleanup 2 item 8, task 596.
+            // was lighten(@kwtsms-text, 18%) (#707074); the muted token is 5.72:1 on white. Swap
+            // made in f1422b9, dated here by cleanup 2 item 8.
             color: @kwtsms-muted;
         }
         dd {

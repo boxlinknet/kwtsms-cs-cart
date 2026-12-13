@@ -2,13 +2,11 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Profiles/CodeCheckInterface.php
- * CREATED:   2026-10-24 17:12 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The seam between the profile hooks and the SMS code checks of registration (B1) and phone change (B5).
  *            check() decides before a save whether the posted phone needs a verified code; afterSave() reports, after
  *            the save, which phone the saved account has now verified.
- * WHY:       Task M1.6 (P3-33). ProfileHooks::onUpdateProfile() is the only writer of kwtsms_phone_index; the code
+ * WHY: ProfileHooks::onUpdateProfile() is the only writer of kwtsms_phone_index; the code
  *            checks of M1.9, M1.10a and M1.10b never write the index themselves, they only tell it, through
  *            afterSave(), which phone was verified in this save.
  * USAGE:     $ctx = ['action' => 'add'|'update', 'user_id' => int, 'stored' => string (the stored account phone),

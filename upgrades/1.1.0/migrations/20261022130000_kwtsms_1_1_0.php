@@ -2,8 +2,6 @@
 
 /*
  * FILE:      upgrades/1.1.0/migrations/20261022130000_kwtsms_1_1_0.php
- * CREATED:   2026-10-22 13:15 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Phinx migration that takes a 1.0.0 install of the kwtSMS add-on to 1.1.0: adds
  *            kwtsms_templates.storefront_id and swaps its unique key (uniq_event_receiver ->
@@ -11,7 +9,7 @@
  *            kwtsms_vendor_phones, kwtsms_vendor_quotas and kwtsms_customer_prefs. content() then creates the
  *            setting vendor_monthly_quota (existing values stay), seeds missing default templates, imports
  *            language variables that are missing (edited values stay) and sets the add-on version to 1.1.0.
- * WHY:       Phase 2 (PRD 8 amended by Task A1). An upgrade must never change an edited template, a switch, a
+ * WHY:       Phase 2. An upgrade must never change an edited template, a switch, a
  *            setting or the credentials, and must write no notification_settings row (PRD 13). The Upgrade Center
  *            runs migrations BEFORE it copies the package files, so at that moment the add-on code on disk is
  *            still 1.0.0: schema() needs no add-on code and runs then; content() needs the 1.1.0 files and is run
@@ -36,7 +34,7 @@ class Kwtsms110 extends AbstractMigration
     private const VERSION = '1.1.0';
 
     /**
-     * 2026-10-23 13:14 +03: final review A, Important 1 (ruling P2-R17), task 596. The four language variables whose
+     * The four language variables whose
      * text changed
      * between 1.0.0 and 1.1.0 (they said "Vendor SMS ... planned for 1.1"), with the value 1.0.0 shipped, per language.
      * A stored
@@ -184,7 +182,7 @@ class Kwtsms110 extends AbstractMigration
         SchemesManager::clearInternalCache(self::ADDON);
         $scheme = SchemesManager::getScheme(self::ADDON);
         self::must(
-            // 2026-10-23 16:36 +03: ">=" like filesAreCurrent() (Task M1.1a, task 596).
+            // ">=" like filesAreCurrent().
             $scheme !== null && version_compare((string) $scheme->getVersion(), self::VERSION, '>='),
             'the add-on files on disk are older than ' . self::VERSION
         );
@@ -209,8 +207,8 @@ class Kwtsms110 extends AbstractMigration
         self::seedTemplates();
 
         // fn_update_addon_language_variables() does REPLACE INTO ?:language_values and so overwrites a value the
-        // merchant edited (spike of Task A1, 2026-10-22): only the missing rows are inserted here.
-        // 2026-10-23 13:14 +03: final review A, Important 1 (P2-R17), task 596. First the texts that still hold the
+        // merchant edited: only the missing rows are inserted here.
+        // First the texts that still hold the
         // 1.0.0 wording.
         self::refreshUneditedValues((array) $scheme->getLanguageValues(false));
         foreach (array_chunk((array) $scheme->getLanguageValues(false), 500) as $chunk) {
@@ -274,7 +272,7 @@ class Kwtsms110 extends AbstractMigration
 
             return;
         }
-        // 2026-10-23 08:26 +0300: cleanup CA2-1 (A1 M5), task 596. It was skipped silently; a tree without the function
+        // It was skipped silently; a tree without the function
         // is broken, so say so.
         self::report(
             'upgrade.seed_skipped',
@@ -292,8 +290,8 @@ class Kwtsms110 extends AbstractMigration
      */
     public static function runContent(?callable $step = null, bool $notice = true): bool
     {
-        // 2026-10-23 08:26 +0300: cleanup CA2-1 (A1 M1), task 596. The step is idempotent.
-        // 2026-10-23 18:31 +03: M1.1b fix round 1 (I1, m2), task 596. Re-uploading the package is NOT a retry (the
+        // The step is idempotent.
+        // M1.1b (I1, m2). Re-uploading the package is NOT a retry (the
         // Upgrade
         // Center refuses a package whose from_version is not the version on disk, and the files are already copied);
         // from 1.2.0 on PostUpgrade::selfHeal() repeats the step on the next kwtSMS admin page. $notice false lets
@@ -341,11 +339,10 @@ class Kwtsms110 extends AbstractMigration
         SchemesManager::clearInternalCache(self::ADDON);
         $scheme = SchemesManager::getScheme(self::ADDON);
 
-        // 2026-10-23 16:36 +03: ">=" (was "==="): from 1.2.0 on the repository's files are newer than 1.1.0 and still
+        // ">=" (was "==="): from 1.2.0 on the repository's files are newer than 1.1.0 and still
         // contain everything this step needs; with "==" the dev-store dry runs (tests/Store/UpgradeSchemaTest) could
         // not run content() any more. In an Upgrade Center run the old files are on disk (1.0.0), so it stays false
         // there.
-        // Task M1.1a, task 596.
         return $scheme !== null && version_compare((string) $scheme->getVersion(), self::VERSION, '>=');
     }
 

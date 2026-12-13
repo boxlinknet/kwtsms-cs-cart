@@ -2,12 +2,10 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Codes/CodeHasher.php
- * CREATED:   2026-10-23 21:26 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
- * WHAT:      The keyed hash of an SMS code: hash_hmac('sha256', purpose|subject|code|salt, key) (ruling P3-1), a random
+ * WHAT:      The keyed hash of an SMS code: hash_hmac('sha256', purpose|subject|code|salt, key), a random
  *            salt per code row, and the constant-time comparison.
- * WHY:       Task M1.3 (SafatMall D4). The code is never stored. The key comes from outside the database (derived from
+ * WHY: The code is never stored. The key comes from outside the database (derived from
  *            config.crypt_key by the ServiceProvider), so a database dump alone cannot brute-force the 10^6 code
  *            space; the salt and the purpose and subject in the message make every row's hash unique.
  * USAGE:     $hasher = new CodeHasher($key, $debug_log);          // $debug_log optional
@@ -59,7 +57,7 @@ final class CodeHasher
         return bin2hex(random_bytes(16));
     }
 
-    // 2026-10-24 05:59 +03: Task M1.3 fix round 1 (review minors 6, 7), task 596. #[\SensitiveParameter] on every code
+    // #[\SensitiveParameter] on every code
     // parameter (a stack trace on PHP 8.2+ shows no value; a comment on 7.4); subjectRef() is a keyed handle.
     public function hash(
         string $purpose,

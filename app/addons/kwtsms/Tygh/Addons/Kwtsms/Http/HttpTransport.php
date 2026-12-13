@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Http/HttpTransport.php
- * CREATED:   2026-10-20 22:21 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The add-on's own cURL client: one POST of a JSON body to https://www.kwtsms.com and back,
  *            with TLS verified, HTTPS only, no redirects, hard timeouts, and a result that says what kind
@@ -95,7 +93,7 @@ class HttpTransport
     }
 
     /**
-     * 2026-10-24 19:41 +03: Task M1.7a, task 596. The same call with an application/x-www-form-urlencoded body, for
+     * The same call with an application/x-www-form-urlencoded body, for
      * the Cloudflare Turnstile siteverify endpoint (the only other host, through an instance of its own). A new method
      * and not a fifth argument of post(): subclasses (test doubles) override post() with four arguments.
      *
@@ -180,7 +178,7 @@ class HttpTransport
             CURLOPT_POST => true,
             CURLOPT_POSTFIELDS => $json,
             // "Expect:" switches off the 100-continue round trip some libcurl versions add to larger bodies.
-            // 2026-10-24 19:41 +03: Task M1.7a, task 596. The content type is an argument (default unchanged).
+            // The content type is an argument (default unchanged).
             CURLOPT_HTTPHEADER => ['Content-Type: ' . $content_type, 'Accept: application/json', 'Expect:'],
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_SSL_VERIFYPEER => 1,
@@ -276,9 +274,9 @@ class HttpTransport
             return ['timeout', true];
         }
 
-        // 2026-10-20 23:14 +03: any other errno is "not sent" only while the TLS handshake had not finished.
+        // any other errno is "not sent" only while the TLS handshake had not finished.
         // After it the request may have reached kwtSMS, and calling it "not sent" would let the outbox send the
-        // SMS again (a duplicate and a double charge). Fix round 1, task 596.
+        // SMS again (a duplicate and a double charge). Fix round 1.
         return $appconnect_time > 0.0 ? ['timeout', true] : ['connect', false];
     }
 

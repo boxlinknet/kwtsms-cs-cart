@@ -2,38 +2,35 @@
 
 /*
  * FILE:      app/addons/kwtsms/func.php
- * CREATED:   2026-10-20 19:53 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Procedural functions of the kwtSMS add-on: the install and uninstall handlers named in
  *            addon.xml and the renderer of the visible "info" setting.
  * WHY:       addon.xml cannot express a random value (cron_key) or the HTML of the settings info item.
  *            Services and hooks arrive in later tasks; this file stays free of business logic.
- *            2026-10-20 20:46 +03: reworded when the table sweep was removed from fn_kwtsms_uninstall()
- *            (addon.xml names every table), task 596.
+ *            reworded when the table sweep was removed from fn_kwtsms_uninstall()
+ *            (addon.xml names every table).
  * USAGE:     Loaded by CS-Cart: fn_kwtsms_install() and fn_kwtsms_uninstall() by the add-on installer,
  *            fn_kwtsms_settings_info() by Admin > Add-ons > kwtSMS (settings page).
- *            2026-10-21 00:20 +03: fn_kwtsms_send(), the public send API of the extension contract (PRD 5.2), Task
- *            1.6, task 596:  $r = fn_kwtsms_send(['+96550123401'], 'Your text', ['event_id' => 'my_addon.shipped']);
- *            2026-10-21 01:13 +03: fn_kwtsms_cron_run() and the helpers of the controller kwtsms_cron.run (cron key
- *            check, JSON reply, throttled log of a refused request), Task 1.7, task 596:
+ *            fn_kwtsms_send(), the public send API of the extension contract (PRD 5.2), Task
+ *            1.6:  $r = fn_kwtsms_send(['+96550123401'], 'Your text', ['event_id' => 'my_addon.shipped']);
+ *            fn_kwtsms_cron_run() and the helpers of the controller kwtsms_cron.run (cron key
+ *            check, JSON reply, throttled log of a refused request):
  *            php /var/www/cscart/admin.php --dispatch=kwtsms_cron.run
- *            2026-10-21 01:58 +03: the six order hook handlers fn_kwtsms_change_order_status(), ..._post(),
+ *            the six order hook handlers fn_kwtsms_change_order_status()..._post(),
  *            fn_kwtsms_edit_place_order(), fn_kwtsms_place_order_manually_post(), fn_kwtsms_place_order_post(),
  *            fn_kwtsms_change_order_status_child_order() (PRD 4.3), delegating to Tygh::$app['kwtsms.order_hooks'],
- *            Task 1.9, task 596.
  * DEPENDS:   CS-Cart 4.18.1 to 4.21.2 core (Tygh\Settings, fn_url, fn_html_escape), Tygh::$app['kwtsms.sms'],
  *            Tygh::$app['kwtsms.cron'].
  */
 
-use Tygh\Addons\Kwtsms\Codes\OtpService; // 2026-10-24 17:13 +03: Task M1.6, task 596
+use Tygh\Addons\Kwtsms\Codes\OtpService;
 use Tygh\Addons\Kwtsms\Cron\CronKey;
 use Tygh\Addons\Kwtsms\Sms\ApiErrors;
 use Tygh\Addons\Kwtsms\Sms\SendResult;
 use Tygh\Addons\Kwtsms\Sms\SmsService;
 use Tygh\Addons\Kwtsms\Templates\TemplateRepository;
 use Tygh\Languages\Languages;
-use Tygh\Registry; // 2026-10-22 21:27 +03: Task A7, task 596
+use Tygh\Registry;
 use Tygh\Settings;
 use Tygh\Tygh;
 
@@ -44,24 +41,24 @@ defined('BOOTSTRAP') or die('Access denied');
  * exist.
  *
  * Generates the cron key: 32 random hex characters, new on every install, never a static default.
- * Seeds the default SMS templates of every installed language (2026-10-20 23:12 +03, Task 1.8, task 596).
+ * Seeds the default SMS templates of every installed language.
  * Nothing else is seeded: notification switches are fail-closed and need no rows (PRD 4.1).
  *
  * @return void
  */
 function fn_kwtsms_install(): void
 {
-    // 2026-10-20 19:53 +03: cron_key generated here (PRD 9), task 596.
+    // cron_key generated here (PRD 9).
     Settings::instance(['company_id' => 0, 'storefront_id' => 0])
         ->updateValue('cron_key', bin2hex(random_bytes(16)), 'kwtsms');
 
-    // 2026-10-20 23:12 +03: the shipped default SMS texts are copied into the template tables for every
+    // the shipped default SMS texts are copied into the template tables for every
     // installed language (PRD 6.4), INSERT IGNORE, so a second run changes nothing. A failure here must not
-    // undo the install: the admin can load the defaults from the Templates page. Task 1.8, task 596.
-    // 2026-10-21 00:05 +03: moved into fn_kwtsms_seed_default_templates(), which also tells the admin.
+    // undo the install: the admin can load the defaults from the Templates page.
+    // moved into fn_kwtsms_seed_default_templates(), which also tells the admin.
     fn_kwtsms_seed_default_templates();
 
-    // 2026-10-24 21:13 +03: Task M1.7b (P3-36), task 596. The CAPTCHA scenario of the SMS code request is ticked on
+    // The CAPTCHA scenario of the SMS code request is ticked on
     // install, so the mode is "always" by default. A failure here never undoes the install: the admin can tick it in
     // Settings > Image verification.
     try {
@@ -76,8 +73,7 @@ function fn_kwtsms_install(): void
  * log (class, message, file:line, no trace) and to the admin as an error notification (langvar
  * kwtsms.templates_seed_failed), and the install carries on, because the texts can be loaded later from the
  * Templates page.
- * 2026-10-21 00:05 +03: extracted from fn_kwtsms_install() and the notification added, Task 1.8 fix round 1
- * item 6, task 596.
+ * extracted from fn_kwtsms_install() and the notification added
  *
  * @param TemplateRepository|null $templates Repository to seed (a test passes one that fails); null = the real one
  *
@@ -112,9 +108,9 @@ function fn_kwtsms_seed_default_templates(?TemplateRepository $templates = null)
  */
 function fn_kwtsms_uninstall(): void
 {
-    // 2026-10-20 20:28 +03: the table sweep was removed, addon.xml drops exactly the nine tables (review
-    // finding: the sweep was broader than "our tables" and duplicated addon.xml), task 596.
-    // 2026-10-24 23:01 +03: M1.7b fix round 1 (review M3), task 596. The Image verification scenario this add-on added
+    // the table sweep was removed, addon.xml drops exactly the nine tables (review
+    // finding: the sweep was broader than "our tables" and duplicated addon.xml).
+    // M1.7b. The Image verification scenario this add-on added
     // leaves every list it was added to. A failure never blocks the uninstall.
     try {
         fn_kwtsms_untick_sms_code_scenario();
@@ -131,7 +127,7 @@ function fn_kwtsms_uninstall(): void
  */
 function fn_kwtsms_settings_info(): string
 {
-    // 2026-10-20 19:53 +03: link to kwtsms.settings (PRD 9), task 596.
+    // link to kwtsms.settings (PRD 9).
     $url = fn_url('kwtsms.settings');
 
     return '<a class="btn btn-primary" href="' . fn_html_escape($url) . '">'
@@ -143,7 +139,6 @@ function fn_kwtsms_settings_info(): string
  * Order hooks (PRD 4.3), registered in init.php. Each handler delegates to Tygh\Addons\Kwtsms\Orders\OrderHooks and
  * never throws: an SMS problem must not break a checkout, a payment callback or an admin save. Core line numbers
  * are CS-Cart 4.21.2.
- * 2026-10-21 01:58 +03: added, Task 1.9, task 596.
  */
 
 /**
@@ -165,7 +160,7 @@ function fn_kwtsms_change_order_status(
     $order_statuses = null,
     $place_order = null
 ) {
-    // 2026-10-23 13:17 +03: final review A, Important 3 (I3), task 596. A core that passes fewer arguments (4.20.1 is
+    // A core that passes fewer arguments (4.20.1 is
     // unverified) must not
     // throw ArgumentCountError into checkout: trailing parameters default, and a missing needed one skips quietly
     // (logged once).
@@ -206,7 +201,7 @@ function fn_kwtsms_change_order_status_post(
     $order_info = null,
     $edp_data = null
 ) {
-    // 2026-10-23 13:17 +03: final review A, Important 3 (I3), task 596. A core that passes fewer arguments (4.20.1 is
+    // A core that passes fewer arguments (4.20.1 is
     // unverified) must not
     // throw ArgumentCountError into checkout: trailing parameters default, and a missing needed one skips quietly
     // (logged once).
@@ -234,7 +229,7 @@ function fn_kwtsms_change_order_status_post(
  */
 function fn_kwtsms_edit_place_order($order_id = null)
 {
-    // 2026-10-23 13:17 +03: final review A, Important 3 (I3), task 596. A core that passes fewer arguments (4.20.1 is
+    // A core that passes fewer arguments (4.20.1 is
     // unverified) must not
     // throw ArgumentCountError into checkout: trailing parameters default, and a missing needed one skips quietly
     // (logged once).
@@ -273,7 +268,7 @@ function fn_kwtsms_place_order_manually_post(
     $edp_data = null,
     $is_order_placed_notification_required = true
 ) {
-    // 2026-10-23 13:17 +03: final review A, Important 3 (I3), task 596. A core that passes fewer arguments (4.20.1 is
+    // A core that passes fewer arguments (4.20.1 is
     // unverified) must not
     // throw ArgumentCountError into checkout: trailing parameters default, and a missing needed one skips quietly
     // (logged once).
@@ -312,7 +307,7 @@ function fn_kwtsms_place_order_post(
     $short_order_data = null,
     $notification_rules = null
 ) {
-    // 2026-10-23 13:17 +03: final review A, Important 3 (I3), task 596. A core that passes fewer arguments (4.20.1 is
+    // A core that passes fewer arguments (4.20.1 is
     // unverified) must not
     // throw ArgumentCountError into checkout: trailing parameters default, and a missing needed one skips quietly
     // (logged once).
@@ -354,7 +349,7 @@ function fn_kwtsms_change_order_status_child_order(
     $change_child_status = null,
     $child_status_from = null
 ) {
-    // 2026-10-23 13:17 +03: final review A, Important 3 (I3), task 596. A core that passes fewer arguments (4.20.1 is
+    // A core that passes fewer arguments (4.20.1 is
     // unverified) must not
     // throw ArgumentCountError into checkout: trailing parameters default, and a missing needed one skips quietly
     // (logged once).
@@ -373,7 +368,7 @@ function fn_kwtsms_change_order_status_child_order(
 }
 
 /**
- * 2026-10-22 18:02 +03: Task A5 (R18), task 596. Hook update_shipment_before_send_notification (fn.cart.php:9091):
+ * Hook update_shipment_before_send_notification (fn.cart.php:9091):
  * the shipment was
  * created and core is about to dispatch order.shipment_updated with $force_notification. The hook create_shipment
  * (fn.cart.php:9013) runs before the shipment exists and carries no notification rules, so it cannot tell whether
@@ -396,7 +391,7 @@ function fn_kwtsms_update_shipment_before_send_notification(
     $order_info = null,
     $shipment = []
 ) {
-    // 2026-10-23 13:17 +03: final review A, Important 3 (I3), task 596. A core that passes fewer arguments (4.20.1 is
+    // A core that passes fewer arguments (4.20.1 is
     // unverified) must not
     // throw ArgumentCountError into checkout: trailing parameters default, and a missing needed one skips quietly
     // (logged once).
@@ -414,7 +409,7 @@ function fn_kwtsms_update_shipment_before_send_notification(
 }
 
 /**
- * 2026-10-22 19:09 +03: Task A6 (SafatMall F5 part, P2-7), task 596. Hook update_profile (fn.users.php, end of
+ * Hook update_profile (fn.users.php, end of
  * fn_update_user): a
  * customer account was added or updated. A storefront or checkout registration dispatches the admin registration
  * alert (kwtsms.customer_registered); the welcome SMS itself is core's profile.created.c with the SMS transport.
@@ -426,7 +421,7 @@ function fn_kwtsms_update_shipment_before_send_notification(
  */
 function fn_kwtsms_update_profile($action = null, $user_data = null, $current_user_data = [])
 {
-    // 2026-10-23 13:17 +03: final review A, Important 3 (I3), task 596. A core that passes fewer arguments (4.20.1 is
+    // A core that passes fewer arguments (4.20.1 is
     // unverified) must not
     // throw ArgumentCountError into checkout: trailing parameters default, and a missing needed one skips quietly
     // (logged once).
@@ -445,11 +440,11 @@ function fn_kwtsms_update_profile($action = null, $user_data = null, $current_us
 }
 
 /**
- * 2026-10-28 18:54 +03: Task M1.10a fix round 1 (review I2, ruling P3-R12), task 596. Hook
+ * Hook
  * hybrid_auth_create_user (core
  * add-on hybrid_auth, func.php:369, before it creates an account for a first social sign-in; $user_data by
  * reference). While
- * register_code is ON a social sign-up cannot carry an SMS code, so update_user_pre refuses it (the P3-28 notice). Core
+ * register_code is ON a social sign-up cannot carry an SMS code, so update_user_pre refuses it. Core
  * then still e-mails a "profile created" message when the user data has an e-mail address, for an account that does not
  * exist: the e-mail is taken out of the data here, so no such mail leaves (and nothing else changes). With
  * register_code
@@ -474,7 +469,7 @@ function fn_kwtsms_hybrid_auth_create_user($auth_data = null, $provider = null, 
 }
 
 /**
- * 2026-10-25 04:38 +03: Task M1.9 (SafatMall C3, C4; P3-15, P3-21), task 596. Hook update_user_pre (fn.users.php,
+ * Hook update_user_pre (fn.users.php,
  * fn_update_user(), before core's own checks): the phone fields of a customer account that are new or changed are
  * checked (country, one account per phone, SMS code) and rewritten to their canonical form by reference;
  * $can_update = false refuses the save. Core 4.21.2 passes all six arguments; a core that passes fewer makes the
@@ -509,7 +504,7 @@ function fn_kwtsms_update_user_pre(
         }
     } catch (\Throwable $e) {
         fn_kwtsms_log_hook_error('update_user_pre', $e);
-        // 2026-10-29 20:08 +03: Task 596 (branch review M1, ruling P3-R16). Fail closed: while a code feature is ON
+        // Fail closed: while a code feature is ON
         // an error in the
         // check refuses the save (no account without a code, no phone change without a code).
         if (fn_kwtsms_code_features_on()) {
@@ -522,7 +517,7 @@ function fn_kwtsms_update_user_pre(
 }
 
 /**
- * 2026-10-25 04:38 +03: Task M1.9 (SafatMall C3; P3-21), task 596. Hook pre_place_order (fn.cart.php,
+ * Hook pre_place_order (fn.cart.php,
  * fn_place_order()): in the storefront, the phone fields of the cart's user data that are new or changed are checked
  * (country) and rewritten to their canonical form by reference, so the order carries them; $allow = false stops the
  * order. C4 is not checked at checkout. Never throws.
@@ -547,7 +542,7 @@ function fn_kwtsms_pre_place_order(&$cart = null, &$allow = null, $product_group
         }
     } catch (\Throwable $e) {
         fn_kwtsms_log_hook_error('pre_place_order', $e);
-        // 2026-11-05 21:10 +03: Task M2.4 (B6, P3-54), task 596. Fail closed while the checkout code is on: when the
+        // Fail closed while the checkout code is on: when the
         // check cannot even be built, the order is not placed (nothing exists yet, the cart is kept), except in the
         // requests that are never asked. The phone rules (C3) stay fail open as before.
         try {
@@ -565,7 +560,7 @@ function fn_kwtsms_pre_place_order(&$cart = null, &$allow = null, $product_group
 }
 
 /**
- * 2026-11-05 20:54 +03: Task M2.4 (SafatMall B6, P3-54), task 596. Hook place_order (fn.cart.php, fn_place_order(),
+ * Hook place_order (fn.cart.php, fn_place_order(),
  * after the order row exists): the SMS code of the checkout (checkout_code) is used up for the PARENT order only, and
  * the verified phone is remembered for this order (create_profile of that order). Inactive while checkout_code is
  * off. Never throws; an older core that passes fewer arguments makes it inactive (platform_missing).
@@ -598,7 +593,7 @@ function fn_kwtsms_place_order($order_id = null, $action = '', $order_status = '
 }
 
 /**
- * 2026-11-06 03:09 +03: Task M2.4 fix 1 (security review I2), task 596. Hook
+ * Hook
  * api_orders_create_after_add_product_to_cart (core app/Tygh/Api/Entities/Orders.php:204): an order created through
  * the REST API by a CUSTOMER token is asked for the checkout code like a storefront order. A token has no browser
  * session to bind a code to, so the only proof it can give is the account phone verified in the phone index (order
@@ -651,7 +646,7 @@ function fn_kwtsms_api_orders_create_after_add_product_to_cart(
 }
 
 /**
- * 2026-11-05 20:58 +03: Task M2.4 (SafatMall B6, P3-54), task 596. For hooks/checkout/
+ * For hooks/checkout/
  * final_section_customer_notes.post.tpl (modifier |fn_kwtsms_checkout_code_form, the cart as the value): whether the
  * checkout shows the SMS code box now. mode all: always; guest: only while nobody is signed in; cod: only while the
  * chosen payment is one of the listed ones (the payment change re-renders the final section, so this decides again).
@@ -691,7 +686,7 @@ function fn_kwtsms_checkout_code_form($cart = [])
             ));
         }
 
-        // 2026-11-06 03:23 +03: Task M2.4 fix 1 (M1), task 596. 'cod' = mode cod: the code goes to the shipping phone
+        // 'cod' = mode cod: the code goes to the shipping phone
         // when one is entered (CheckoutCode::phoneOf), so the box reads that input first.
         return [
             'show' => true, 'verified_phone' => $verified, 'default_cc' => (string) $config->defaultCountryCode(),
@@ -705,7 +700,7 @@ function fn_kwtsms_checkout_code_form($cart = [])
 }
 
 /**
- * 2026-11-06 02:54 +03: Task M2.4 fix 1 (security review C1), task 596. For the code request of a repay
+ * For the code request of a repay
  * (kwtsms_code.send, purpose checkout, order_id): the canonical phone of the ORDER, which is the only number the
  * code of a repay can go to (never a number the request carries), or '' = answer neutrally and send nothing: the
  * order is not the visitor's, the mode does not ask for this payment, or the order is already verified for this
@@ -749,7 +744,7 @@ function fn_kwtsms_repay_code_phone($order_id, $payment_id, $auth)
 }
 
 /**
- * 2026-11-06 03:32 +03: Task M2.4 fix 1 (security review M3), task 596. For the code request of the checkout
+ * For the code request of the checkout
  * (kwtsms_code.send, purpose checkout, no order id): true only when the session cart holds products and the checkout
  * mode asks for this cart (CheckoutCode::applies(): mode guest not for a signed-in customer, mode cod only with a
  * listed payment). Otherwise the endpoint answers neutrally and sends nothing. Never throws; false on any error.
@@ -775,7 +770,7 @@ function fn_kwtsms_checkout_request_allowed($auth)
 }
 
 /**
- * 2026-11-06 02:54 +03: Task M2.4 fix 1 (security review C1), task 596. For hooks/orders/repay.pre.tpl (modifier
+ * For hooks/orders/repay.pre.tpl (modifier
  * |fn_kwtsms_repay_code_form, the order as the value): whether the repay section shows the SMS code box and for which
  * payments. 'payments' = '*' (every payment) or the comma list of the listed cash-on-delivery ids. Hidden when the
  * order is already verified for this visitor (the signed-in account phone, or a code of this session). The server
@@ -821,10 +816,10 @@ function fn_kwtsms_repay_code_form($order_info = [])
 }
 
 /**
- * 2026-11-05 20:54 +03: Task M2.4 (SafatMall B6, P3-54, ruling P3-R12), task 596. For hooks/index/head_scripts.post.tpl
+ * For hooks/index/head_scripts.post.tpl
  * (modifier |fn_kwtsms_hide_create_account): true while the "create account" block of the order confirmation page must
  * stay hidden, that is while register_code is ON and the order of the page was not verified by a checkout code in
- * this session. Never throws; false on any error (the block then shows, and its submit is still checked by P3-28).
+ * this session. Never throws; false on any error.
  *
  * @param mixed $order_id The order of the page (request order_id), 0 elsewhere
  */
@@ -834,7 +829,7 @@ function fn_kwtsms_hide_create_account($order_id = 0)
         if (!isset(Tygh::$app['kwtsms.config']) || !Tygh::$app['kwtsms.config']->registerCode()) {
             return false;
         }
-        // 2026-11-06 03:41 +03: Task M2.4 fix 1 (security review M4), task 596. The order is read only on the order
+        // The order is read only on the order
         // confirmation page (checkout.complete), the one page that shows the block; and its phone is made canonical
         // exactly as CheckoutCode::consume() stored it (the phone fields of the order read with the calling code of
         // their country field), so a number typed locally with a non-default country still matches.
@@ -863,7 +858,7 @@ function fn_kwtsms_hide_create_account($order_id = 0)
 }
 
 /**
- * 2026-10-24 18:46 +03: M1.6 fix round 1 (I2, ruling P3-R6), task 596. Hook update_user_profile_post
+ * M1.6. Hook update_user_profile_post
  * (fn_update_user_profile(), fn.users.php): a profile of an account was saved, also by the checkout profile editor
  * (checkout.update_profile) which does not fire update_profile. The phone index follows while a feature that needs
  * it is ON; inside fn_update_user it does nothing (update_profile writes). Never throws.
@@ -889,9 +884,9 @@ function fn_kwtsms_update_user_profile_post($user_id = null, $user_data = null, 
 }
 
 /**
- * 2026-10-24 18:50 +03: M1.6 fix round 1 (M1), task 596: now the hook post_delete_user (after core's DELETE), so a
+ * M1.6: now the hook post_delete_user (after core's DELETE), so a
  * backfill batch cannot write the row between the cleanup and the delete; was fn_kwtsms_delete_user on delete_user.
- * 2026-10-24 17:13 +03: Task M1.6 (P3-31), task 596. Hook delete_user (fn.users.php, fn_delete_user): a user account
+ * Hook delete_user (fn.users.php, fn_delete_user): a user account
  * was deleted. While a feature that needs the phone index is ON (phone_unique, register_code, phone_change_code) the
  * account's index row and its SMS code rows go with it; while all are OFF nothing is read or written (the backfill
  * sweep removes the rest when it next runs). Never throws; user ids below 1 are ignored.
@@ -907,7 +902,7 @@ function fn_kwtsms_post_delete_user($user_id = null, $user_data = [], $result = 
     try {
         $id = (int) $user_id;
         $index = Tygh::$app['kwtsms.phone_index'];
-        // 2026-11-17 00:40 +03: task M3.22 P3 (M3.18 review), task 596. The account's phone_index row goes with the
+        // task M3.22 P3. The account's phone_index row goes with the
         // account whatever the switches say (an exact-id delete of our own row): a row left by a feature that was
         // switched off later no longer outlives the user. The SMS code rows stay behind the active() check.
         if ($id > 0) {
@@ -916,7 +911,7 @@ function fn_kwtsms_post_delete_user($user_id = null, $user_data = [], $result = 
         if ($id > 0 && $index->active()) {
             OtpService::deleteUserCodes($id);
         }
-        // 2026-11-04 22:45 +03: Task M2.2a (P3-48), task 596. The account's 2FA row and backup codes go with it,
+        // The account's 2FA row and backup codes go with it,
         // whatever the
         // switches say (an exact-id delete of our own rows; the table is empty on a store that never enrolled).
         if ($id > 0) {
@@ -928,7 +923,7 @@ function fn_kwtsms_post_delete_user($user_id = null, $user_data = [], $result = 
 }
 
 /**
- * 2026-10-23 00:54 +03: Task A10 (SafatMall F6, P2-4), task 596. For the storefront profile and registration form
+ * For the storefront profile and registration form
  * (hook template
  * hooks/profiles/account_update.post.tpl, modifier |fn_kwtsms_order_sms_choice): whether to show the "SMS about my
  * order status" box and whether it is ticked. Shown only while SMS sending is switched on; ticked unless the account
@@ -945,7 +940,7 @@ function fn_kwtsms_order_sms_choice($user_id)
             return ['show' => false, 'allowed' => true];
         }
 
-        // 2026-10-29 00:04 +03: Task M1.11s item 2 (SafatMall note 2), task 596. Hidden while no customer order SMS
+        // Hidden while no customer order SMS
         // (status change, order updated, shipment created) is ON for this storefront; the stored choice stays.
         $storefront = Tygh::$app['storefront'] ?? null;
         $storefront_id = is_object($storefront) && isset($storefront->storefront_id)
@@ -963,7 +958,7 @@ function fn_kwtsms_order_sms_choice($user_id)
 }
 
 /**
- * 2026-10-22 21:27 +03: Task A7 (SafatMall F5 part, P2-10), task 596. Hook update_product_amount
+ * Hook update_product_amount
  * (app/functions/fn.cart.php:1196 in 4.21.2, fn_update_product_amount(), after core mailed its own low-stock e-mail
  * and before the products row is written). The ten arguments are those of the fn_set_hook() call there. A product
  * that crosses the low-stock threshold downwards is handed to the collector; the SMS goes out once per receiver
@@ -993,18 +988,18 @@ function fn_kwtsms_update_product_amount(
     $original_amount = null,
     $sign = null
 ) {
-    // 2026-10-23 13:17 +03: final review A, Important 3 (I3), task 596. A core that passes fewer arguments (4.20.1 is
+    // A core that passes fewer arguments (4.20.1 is
     // unverified) must not
     // throw ArgumentCountError into checkout: trailing parameters default, and a missing needed one skips quietly
     // (logged once).
-    // 2026-10-23 14:11 +03: task A15 small fix, task 596. Needs 9 of the 10 arguments: $original_amount (9th) is
+    // task A15 small fix. Needs 9 of the 10 arguments: $original_amount (9th) is
     // unused, so a core passing 9 still runs the low-stock path.
     if (fn_kwtsms_hook_args_missing('update_product_amount', func_num_args(), 9)) {
         return;
     }
     try {
         $threshold = (int) Registry::get('settings.General.low_stock_threshold');
-        // 2026-10-23 05:45 +03: Task CA1-1 (A7 M7), task 596. A "+" (stock put back after a backorder/error path in
+        // A "+" (stock put back after a backorder/error path in
         // fn_change_order_status) above the threshold clears a crossing recorded earlier in the request; it only
         // builds the service when a crossing was recorded at all.
         if ((string) $sign === '+') {
@@ -1024,8 +1019,8 @@ function fn_kwtsms_update_product_amount(
         if ((string) $sign !== '-') {
             return;
         }
-        // The cheap test first (no service is built for the common case). 2026-10-23 08:33 +0300: cleanup CA2-3 (A7
-        // M6), task 596: this is the
+        // The cheap test first (no service is built for the common case). 00: cleanup CA2-3 (A7
+        // M6): this is the
         // threshold test of core (fn.cart.php:1146-1148) without its mail; the "was above" part is
         // LowStockCollector::crosses().
         if ((int) $current_amount <= $threshold || (int) $new_amount > $threshold || defined('ORDER_MANAGEMENT')) {
@@ -1046,13 +1041,12 @@ function fn_kwtsms_update_product_amount(
 }
 
 /*
- * Vendor hooks (Task A8, SafatMall F4). Multi-Vendor only: in CS-Cart and Ultimate a company is a storefront and
+ * Vendor hooks. Multi-Vendor only: in CS-Cart and Ultimate a company is a storefront and
  * nothing here runs. Each handler never throws.
- * 2026-10-22 22:23 +03: added, Task A8, task 596.
  */
 
 /**
- * 2026-10-22 22:23 +03: Task A8, task 596. Hook update_company (fn.companies.php:1052 in 4.21.2): a vendor was
+ * Hook update_company (fn.companies.php:1052 in 4.21.2): a vendor was
  * created or saved. A
  * vendor whose phone no longer matches its approved number loses the approval (the vendor changed it in its panel,
  * or an administrator did).
@@ -1064,7 +1058,7 @@ function fn_kwtsms_update_product_amount(
  */
 function fn_kwtsms_update_company($company_data = null, $company_id = null, $lang_code = null, $action = null)
 {
-    // 2026-10-23 13:17 +03: final review A, Important 3 (I3), task 596. A core that passes fewer arguments (4.20.1 is
+    // A core that passes fewer arguments (4.20.1 is
     // unverified) must not
     // throw ArgumentCountError into checkout: trailing parameters default, and a missing needed one skips quietly
     // (logged once).
@@ -1082,7 +1076,7 @@ function fn_kwtsms_update_company($company_data = null, $company_id = null, $lan
 }
 
 /**
- * 2026-10-22 22:23 +03: Task A8, task 596. Hook delete_company (fn.companies.php:1234): the approved number goes with
+ * Hook delete_company (fn.companies.php:1234): the approved number goes with
  * the vendor.
  *
  * @param int   $company_id
@@ -1091,7 +1085,7 @@ function fn_kwtsms_update_company($company_data = null, $company_id = null, $lan
  */
 function fn_kwtsms_delete_company($company_id = null, $result = null, $storefronts = [])
 {
-    // 2026-10-23 13:17 +03: final review A, Important 3 (I3), task 596. A core that passes fewer arguments (4.20.1 is
+    // A core that passes fewer arguments (4.20.1 is
     // unverified) must not
     // throw ArgumentCountError into checkout: trailing parameters default, and a missing needed one skips quietly
     // (logged once).
@@ -1106,7 +1100,7 @@ function fn_kwtsms_delete_company($company_id = null, $result = null, $storefron
     } catch (\Throwable $e) {
         fn_kwtsms_log_hook_error('delete_company', $e);
     }
-    // 2026-11-15 20:37 +03: Task M3.18 (G2), task 596. The vendor's Sender ID row goes with the vendor. Its own
+    // The vendor's Sender ID row goes with the vendor. Its own
     // try, so a
     // failure above never leaves the row behind.
     try {
@@ -1119,7 +1113,7 @@ function fn_kwtsms_delete_company($company_id = null, $result = null, $storefron
 }
 
 /**
- * 2026-10-22 22:23 +03: Task A8 (PRD 5.1, ruling R21), task 596. Hook change_company_status_pre
+ * Hook change_company_status_pre
  * (fn.companies.php:1440): a vendor that
  * moves to a status other than A (disabled, suspended, pending, declined) loses its approved number.
  *
@@ -1138,7 +1132,7 @@ function fn_kwtsms_change_company_status_pre(
     $skip_query = false,
     $notify = true
 ) {
-    // 2026-10-23 13:17 +03: final review A, Important 3 (I3), task 596. A core that passes fewer arguments (4.20.1 is
+    // A core that passes fewer arguments (4.20.1 is
     // unverified) must not
     // throw ArgumentCountError into checkout: trailing parameters default, and a missing needed one skips quietly
     // (logged once).
@@ -1156,7 +1150,7 @@ function fn_kwtsms_change_company_status_pre(
 }
 
 /**
- * 2026-10-23 13:17 +03: final review A, Important 3, task 596. True (and one error-log line per hook and request) when
+ * True (and one error-log line per hook and request) when
  * a hook
  * handler was called with fewer arguments than it needs; the handler then returns without doing anything.
  *
@@ -1174,7 +1168,7 @@ function fn_kwtsms_hook_args_missing(string $hook, int $given, int $needed): boo
         $logged[$hook] = true;
         error_log('kwtsms: hook ' . $hook . ' called with ' . $given . ' of the ' . $needed
             . ' arguments it needs: skipped (core version mismatch?)');
-        // 2026-10-29 20:36 +03: Task 596 (4.20.1 hardening item 2). Persistent record for the Settings warning "not
+        // (4.20.1 hardening item 2). Persistent record for the Settings warning "not
         // enforced on this
         // CS-Cart version": hook => [given, needed, time]. A by-reference flag that did not arrive cannot be set, so
         // the
@@ -1199,7 +1193,6 @@ function fn_kwtsms_hook_args_missing(string $hook, int $given, int $needed): boo
 
 /**
  * One line in the PHP error log for a failed order hook: class, message, file:line, no trace.
- * 2026-10-21 01:58 +03: added, Task 1.9, task 596.
  */
 function fn_kwtsms_log_hook_error(string $hook, \Throwable $e): void
 {
@@ -1208,22 +1201,22 @@ function fn_kwtsms_log_hook_error(string $hook, \Throwable $e): void
 }
 
 /**
- * 2026-10-23 18:31 +03: M1.1b fix round 1 (I1), task 596. Hook before_dispatch (fn.control.php, before every
+ * M1.1b. Hook before_dispatch (fn.control.php, before every
  * controller):
  * in the admin area, finishes a 1.2.0 upgrade whose post-upgrade step failed or did not run (stored add-on version
  * behind the files). Re-uploading the package cannot do that (the Upgrade Center refuses it once the files are copied).
  * The handler takes no parameter, so a core that passes fewer or more arguments cannot break it. Never throws.
- * 2026-10-23 19:35 +03: M1.1b fix round 2 (N1), task 596. The hook fires before core's login check, so
+ * M1.1b. The hook fires before core's login check, so
  * PostUpgrade::selfHeal() itself refuses everyone but a store administrator and backs off 300 s per session.
  */
 function fn_kwtsms_before_dispatch()
 {
-    // 2026-11-04 22:45 +03: Task M2.2a (P3-50), task 596. A login held by the hook path (recovery key, e-mail OTP,
+    // A login held by the hook path (recovery key, e-mail OTP,
     // social login...)
     // continues on the code page: the next page view of that area is redirected there. Session only, no query; a
     // request without a pending state (every request while the 2FA switches are off) returns at the first line.
     fn_kwtsms_twofa_pending_redirect();
-    // 2026-11-16 23:59 +03: Task M3.21 (G9, P3-79), task 596. AFTER the 2FA redirect (a pending second step wins) and
+    // AFTER the 2FA redirect (a pending second step wins) and
     // BEFORE the admin-only return below: the storefront branch is the missing phone prompt; the admin path stays.
     if (defined('AREA') && AREA === 'C') {
         fn_kwtsms_missing_phone_redirect();
@@ -1241,7 +1234,7 @@ function fn_kwtsms_before_dispatch()
 }
 
 /**
- * 2026-11-16 23:59 +03: Task M3.21 (G9, P3-79), task 596. Redirects ONE page view per session of a signed-in customer
+ * Redirects ONE page view per session of a signed-in customer
  * without a phone to the add page (kwtsms_phone.add), with the page they asked for as a safe return_url. Cheapest check
  * first: no switch, no work. Never in CONSOLE or an API request, never while a second step is pending, never for an
  * AJAX call, a non-GET verb, a request that does not accept HTML or a page of MissingPhonePrompt::EXEMPT_CONTROLLERS;
@@ -1260,7 +1253,7 @@ function fn_kwtsms_missing_phone_redirect()
         if (!empty($session[\Tygh\Addons\Kwtsms\Auth\PendingLogin::STATE_KEY])) {
             return;
         }
-        // 2026-11-17 00:25 +03: Task M3.21 fix round 1 (I3), task 596. Only a real top-level page navigation (Accept
+        // Only a real top-level page navigation (Accept
         // names
         // text/html, Sec-Fetch-Mode navigate and Sec-Fetch-Dest document when sent, no prefetch) is redirected.
         if (!\Tygh\Addons\Kwtsms\Profiles\MissingPhonePrompt::isPageNavigation($_SERVER)) {
@@ -1280,7 +1273,7 @@ function fn_kwtsms_missing_phone_redirect()
             return;
         }
         $prompt->markShown((int) $auth['user_id']);
-        // 2026-11-17 00:20 +03: Task M3.21 fix round 2 (M2), task 596. The way core builds its own redirects: the
+        // The way core builds its own redirects: the
         // current
         // dispatch and its query as "index.php?dispatch=..." (config.current_url, made by the router from the resolved
         // dispatch, so the same with SEO URLs on or off and under a sub-directory), not the raw REQUEST_URI path that
@@ -1297,7 +1290,7 @@ function fn_kwtsms_missing_phone_redirect()
 }
 
 /**
- * 2026-11-16 23:59 +03: Task M3.21 (G9, P3-79), task 596. The core write of the add page: the account's profile as
+ * The core write of the add page: the account's profile as
  * core holds it, with ONLY the phone changed, saved through fn_update_user() so the update_user_pre / update_profile
  * hooks run as for the profile page (C3 rewrite, C4 check, the code check that consumes the verified code, the phone
  * index writer with the verified flag, the notice rule). The caller is the session of the customer: a user id that
@@ -1312,7 +1305,7 @@ function fn_kwtsms_missing_phone_write($user_id, $phone)
         $auth = Tygh::$app['session']['auth'];
         if (
             $user_id <= 1 || $phone === '' || !is_array($auth) || (int) ($auth['user_id'] ?? 0) !== $user_id
-            // 2026-11-17 00:20 +03: Task M3.21 fix round 1 (I1), task 596: never while impersonating
+            // never while impersonating
             || !empty($auth['act_as_user'])
             || !function_exists('fn_update_user') || !function_exists('fn_get_user_info')
         ) {
@@ -1344,7 +1337,7 @@ function fn_kwtsms_missing_phone_write($user_id, $phone)
 }
 
 /**
- * 2026-11-04 22:45 +03: Task M2.2a (P3-50), task 596. Redirects a page view to the code page while this session holds a
+ * Redirects a page view to the code page while this session holds a
  * pending
  * second step started by a fn_login_user() path. Never throws; never in CONSOLE.
  */
@@ -1354,7 +1347,7 @@ function fn_kwtsms_twofa_pending_redirect()
         if (defined('CONSOLE') || empty(Tygh::$app['session'][\Tygh\Addons\Kwtsms\Auth\PendingLogin::STATE_KEY])) {
             return;
         }
-        // 2026-11-05 02:34 +03: Task M2.2a fix 1 (M4), task 596. Core's "successfully logged in" notice of a login the
+        // Core's "successfully logged in" notice of a login the
         // hook held.
         fn_kwtsms_twofa_drop_login_notice();
         $to = Tygh::$app['kwtsms.twofa_hold']->pendingRedirect(
@@ -1371,7 +1364,7 @@ function fn_kwtsms_twofa_pending_redirect()
 }
 
 /**
- * 2026-11-05 02:34 +03: Task M2.2a fix 1 (M4), task 596. Drops core's "You have been successfully logged in" notice
+ * Drops core's "You have been successfully logged in" notice
  * while this session
  * holds a pending second step that the hook path started (the visitor is not logged in). Nothing else is touched; with
  * no
@@ -1399,7 +1392,7 @@ function fn_kwtsms_twofa_drop_login_notice()
 }
 
 /**
- * 2026-11-05 11:15 +03: Task M2.2b fix 1 (review I1), task 596. Hook settings_update_value_by_id_pre (Tygh\Settings::
+ * Hook settings_update_value_by_id_pre (Tygh\Settings::
  * updateValueById, 10 arguments). Core's add-on settings form (addons.update -> fn_update_addon) and the REST settings
  * entity reach the three hidden 2FA switches with no check; their stored value is kept unless the write came through
  * the add-on's own guarded save (CsCartSettingsBackend::write). Any failure here keeps core's behaviour out of the way:
@@ -1435,7 +1428,7 @@ function fn_kwtsms_settings_update_value_by_id_pre(
 }
 
 /**
- * 2026-11-04 22:45 +03: Task M2.2a (SafatMall B3, P3-50), task 596. Hook login_user_pre (fn.users.php:3550), the second
+ * Hook login_user_pre (fn.users.php:3550), the second
  * net of the
  * second step: every fn_login_user() caller that is not the password form (recovery key, e-mail one-time password,
  * remember-me cookie, social login, REST token, the code pages of this add-on) passes here. The arguments are by
@@ -1464,7 +1457,7 @@ function fn_kwtsms_login_user_pre(&$user_id = null, &$udata = [], &$auth = [], &
         }
     } catch (\Throwable $e) {
         fn_kwtsms_log_hook_error('login_user_pre', $e);
-        // 2026-11-05 02:15 +03: Task M2.2a fix 1 (I1), task 596. The hold itself never throws once it knows the
+        // The hold itself never throws once it knows the
         // account; this catch is for a failure before that (the service could not be built). The login is left to
         // core only when the break-glass constant is set or the three stored switches read off; otherwise the
         // account is held. $id above is a copy, so the id is zeroed here, not by the hold.
@@ -1475,7 +1468,7 @@ function fn_kwtsms_login_user_pre(&$user_id = null, &$udata = [], &$auth = [], &
 }
 
 /**
- * 2026-11-05 02:15 +03: Task M2.2a fix 1 (I1), task 596. True when KWTSMS_2FA_OFF is set or the three 2FA switches
+ * True when KWTSMS_2FA_OFF is set or the three 2FA switches
  * read "off" straight from the settings backend (no service container). Anything unreadable is not off.
  */
 function fn_kwtsms_twofa_switches_off_raw(): bool
@@ -1485,7 +1478,7 @@ function fn_kwtsms_twofa_switches_off_raw(): bool
     }
     try {
         foreach (['twofa_customers', 'twofa_vendors', 'twofa_admins'] as $key) {
-            // 2026-11-05 02:35 +03: Task M2.2a fix 1 (I1), task 596. Read through the settings backend the Config uses,
+            // Read through the settings backend the Config uses,
             // not the
             // registry copy, which can be stale within a request.
             $value = (new \Tygh\Addons\Kwtsms\Settings\CsCartSettingsBackend())->read($key);
@@ -1509,7 +1502,7 @@ function fn_kwtsms_twofa_switches_off_raw(): bool
 }
 
 /**
- * 2026-11-04 22:45 +03: Task M2.2a (SafatMall B3), task 596. For the profile page hook templates (storefront
+ * For the profile page hook templates (storefront
  * hooks/profiles/account_update.post.tpl, backend hooks/profiles/general_content.post.tpl; modifier
  * |fn_kwtsms_twofa_box): what the opt-in box shows for the signed-in account. Never throws; unavailable on any error.
  *
@@ -1530,7 +1523,7 @@ function fn_kwtsms_twofa_box($user_id)
 }
 
 /**
- * 2026-11-05 07:34 +03: Task M2.2b (P3-49), task 596. For the backend profile hook template
+ * For the backend profile hook template
  * (hooks/profiles/general_content.post.tpl;
  * modifier |fn_kwtsms_twofa_reset_box): whether a root administrator with the gateway privilege sees the "Reset the
  * second
@@ -1546,7 +1539,7 @@ function fn_kwtsms_twofa_reset_box($target_id, $auth = [])
 {
     $none = ['show' => false];
     try {
-        // 2026-11-07 19:04 +03: branch review M2 of 1.3.0, task 596. Every 2FA switch off: no query at all (settings
+        // branch review M2 of 1.3.0. Every 2FA switch off: no query at all (settings
         // only), the button has nothing to reset. The three switches, not policy->anyOn(): with the break-glass
         // constant set a root may still need to reset a row.
         $kwtsms_cfg = Tygh::$app['kwtsms.config'];
@@ -1577,8 +1570,8 @@ function fn_kwtsms_twofa_reset_box($target_id, $auth = [])
 }
 
 /**
- * 2026-11-07 19:05 +03: branch review M2 of 1.3.0, task 596 (moved out of controllers/common/auth.pre.php, the logic
- * is the one of Task M2.3 P3-53 and M2.3-fix item 1). True when a recovery key must be refused: it was handed over by
+ * branch review M2 of 1.3.0 (moved out of controllers/common/auth.pre.php, the logic
+ * is the one of P3-53 and M2.3-fix item 1). True when a recovery key must be refused: it was handed over by
  * the recovery by code to ANOTHER session. The check runs only while recover_code is ON: with the switch off a request
  * costs no query. Decision: a bound key issued in the last RECOVERY_PASSWORD_TTL (15 minutes) before the switch was
  * turned off then works like an e-mail key (core still demands the secret key); no state is kept to extend the check.
@@ -1590,7 +1583,7 @@ function fn_kwtsms_recover_key_refused(
     #[\SensitiveParameter]
     $ekey
 ) {
-    // 2026-11-07 23:48 +03: the key is marked sensitive like every key parameter (package gate), task 596.
+    // the key is marked sensitive like every key parameter (package gate).
     try {
         if (!Tygh::$app['kwtsms.config']->recoverCode()) {
             return false;
@@ -1606,7 +1599,7 @@ function fn_kwtsms_recover_key_refused(
         );
     } catch (\Throwable $e) {
         fn_kwtsms_log_hook_error('auth.pre.recover_key', $e);
-        // 2026-11-05 20:35 +03: M2.3-fix item 1 (security review Minor), task 596. Was fail open (usable = true). The
+        // M2.3-fix item 1. Was fail open (usable = true). The
         // service could not run: refuse a key whose stored data carries the session binding (direct read, a failed
         // read counts as bound); an e-mail key without a binding still goes to core.
         $usable = !\Tygh\Addons\Kwtsms\Auth\RecoverByCode::keyCarriesBinding((string) $ekey);
@@ -1616,9 +1609,9 @@ function fn_kwtsms_recover_key_refused(
 }
 
 /**
- * 2026-10-24 21:13 +03: Task M1.7b (P3-8, P3-25), task 596. Hook settings_variants_image_verification_use_for
+ * Hook settings_variants_image_verification_use_for
  * (app/schemas/settings/variants.functions.php:183): adds the scenario "SMS code request" (kwtsms_sms_code) to the
- * list of forms Settings > Image verification protects. Install and the 1.2.0 upgrade tick it (P3-36).
+ * list of forms Settings > Image verification protects. Install and the 1.2.0 upgrade tick it.
  *
  * @param array<string,string>|null $objects Scenario => label (by reference)
  */
@@ -1637,11 +1630,11 @@ function fn_kwtsms_settings_variants_image_verification_use_for(&$objects = null
 }
 
 /**
- * 2026-10-24 21:13 +03: Task M1.7b (P3-36), task 596. Ticks the core image-verification scenario kwtsms_sms_code in
+ * Ticks the core image-verification scenario kwtsms_sms_code in
  * Settings > Image verification (the mode is then "always" by default: no SMS code is sent before the CAPTCHA). Adds
  * the one scenario to the ticked list and leaves every other as it is; returns true when the scenario is ticked
  * afterwards (read back). Called by the install handler and the 1.2.0 post-upgrade script, never by a request.
- * 2026-10-24 23:01 +03: M1.7b fix round 1 (review M1, M2), task 596. The global list is written with company 0 and
+ * M1.7b. The global list is written with company 0 and
  * storefront 0 pinned (like cron_key), and so is the list of every storefront that has its own value.
  */
 function fn_kwtsms_tick_sms_code_scenario(): bool
@@ -1650,7 +1643,7 @@ function fn_kwtsms_tick_sms_code_scenario(): bool
 }
 
 /**
- * 2026-10-24 23:01 +03: M1.7b fix round 1 (review M3), task 596. The reverse, for the uninstall handler: the scenario
+ * M1.7b. The reverse, for the uninstall handler: the scenario
  * leaves the global list and every storefront list it is in; nothing else changes. True when it is in none afterwards.
  */
 function fn_kwtsms_untick_sms_code_scenario(): bool
@@ -1659,7 +1652,7 @@ function fn_kwtsms_untick_sms_code_scenario(): bool
 }
 
 /**
- * 2026-10-24 23:01 +03: M1.7b fix round 1 (review M1, M2, M3), task 596. Puts kwtsms_sms_code in ($on) or out of the
+ * M1.7b. Puts kwtsms_sms_code in ($on) or out of the
  * Image verification list of the global instance (company 0, storefront 0) and of each storefront (the list it
  * sees, own value or inherited; a storefront whose list is already right is not written, so no override is created).
  *
@@ -1667,13 +1660,13 @@ function fn_kwtsms_untick_sms_code_scenario(): bool
  */
 function fn_kwtsms_set_sms_code_scenario(bool $on): bool
 {
-    // 2026-10-29 19:47 +03: M1.13b fix round 1, task 596. The body moved to Upgrade\SmsCodeScenario so the 1.2.0
+    // M1.13b. The body moved to Upgrade\SmsCodeScenario so the 1.2.0
     // post-upgrade step (which runs while the OLD func.php is loaded) can call it; this stays a thin wrapper.
     return \Tygh\Addons\Kwtsms\Upgrade\SmsCodeScenario::set($on);
 }
 
 /**
- * 2026-10-24 21:13 +03: Task M1.7b (PRD 6.15), task 596. For the storefront templates (modifier
+ * (PRD 6.15). For the storefront templates (modifier
  * |fn_kwtsms_turnstile_widget): the data of the Turnstile widget of one image-verification scenario (site key,
  * Cloudflare action, widget language), or an empty array when Turnstile is not the active antibot driver. Never the
  * secret.
@@ -1705,7 +1698,7 @@ function fn_kwtsms_turnstile_widget($option = '')
 }
 
 /**
- * 2026-10-25 02:10 +03: Task M1.8b (SafatMall B1), task 596. For the storefront template hooks/index/scripts.post.tpl
+ * For the storefront template hooks/index/scripts.post.tpl
  * (modifier |fn_kwtsms_code_features_on): true while a storefront SMS code feature (registration or phone change) is
  * switched on, so js/addons/kwtsms/code.js is loaded for the code field and for no other store. Settings only, no
  * gateway state is read. Never throws.
@@ -1718,7 +1711,7 @@ function fn_kwtsms_code_features_on($unused = '')
         }
         $config = Tygh::$app['kwtsms.config'];
 
-        // 2026-11-04 18:20 +03: Task M2.0 (P3-59), task 596. The one feature list (every code feature of 1.3.0 too).
+        // The one feature list (every code feature of 1.3.0 too).
         return $config->codeFeaturesOn();
     } catch (\Throwable $e) {
         fn_kwtsms_log_hook_error('code_features_on', $e);
@@ -1728,12 +1721,12 @@ function fn_kwtsms_code_features_on($unused = '')
 }
 
 /**
- * 2026-11-06 07:37 +03: Task M2.5 (SafatMall C2, P3-55), task 596. For the storefront template
+ * For the storefront template
  * hooks/index/scripts.post.tpl (modifier |fn_kwtsms_phone_country_data): the JSON the country selector script reads
  * (allowed countries with their localized names, the default calling code, the core phone mode), or '' while the
  * selector is off or the country check (C3) is off. Settings and core country names only; the JSON has tags,
  * ampersands and quotes hex-escaped and the template prints it in an escaped meta content attribute (head_scripts
- * hook; 2026-11-06 09:31 +03: it was a script element, the package gate refuses nofilter). Never throws.
+ * hook; it was a script element, the package gate refuses nofilter). Never throws.
  */
 function fn_kwtsms_phone_country_data($unused = '')
 {
@@ -1760,7 +1753,7 @@ function fn_kwtsms_phone_country_data($unused = '')
 }
 
 /**
- * 2026-10-28 11:08 +03: Task M1.10a (SafatMall B1, P3-28), task 596. For the storefront template
+ * For the storefront template
  * hooks/profiles/account_update.post.tpl
  * (modifier |fn_kwtsms_register_form): what the registration page adds. 'code' = show the SMS code field (register_code
  * is ON); 'phone_input' = the form has no phone field of its own and a phone is needed (the code or the mandatory
@@ -1781,9 +1774,9 @@ function fn_kwtsms_register_form($unused = '')
         if (!$code && !$config->registerPhoneRequired()) {
             return $none;
         }
-        // 2026-10-28 18:52 +03: Task M1.10a fix round 1 (review I5, M1, ruling P3-R12), task 596. The own phone
+        // The own phone
         // input posts to the store's
-        // account phone field (P3-17) and the quick registration form (section C only) is covered.
+        // account phone field and the quick registration form (section C only) is covered.
         $quick = Registry::get('settings.General.quick_registration') === 'Y';
         $phone = \Tygh\Addons\Kwtsms\Phones\AccountPhone::registrationPhone($quick);
 
@@ -1800,7 +1793,7 @@ function fn_kwtsms_register_form($unused = '')
 }
 
 /**
- * 2026-10-28 20:27 +03: Task M1.10b (SafatMall B5, P3-17), task 596. For the storefront template
+ * For the storefront template
  * hooks/profiles/account_update.post.tpl (modifier |fn_kwtsms_phone_change_form): what the profile page of a signed-in
  * customer adds. 'show' = the SMS code field of the phone change (phone_change_code is ON and the profile form shows a
  * phone field); 'phone_name' = the name of that phone input. Settings only. Never throws; on an error nothing is added.
@@ -1814,8 +1807,8 @@ function fn_kwtsms_phone_change_form($unused = '')
         if (!isset(Tygh::$app['kwtsms.config']) || !Tygh::$app['kwtsms.config']->phoneChangeCode()) {
             return $none;
         }
-        // 2026-10-28 22:31 +03: Task M1.10b fix round 1 (review M3), task 596. Only the input that is the account phone
-        // (P3-17) is watched; a shown b_phone beside a stored users.phone is not.
+        // Only the input that is the account phone
+        // is watched; a shown b_phone beside a stored users.phone is not.
         $user_id = (int) (Tygh::$app['session']['auth']['user_id'] ?? 0);
         $stored = $user_id > 0 ? (string) db_get_field('SELECT phone FROM ?:users WHERE user_id = ?i', $user_id) : '';
         $field = \Tygh\Addons\Kwtsms\Phones\AccountPhone::watchedField(
@@ -1832,7 +1825,7 @@ function fn_kwtsms_phone_change_form($unused = '')
 }
 
 /**
- * 2026-10-28 18:54 +03: Task M1.10a fix round 1 (review M3, ruling P3-R12), task 596. For
+ * For
  * hooks/index/scripts.post.tpl (modifier
  * |fn_kwtsms_register_code_on): true while register_code is ON. Settings only. Never throws.
  */
@@ -1848,7 +1841,7 @@ function fn_kwtsms_register_code_on($unused = '')
 }
 
 /**
- * 2026-11-04 19:14 +03: Task M2.1 (SafatMall B2), task 596. For hooks/index/login_buttons.post.tpl (modifier
+ * For hooks/index/login_buttons.post.tpl (modifier
  * |fn_kwtsms_login_code_on): true while login_code is ON (the login form then links to the sign-in by code page).
  * Settings only. Never throws; false on any error.
  */
@@ -1864,7 +1857,7 @@ function fn_kwtsms_login_code_on($unused = '')
 }
 
 /**
- * 2026-11-05 16:29 +03: Task M2.3 (SafatMall B4), task 596. For hooks/index/login_buttons.post.tpl (modifier
+ * For hooks/index/login_buttons.post.tpl (modifier
  * |fn_kwtsms_recover_code_on): true while recover_code is ON (the login form then links to the recovery by mobile
  * number page). Settings only. Never throws; false on any error.
  */
@@ -1880,7 +1873,7 @@ function fn_kwtsms_recover_code_on($unused = '')
 }
 
 /**
- * 2026-10-24 21:13 +03: Task M1.7b (ruling P3-R7), task 596. Hook init_templater_post (fn.init.php:143): in the
+ * Hook init_templater_post (fn.init.php:143): in the
  * storefront,
  * while Turnstile is the active antibot driver and the reCAPTCHA add-on is active (without keys, or its driver would
  * be the active one), core's map of template overrides sends common/image_verification.tpl to the reCAPTCHA add-on's
@@ -1905,7 +1898,7 @@ function fn_kwtsms_init_templater_post($view = null)
 
         return;
     }
-    // 2026-10-24 22:56 +03: Task M1.7b fix round 1 (review I1), task 596. From here on Turnstile is the driver and
+    // From here on Turnstile is the driver and
     // reCAPTCHA's template would render a native image the driver cannot check: unless the swap is done AND read back,
     // the previous driver is put back for this request (never a widget that does not match the driver).
     $reason = 'swap_failed';
@@ -1923,7 +1916,7 @@ function fn_kwtsms_init_templater_post($view = null)
 }
 
 /**
- * 2026-10-24 22:56 +03: Task M1.7b fix round 1 (review I1), task 596. Swaps core's override map entry (see above) and
+ * Swaps core's override map entry (see above) and
  * reads the map back. True when no entry points at the reCAPTCHA add-on's override any more.
  *
  * @param mixed    $view
@@ -1931,7 +1924,7 @@ function fn_kwtsms_init_templater_post($view = null)
  */
 function fn_kwtsms_swap_image_verification($view, callable $file_exists): bool
 {
-    // 2026-10-29 20:35 +03: Task 596 (4.20.1 hardening item 4). A core without this function is a failed swap: the
+    // (4.20.1 hardening item 4). A core without this function is a failed swap: the
     // caller puts the
     // previous antibot driver back for the request.
     if (!function_exists('fn_addon_template_overrides')) {
@@ -1954,7 +1947,7 @@ function fn_kwtsms_swap_image_verification($view, callable $file_exists): bool
 }
 
 /**
- * 2026-10-24 22:56 +03: Task M1.7b fix round 1 (review I1), task 596. The swap could not be done: the driver that was
+ * The swap could not be done: the driver that was
  * active before ours (reCAPTCHA's, the native image, or the null driver) is put back for this request, so the form and
  * its check stay a pair; with none known the antibot is switched off for the request. One debug row `platform_missing`
  * and one admin bell notice per day (alert captcha_template). Never throws.
@@ -1985,7 +1978,6 @@ function fn_kwtsms_antibot_fallback(string $reason): void
  * Public send API for other add-ons (PRD 5.2 extension contract, stable from 1.0.0). The text goes through the
  * whole send pipeline with source "api": its own per-number rate bucket, at most 1000 recipients per call, and
  * the calling add-on recorded (event_id "api.<add-on>" unless the caller gives one, and the debug log).
- * 2026-10-21 00:20 +03: added, Task 1.6, task 596.
  *
  * @param array<int,mixed>    $phones  Numbers as typed (at most 1000)
  * @param string              $message The final text; it is cleaned once more and must have no {placeholder}
@@ -2037,7 +2029,6 @@ function fn_kwtsms_send(array $phones, string $message, array $context = []): ar
  * Runs the cron jobs (drain_outbox, sync, prune_logs, health) under the core lock kwtsms.cron (600 s). Called by the
  * controller kwtsms_cron.run, in the CLI and over the URL mode. A failed job sets an error notification, so the CLI
  * exits non-zero; a run that finds the lock held returns locked = true and is not a failure.
- * 2026-10-21 01:13 +03: added, Task 1.7, task 596.
  *
  * @param string[] $jobs Names to run; empty = all of Tygh\Addons\Kwtsms\Cron\CronRunner::JOBS
  *
@@ -2072,11 +2063,9 @@ function fn_kwtsms_cron_run(array $jobs = []): array
  * a logged-in administrator included (the permission schema lets administrators reach this controller, and a request
  * from another site must not start a run): URL mode on, a stored key of 32+ characters, the same key in the header
  * X-Kwtsms-Cron-Key or the POST field kwtsms_cron_key, hash_equals(). The command line does not come here.
- * 2026-10-21 01:13 +03: added, Task 1.7, task 596.
  *
- * 2026-10-21 01:58 +03: POST only (PRD 10: no state change on GET). The key is checked first, so a caller without it
- * learns nothing about the method rule; a caller WITH the key who sends another method is told so (405), Task 1.7
- * fix round 1 item 6, task 596.
+ * POST only (PRD 10: no state change on GET). The key is checked first, so a caller without it
+ * learns nothing about the method rule; a caller WITH the key who sends another method is told so (405)
  *
  * @return string|null url_mode_off | no_stored_key | no_key | bad_key | method (a valid key, a method other than
  *                     POST: answer 405) | error
@@ -2109,7 +2098,6 @@ function fn_kwtsms_cron_denial(): ?string
  * A refused cron request goes to the debug log as a warning, at most once a minute (anyone can knock, and a row per
  * knock would be a way to fill the table). URL mode off is not logged at all. A refusal for the method means the
  * caller HAS the key, so a misconfigured scheduler (GET instead of POST) shows up in the log.
- * 2026-10-21 01:13 +03: added, Task 1.7, task 596.
  */
 function fn_kwtsms_cron_log_denial(string $reason): void
 {
@@ -2133,7 +2121,7 @@ function fn_kwtsms_cron_log_denial(string $reason): void
 
 /**
  * Answers a web request to kwtsms_cron.run and ends it: the status, and a JSON body that says ok or not and nothing
- * else. 2026-10-21 01:13 +03: added, Task 1.7, task 596. A 405 carries "Allow: POST" (2026-10-21 01:58 +03, fix round
+ * else. added. A 405 carries "Allow: POST" fix round
  * 1 item 6).
  *
  * @return void Never returns
@@ -2154,7 +2142,7 @@ function fn_kwtsms_cron_reply(int $status, bool $ok)
 }
 
 /**
- * 2026-10-24 23:52 +03: Task M1.8a (SafatMall E1), task 596. The JSON answer of the storefront controller
+ * The JSON answer of the storefront controller
  * kwtsms_code: status, no-store headers, the body, exit. A 405 names the one allowed method.
  *
  * @param array<string,mixed> $body
@@ -2182,7 +2170,6 @@ function fn_kwtsms_code_json(int $status, array $body)
  * request does not itself select a storefront. The controller then refuses it with the notice "Select All stores to
  * manage kwtSMS" and a redirect to the same page with switch_company_id=0 (RequestGate::switchToAllStores()). Every
  * other request in a storefront context stays refused by core. Never throws.
- * 2026-10-21 17:08 +03: added, final review M2, task 596.
  */
 function fn_kwtsms_scope_switch_allowed(): bool
 {
@@ -2208,7 +2195,6 @@ function fn_kwtsms_scope_switch_allowed(): bool
 }
 
 /**
- * 2026-11-06 18:39 +03: Task M2.6 (SafatMall F4, P3-56), task 596.
  * schemas/menu/menu.post.php and menu_vendor.post.php: true when the vendor panel menu shows "Confirm SMS number":
  * Multi-Vendor, the switch vendor_phone_self_verify ON, and the signed-in user is a vendor administrator (user type
  * V, a company, not an "act as user" session). Never throws; any failure means no menu entry.

@@ -2,12 +2,10 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Alerts/LowBalanceSms.php
- * CREATED:   2026-10-23 00:13 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Dispatches the add-on's own event kwtsms.low_balance (an SMS to the staff phone list, receiver A) once
  *            per crossing of the low-balance threshold that AdminAlerts::raise('low_balance') recorded.
- * WHY:       Task A9 (SafatMall F5 part). The 1.0.0 alert is a bell notice and an e-mail; staff who do not read mail
+ * WHY: The 1.0.0 alert is a bell notice and an e-mail; staff who do not read mail
  *            want an SMS too. It must never fire twice for one crossing, must not start from inside a send (no
  *            re-entrant SmsService::send()), and must not be blocked by its own cause: a low balance still sends
  *            until the balance is zero, and a zero balance sends nothing (the e-mail of 1.0.0 still goes).
@@ -48,7 +46,7 @@ class LowBalanceSms
     /** @var callable|null */
     private $clock;
 
-    /** @var CapLock|null 2026-10-23 05:47 +03: Task CA1-3 (A9 M1), task 596. The state lock; null = no lock (unit rigs). */
+    /** @var CapLock|null. The state lock; null = no lock (unit rigs). */
     private $lock;
 
     /**
@@ -80,7 +78,7 @@ class LowBalanceSms
         ?CapLock $lock = null
     ): void {
         try {
-            // 2026-10-23 05:47 +03: Task CA1-3 (A9 M1), task 596. The read-modify-write runs under the state lock, so
+            // The read-modify-write runs under the state lock, so
             // the cron's consume step cannot overwrite a crossing recorded in between.
             self::locked($lock, static function () use ($store, $at, $balance, $threshold): void {
                 $data = self::read($store->getFresh(self::KEY));
@@ -100,7 +98,7 @@ class LowBalanceSms
     public function dispatchPending(): bool
     {
         try {
-            // 2026-10-23 05:47 +03: Task CA1-3 (A9 M1), task 596. Read and consume under the state lock (see
+            // Read and consume under the state lock (see
             // recordCrossing()); the dispatch below runs outside it.
             $pending = null;
             $at = 0;
@@ -153,7 +151,6 @@ class LowBalanceSms
     /**
      * Runs $work under the lock. A lock that is busy for its wait time (or unavailable) does not drop the crossing:
      * the work runs without it, the 1.1.0 behaviour.
-     * 2026-10-23 05:47 +03: Task CA1-3 (A9 M1), task 596.
      */
     private static function locked(?CapLock $lock, callable $work): void
     {

@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Templates/TemplateRenderer.php
- * CREATED:   2026-10-20 22:55 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Fills a template body with its placeholder values ({name} -> value), collapses the spacing and
  *            punctuation that an empty value leaves behind, finds unknown placeholders in a body (save time)
@@ -15,7 +13,7 @@
  *            literal "{customer_first_name}". Customer-typed values (names) get the anti-smishing cleaner of
  *            PRD 6.2.1; values the shop or core produced (order id, total, brand, status, method names) do
  *            not, because that cleaner would delete the digits of a 6-digit order id or an 8-digit total.
- *            "without a double quote": 2026-10-21 11:51 +03, R42; stamped 2026-10-21 13:03 +03, review M7, task 596.
+ *            "without a double quote": R42; stamped review M7.
  * USAGE:     All methods are static and pure, except the hook call in render().
  *              TemplateRenderer::render($body, ['order_id' => 10234, 'customer_first_name' => 'Ali', ...])
  *                  -> text. Keys are placeholder names without braces; values are RAW (scalars; null and
@@ -26,17 +24,17 @@
  *              TemplateRenderer::hasLeftover($rendered)
  *                  -> true when any "{...}" without a double quote remains; the send is blocked (blocked_placeholder).
  *            The FINAL full MessageCleaner::clean() of the rendered text is the CALLER's job (SmsService,
- *            Task 1.6, ruling R18: cleaning happens once, at send, and it also decodes the typed escapes
+ *            cleaning happens once, at send, and it also decodes the typed escapes
  *            of the stored body exactly once). render() only cleans the customer-typed values it inserts.
  *            The rendered text is therefore the PRE-send form: every backslash of every inserted value is
- *            doubled (2026-10-20 23:59 +03, fix round 1 item 1, task 596), so the one decode at send gives back
+ *            doubled, so the one decode at send gives back
  *            the value's own backslashes and a name can never become a line break, tab or CRLF. Never show
  *            render() output to a person or count it without clean() first; the hook sees this form too.
  *            Every value also loses NUL and invalid UTF-8 and the braces `{` and `}`, and is one line. A shop value
  *            gets MessageCleaner::cleanForStorage() (entities decoded, tags and hidden characters gone, escapes NOT
- *            decoded; 2026-10-21 00:17 +03, fix round 1 item 1, task 596), so an entity cannot turn into a
+ *            decoded), so an entity cannot turn into a
  *            backslash after the doubling.
- *            2026-10-21 00:48 +03, fix round 2 F1, task 596: cleaning and brace removal repeat until nothing changes
+ *            cleaning and brace removal repeat until nothing changes
  *            (the brace strip can build an entity: "&{#92;n}" -> "&#92;n"), and a customer-typed value (FREE_TEXT)
  *            also loses every "&" and ";", so a name can hold no entity and two names that touch cannot form one.
  *            "AT&T" is sent as "ATT". See settleValue().
@@ -44,10 +42,10 @@
  *            by reference; a handler may change $rendered. $body is the template as stored, $vars the values
  *            as passed in (raw).
  * DEPENDS:   Sms\MessageCleaner (cleanPlaceholderValue, recleanPlaceholderValue, cleanForStorage, dropInvalidUtf8),
- *            CS-Cart fn_set_hook() (tests stub it). 2026-10-21 00:48 +03: list completed, fix round 2, task 596.
- *            2026-10-21 11:33 +03: also MessageCleaner::decodeUnicodeEscapes() (ruling R40), task 596.
+ *            CS-Cart fn_set_hook() (tests stub it). list completed.
+ *            also MessageCleaner::decodeUnicodeEscapes().
  *
- * TASK 1.16 FIX (2026-10-21 11:33 +03, ruling R40, task 596): kwtSMS decodes a literal backslash-u escape whatever
+ * TASK 1.16 FIX: kwtSMS decodes a literal backslash-u escape whatever
  * stands before it, and the doubled backslash does not protect it (MessageCleaner header, change 20), so clean() at
  * send decodes every one in the rendered text. A value is therefore settled to the form it is sent in: its escapes are
  * decoded in the value itself (a name typed as backslash-u000a is a line break there and becomes a space,
@@ -56,12 +54,12 @@
  * another customer value included, cannot complete one ("Ali\" + "u000a"). For the same reason a backslash in the
  * template directly in front of a placeholder, or in front of "u" and up to three hex digits that run into one
  * ("\{customer_first_name}", "\u00{order_id}"), is removed before the values go in.
- * 2026-10-21 11:51 +03, ruling R42, task 596: a "{...}" holding a double quote ('{"ar":"..."}') is text, not a
- * placeholder, for hasLeftover() and unknownPlaceholders() (TOKEN). Moved here from USAGE 2026-10-21 13:03 +03 to keep
- * the header keys within the first 4000 bytes (review M7).
- * 2026-10-21 13:41 +03, cleanup 2 item 11, task 596: comments only. The WHY stamp above gains "task 596", and the F1
+ * a "{...}" holding a double quote ('{"ar":"..."}') is text, not a
+ * placeholder, for hasLeftover() and unknownPlaceholders() (TOKEN). Moved here from USAGE to keep
+ * the header keys within the first 4000 bytes.
+ * cleanup 2 item 11: comments only. The WHY stamp above gains "", and the F1
  * sentence in the header now says a customer-typed value loses "&" AND ";" (settleValue() drops both since review M1,
- * 2026-10-21 12:54 +03; the header named only "&").
+ * the header named only "&").
  */
 
 namespace Tygh\Addons\Kwtsms\Templates;
@@ -82,8 +80,8 @@ class TemplateRenderer
      * Any "{...}" on one line without a double quote. Wider than the placeholder names on purpose: "{Order_ID}",
      * "{order id}" and "{}" are mistakes too, and none of them may reach a customer (PRD 6.4: any "{...}" without a
      * double quote blocks the send).
-     * 2026-10-21 11:51 +03: a double quote inside the braces makes it JSON-like text, not a placeholder: '{"ar":"..."}'
-     * is sent as typed (procedure case 14, deviation D-14 closed), ruling R42, task 596. Was /\{[^{}\r\n]*\}/.
+     * a double quote inside the braces makes it JSON-like text, not a placeholder: '{"ar":"..."}'
+     * is sent as typed (procedure case 14, deviation D-14 closed). Was /\{[^{}\r\n]*\}/.
      */
     private const TOKEN = '/\{[^{}\r\n"]*\}/';
 
@@ -92,15 +90,14 @@ class TemplateRenderer
 
     /**
      * Passes of clean and brace strip settleValue() makes at most; a value that needs more is dropped.
-     * 2026-10-21 00:44 +03: added with settleValue(), Task 1.8 fix round 2 F1, task 596.
-     * 2026-10-21 08:35 +03: this stamp added, cleanup item 6.
+     * added with settleValue() F1.
      */
     private const MAX_VALUE_PASSES = 8;
 
     /**
      * The start of a literal \uXXXX at the very end of a value: backslashes followed by nothing, by "u", or by "u"
      * and up to three hex digits. The text after the value could complete it, and kwtSMS decodes \uXXXX whatever
-     * stands in front of it (MessageCleaner header, change 20). 2026-10-21 11:33 +03: added, ruling R40, task 596.
+     * stands in front of it (MessageCleaner header, change 20). added.
      */
     private const ESCAPE_START_AT_END = '/\\\\++(?=(?:u[0-9a-fA-F]{0,3})?\z)/';
 
@@ -108,7 +105,7 @@ class TemplateRenderer
      * The start of a reference at the very end of a value: a bare "&", "&#" and decimal digits, or "&#x" / "&#X" and
      * hex digits. The text after the value could complete it ("&#0" + "10;" is a line break). A named start ("AT&T") is
      * not touched: html_entity_decode() needs its ";", which a customer value never holds, and the gateway decodes no
-     * named reference. 2026-10-21 12:54 +03: added, review M1, task 596.
+     * named reference. added.
      */
     private const REFERENCE_START_AT_END = '/&(?:#(?:[xX][0-9a-fA-F]*|[0-9]*))?\z/';
 
@@ -126,10 +123,9 @@ class TemplateRenderer
     public static function render(string $body, array $vars): string
     {
         // A NUL cannot occur in a cleaned body; dropping it keeps the mark below unambiguous. Invalid UTF-8 would
-        // make the /u patterns of the tidy pass fail ("PCRE error 4"), so it goes too (fix round 1 item 3).
+        // make the /u patterns of the tidy pass fail ("PCRE error 4"), so it goes too.
         $template = MessageCleaner::dropInvalidUtf8(str_replace(self::MARK, '', $body));
-        // 2026-10-21 11:33 +03: no backslash of the template may start a \uXXXX that a value completes (ruling R40),
-        // task 596.
+        // no backslash of the template may start a \uXXXX that a value completes,
         $template = self::dropEscapeStartsBefore($template, array_keys($vars));
 
         $map = [];
@@ -160,7 +156,7 @@ class TemplateRenderer
      * What counts is what the rendered text would hold: a known placeholder is replaced first, and any "{...}"
      * still in the text is reported, so "{{store_name}}" and "{ {store_name} }" are unknown although the name
      * inside is known (rendered they read "{ABC}", which blocks the send).
-     * 2026-10-20 23:59 +03: known placeholders are marked before the scan, fix round 1 item 4, task 596.
+     * known placeholders are marked before the scan.
      *
      * @param array<int,string> $allowed Allowed names, with or without braces
      *
@@ -174,7 +170,7 @@ class TemplateRenderer
         }
 
         // SOH and STX stand for the braces of a known placeholder while the rest is scanned.
-        // 2026-10-21 11:51 +03: the same token shape as TOKEN, no double quote inside (ruling R42), task 596.
+        // the same token shape as TOKEN, no double quote inside.
         $work = str_replace(["\x01", "\x02"], '', $body);
         $work = (string) preg_replace_callback('/\{([^{}\r\n"]*)\}/', static function (array $m) use ($known): string {
             return isset($known[$m[1]]) ? "\x01" . $m[1] . "\x02" : $m[0];
@@ -206,12 +202,12 @@ class TemplateRenderer
      * removed; settled by settleValue() (cleaned, braces removed, one line, trimmed, until nothing changes; a
      * customer-typed value also loses every ampersand); every backslash doubled.
      *
-     * The doubling is for the ONE decode at send (ruling R18): the full clean() turns a pair of backslashes into
+     * The doubling is for the ONE decode at send: the full clean() turns a pair of backslashes into
      * one and "backslash n" into a line break. Without it a name typed as backslash backslash n, or as the
      * entities of those, leaves cleanPlaceholderValue() as backslash n and becomes a line break (or a tab, or
      * CRLF) in the SMS. With it the sent text holds exactly the backslashes the value holds.
-     * 2026-10-20 23:59 +03: NUL, invalid UTF-8 and backslashes, fix round 1 items 1 and 3, task 596.
-     * 2026-10-21 00:44 +03: the cleaning and the brace strip moved into settleValue(), fix round 2 F1, task 596.
+     * NUL, invalid UTF-8 and backslashes.
+     * the cleaning and the brace strip moved into settleValue() F1.
      *
      * @param mixed $value
      */
@@ -239,30 +235,28 @@ class TemplateRenderer
      * 6 digits, one line) and cleanForStorage() for every other (entities decoded, tags, hidden characters and emoji
      * gone, escapes NOT decoded); every value is also one line, because a value is a word, not a paragraph.
      *
-     * Ruling (fix round 2 F1b): a customer-typed value also loses every ampersand, inside the loop, after the entities
+     * Ruling: a customer-typed value also loses every ampersand, inside the loop, after the entities
      * are decoded. With no ampersand in a name no entity can exist in it, and none can be formed across two
      * placeholders that touch ("{customer_first_name}{customer_last_name}" holding "&" and "#92;n"). The price is
      * that "AT&T" is sent as "ATT". A shop value keeps its ampersand.
-     * 2026-10-21 00:44 +03: added, fix round 2 F1, task 596.
-     * 2026-10-21 12:54 +03: a customer-typed value also loses every ";", and every value loses a trailing bare "&",
+     * a customer-typed value also loses every ";", and every value loses a trailing bare "&",
      * "&#digits" or "&#x..." (REFERENCE_START_AT_END), so no reference can be completed across a shop value and the
      * customer value after it: "B&N" + "ewLine;x", "AT&T" + "ab;x", "&#0" + "10;" built a line break or a tab at send.
      * html_entity_decode() completes no reference without ";", and the gateway's semicolon-less decimal and hex form
-     * needs the "&#" the trailing rule removes. "AT&T" and "H&M" stay as they are (review M1), task 596.
+     * needs the "&#" the trailing rule removes. "AT&T" and "H&M" stay as they are.
      */
     private static function settleValue(string $name, string $text, int $max_passes): string
     {
         $free = in_array($name, self::FREE_TEXT, true);
-        // 2026-10-21 12:54 +03: ";" added for a customer-typed value (review M1), task 596.
+        // ";" added for a customer-typed value.
         $drop = $free ? ['{' => '', '}' => '', '&' => '', ';' => ''] : ['{' => '', '}' => ''];
 
         // A customer-typed value has its literal escapes decoded once, in the first pass (as clean() does); a second
         // decode would eat one more layer of backslashes.
         $first = true;
         for ($pass = 0; $pass < $max_passes; $pass++) {
-            // 2026-10-21 11:33 +03: a shop value has its \uXXXX decoded too (cleanForStorage() keeps them, and clean()
+            // a shop value has its \uXXXX decoded too (cleanForStorage() keeps them, and clean()
             // at send would decode them across the doubled backslash); the customer cleaners decode them themselves.
-            // Ruling R40, task 596.
             if (!$free) {
                 $cleaned = MessageCleaner::cleanForStorage(MessageCleaner::decodeUnicodeEscapes($text));
             } elseif ($first) {
@@ -272,10 +266,9 @@ class TemplateRenderer
             }
             $first = false;
             $next = trim((string) preg_replace('/\s+/u', ' ', strtr($cleaned, $drop)));
-            // 2026-10-21 11:33 +03: the value does not end in the start of a \uXXXX the next text could complete
-            // (ruling R40), task 596.
+            // the value does not end in the start of a \uXXXX the next text could complete
             $next = (string) preg_replace(self::ESCAPE_START_AT_END, '', $next);
-            // 2026-10-21 12:54 +03: nor in the start of a numeric reference or a bare "&" (review M1), task 596.
+            // nor in the start of a numeric reference or a bare "&".
             $next = trim((string) preg_replace(self::REFERENCE_START_AT_END, '', $next));
             if ($next === $text) {
                 return $text;
@@ -291,7 +284,6 @@ class TemplateRenderer
      * directly in front of one of the placeholders in $names, or in front of "u" and up to three hex digits that run
      * into one ("\{customer_first_name}", "\u00{order_id}"). Removing a run can put an earlier one in that position
      * ("\u\u{x}"), so it repeats until nothing changes; every round removes at least one character.
-     * 2026-10-21 11:33 +03: added, ruling R40, task 596.
      *
      * @param array<int,int|string> $names Placeholder names without braces
      */

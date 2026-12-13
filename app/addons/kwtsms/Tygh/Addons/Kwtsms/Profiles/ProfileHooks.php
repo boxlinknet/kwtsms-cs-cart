@@ -2,12 +2,10 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Profiles/ProfileHooks.php
- * CREATED:   2026-10-22 19:08 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Handler of the core hook update_profile: after a customer registers on the storefront (or at checkout) it
  *            dispatches the add-on's own event kwtsms.customer_registered (the admin registration alert).
- * WHY:       Phase 2 Task A6 (SafatMall F5 part, P2-7). Core has no registration event for the administrator that
+ * WHY:       Phase 2 Core has no registration event for the administrator that
  *            fires for every registration (profile.added only fires when profiles need approval). The welcome SMS
  *            (profile.created.c) is core's own event with the SMS transport attached by the declaration; only the
  *            alert needs this hook. An administrator creating a customer in the admin panel (AREA A) triggers
@@ -16,16 +14,16 @@
  * USAGE:     new ProfileHooks($dispatch, $storefront_id, $area); onUpdateProfile($action, $user_data, $current).
  *            $dispatch(string $event_id, array $data, string $provider_id): void goes through event.dispatcher with
  *            default rules (the stored switches decide); $storefront_id(): int; $area(): string (AREA).
- *            2026-10-23 00:52 +03, Task A10, task 596 (SafatMall F6): the same hook saves the customer's choice of
+ *            the same hook saves the customer's choice of
  *            order-status SMS (form field user_data[kwtsms_order_sms], Y or N) into Profiles\CustomerPrefs. Only a
  *            storefront request (AREA C) of the customer themself writes it: an administrator editing the profile
  *            in the backend, or a request whose logged-in user is another account, never flips it.
- *            2026-10-24 17:13 +03, Task M1.6 (P3-31, P3-33), task 596: the same hook is the ONE writer of the phone
+ *            the same hook is the ONE writer of the phone
  *            index (kwtsms_phone_index): while PhoneIndex::active() it upserts the saved canonical account phone of a
  *            customer
  *            once per save, verified only when $code_checks->afterSave() returns that very phone. M1.9, M1.10a and
  *            M1.10b never write the index. An internal error here never breaks the core save (logged).
- *            2026-10-25 04:36 +03, Task M1.9 (SafatMall C3, C4; P3-15, P3-21, P3-30), task 596: onUpdateUserPre()
+ *            onUpdateUserPre()
  *            (hook update_user_pre) and onPrePlaceOrder() (hook pre_place_order) check a new or changed phone before
  *            it is saved: C3 country check with the canonical rewrite (forms and checkout), C4 one account per phone
  *            (forms only, only while PhoneIndex::enforcing()), then the code check seam. The admin panel only
@@ -37,12 +35,12 @@
 
 namespace Tygh\Addons\Kwtsms\Profiles;
 
-use Tygh\Addons\Kwtsms\Orders\CheckoutCode; // 2026-11-05 20:55 +03: Task M2.4, task 596
+use Tygh\Addons\Kwtsms\Orders\CheckoutCode;
 use Tygh\Addons\Kwtsms\Phones\AccountPhone;
 use Tygh\Addons\Kwtsms\Phones\PhoneIndex;
 use Tygh\Addons\Kwtsms\Phones\PhoneLock;
 use Tygh\Addons\Kwtsms\Phones\PhoneRules;
-use Tygh\Addons\Kwtsms\Security\RateLimiter; // 2026-11-17 01:40 +03: fix round 1 (I1), task 596
+use Tygh\Addons\Kwtsms\Security\RateLimiter;
 use Tygh\Addons\Kwtsms\Settings\ConfigInterface;
 
 final class ProfileHooks
@@ -61,81 +59,81 @@ final class ProfileHooks
     /** @var callable */
     private $area;
 
-    /** @var CustomerPrefs|null 2026-10-23 00:52 +03: Task A10 (R8), task 596. Null = no opt-out storage (unit rigs). */
+    /** @var CustomerPrefs|null. Null = no opt-out storage (unit rigs). */
     private $prefs;
 
-    /** @var callable|null 2026-10-23 00:52 +03: Task A10, task 596. fn(): int, the logged-in user id of the request. */
+    /** @var callable|null. fn(): int, the logged-in user id of the request. */
     private $actor;
 
-    /** @var PhoneIndex|null 2026-10-24 17:13 +03: Task M1.6 (P3-33), task 596. Null = no index (unit rigs). */
+    /** @var PhoneIndex|null. Null = no index (unit rigs). */
     private $index;
 
-    /** @var CodeCheckInterface|null 2026-10-24 17:13 +03: Task M1.6, task 596. Null = NoCodeCheck. */
+    /** @var CodeCheckInterface|null. Null = NoCodeCheck. */
     private $code_checks;
 
-    /** @var callable|null 2026-10-24 17:13 +03: Task M1.6, task 596. fn(): string, the store default calling code. */
+    /** @var callable|null. fn(): string, the store default calling code. */
     private $default_cc;
 
     /**
-     * @var callable|null 2026-10-24 17:13 +03: Task M1.6, task 596.
+     * @var callable|null.
      *                    fn(): array{session_hash:string,ip:string,lang:string}
      */
     private $request_context;
 
     /**
-     * @var callable|null 2026-10-24 18:45 +03: M1.6 fix round 1 (I2), task 596. fn(int $user_id): ?array{user_type,
+     * @var callable|null M1.6. fn(int $user_id): ?array{user_type,
      *                    phone,b_phone,b_country}, the saved account as the database holds it (null = no such user)
      */
     private $account_loader;
 
-    /** @var callable|null 2026-10-24 18:45 +03: M1.6 fix round 1 (I2), task 596. fn(): bool, inside fn_update_user */
+    /** @var callable|null M1.6. fn(): bool, inside fn_update_user */
     private $nested;
 
-    /** The three profile fields that hold a phone (2026-10-25 04:36 +03: Task M1.9, task 596). */
+    /** The three profile fields that hold a phone. */
     private const PHONE_FIELDS = ['phone', 'b_phone', 's_phone'];
 
-    /** Seconds of the window of the "number in use" counters (2026-11-17 01:40 +03: fix round 1 (I1), task 596). */
+    /** Seconds of the window of the "number in use" counters. */
     private const C4_WINDOW = 3600;
 
-    /** @var ConfigInterface|null 2026-10-25 04:36 +03: Task M1.9 (R8), task 596. Null = no phone checks (unit rigs). */
+    /** @var ConfigInterface|null. Null = no phone checks (unit rigs). */
     private $config;
 
-    /** @var PhoneRules|null 2026-10-25 04:36 +03: Task M1.9, task 596. */
+    /** @var PhoneRules|null. */
     private $rules;
 
-    /** @var PhoneLock|null 2026-10-25 04:36 +03: Task M1.9, task 596. */
+    /** @var PhoneLock|null. */
     private $lock;
 
     /**
-     * @var callable|null 2026-10-25 04:36 +03: Task M1.9, task 596. fn(int $user_id, int $profile_id):
+     * @var callable|null. fn(int $user_id, int $profile_id):
      *                    ?array{user_type,phone,b_phone,s_phone,b_country,s_country}, the account as the database
      *                    holds it NOW (before the save), the profile being edited (0 = the primary one); null = no
      *                    such user
      */
     private $stored_loader;
 
-    /** @var callable|null 2026-10-25 04:36 +03: Task M1.9, task 596. fn(string $type E|W, string $text): void */
+    /** @var callable|null. fn(string $type E|W, string $text): void */
     private $notify;
 
-    /** @var callable|null 2026-10-25 04:36 +03: Task M1.9, task 596. fn(): bool, inside fn_checkout_update_user_profile */
+    /** @var callable|null. fn(): bool, inside fn_checkout_update_user_profile */
     private $checkout_profile;
 
     /**
-     * @var array<string,bool> 2026-10-25 07:11 +03: M1.9 fix round 1 (M3), task 596. The canonical phones this
+     * @var array<string,bool> M1.9. The canonical phones this
      *                         instance holds a PhoneLock for: freed by exactly the key that was acquired.
      */
     private $held = [];
 
-    /** @var RateLimiter|null 2026-11-17 01:40 +03: task M3.22 fix round 1 (I1), task 596 */
+    /** @var RateLimiter|null task M3.22 */
     private $limiter;
 
-    /** @var callable|null () => string, the request address (2026-11-17 01:40 +03: fix round 1 (I1), task 596) */
+    /** @var callable|null () => string, the request address */
     private $client_ip;
 
-    /** @var int 2026-11-17 01:40 +03: fix round 1 (I1): seconds of the neutral wait when the C4 counters refused, else 0 */
+    /** @var int: seconds of the neutral wait when the C4 counters refused, else 0 */
     private $c4_wait = 0;
 
-    /** @var CheckoutCode|null 2026-11-05 20:55 +03: Task M2.4 (B6, P3-54), task 596. Null = no checkout code. */
+    /** @var CheckoutCode|null. Null = no checkout code. */
     private $checkout;
 
     public function __construct(
@@ -144,20 +142,20 @@ final class ProfileHooks
         callable $area,
         ?CustomerPrefs $prefs = null,
         ?callable $actor = null,
-        ?PhoneIndex $index = null, // 2026-10-24 17:13 +03: Task M1.6 (R8), task 596
+        ?PhoneIndex $index = null,
         ?CodeCheckInterface $code_checks = null,
         ?callable $default_cc = null,
         ?callable $request_context = null,
-        ?callable $account_loader = null, // 2026-10-24 18:45 +03: M1.6 fix round 1 (I2), task 596
+        ?callable $account_loader = null,
         ?callable $nested = null,
-        ?ConfigInterface $config = null, // 2026-10-25 04:36 +03: Task M1.9 (R8), task 596
+        ?ConfigInterface $config = null,
         ?PhoneRules $rules = null,
         ?PhoneLock $lock = null,
         ?callable $stored_loader = null,
         ?callable $notify = null,
         ?callable $checkout_profile = null,
-        ?CheckoutCode $checkout = null, // 2026-11-05 20:55 +03: Task M2.4 (R8), task 596
-        // 2026-11-17 01:40 +03: task M3.22 fix round 1 (I1), task 596. The counters of the "number in use"
+        ?CheckoutCode $checkout = null,
+        // task M3.22. The counters of the "number in use"
         // refusals and the request address (string).
         ?RateLimiter $limiter = null,
         ?callable $client_ip = null
@@ -222,7 +220,7 @@ final class ProfileHooks
     }
 
     /**
-     * 2026-10-25 04:36 +03: Task M1.9 (SafatMall C3, C4; P3-15, P3-21, P3-30), task 596. Hook update_user_pre, before
+     * Hook update_user_pre, before
      * core validates or saves an account. In the storefront (AREA C), for a customer account (user type C, or a new
      * account) other than user 1, in this order, the first refusal stops the rest:
      *   1. C3 (phone_country_check ON): every phone field that is new or changed against the stored account (a
@@ -257,7 +255,7 @@ final class ProfileHooks
             return;
         }
         $c4 = $this->index !== null && $this->config !== null && $this->rules !== null && $this->index->enforcing();
-        // 2026-10-28 11:06 +03: Task M1.10a, task 596. The composite CodeChecks is always wired; it counts only
+        // The composite CodeChecks is always wired; it counts only
         // while a check is ON.
         $codes = $this->codesActive();
         if (!$c3 && !$c4 && !$codes) {
@@ -269,7 +267,7 @@ final class ProfileHooks
             if ($user_id > 0) {
                 $stored = $this->storedAccount($user_id, $this->intOf($user_data['profile_id'] ?? 0)) ?? [];
             }
-            // 2026-10-28 18:49 +03: Task M1.10a fix round 1 (review C1, ruling P3-R12), task 596. A new
+            // A new
             // storefront account is a customer
             // the way core decides it (fn_check_user_type(): a posted V, A, c or empty value gives type C), so a
             // posted user_type never skips the checks.
@@ -298,10 +296,10 @@ final class ProfileHooks
 
                     return;
                 }
-                // 2026-10-25 07:11 +03: M1.9 fix round 1 (item 2, ruling P3-R11), task 596. The post-order profile
+                // M1.9. The post-order profile
                 // save: the order is placed and the customer's other changes are kept; only the taken phone goes
                 // back to its stored value, and the notice above says so (never silent).
-                // 2026-10-28 11:11 +03: Task M1.10a, task 596: lines wrapped to 120 columns (phpcs warnings), no
+                // lines wrapped to 120 columns (phpcs warnings), no
                 // change of logic.
                 $field = isset($user_data['phone']) && trim((string) $user_data['phone']) !== '' ? 'phone' : 'b_phone';
                 $user_data[$field] = (string) ($stored[$field] ?? '');
@@ -323,7 +321,7 @@ final class ProfileHooks
                 'ip' => (string) ($request['ip'] ?? ''),
                 'storefront_id' => max(0, (int) call_user_func($this->storefront_id)),
                 'lang' => $lang,
-                // 2026-10-28 20:25 +03: Task M1.10b (B5, P3-17), task 596. The stored account (for the calling code
+                // The stored account (for the calling code
                 // of its country) and whether this save is the post-order profile update of the cart.
                 'stored_user' => $stored,
                 'checkout_profile' => $user_id > 0 && $this->insideCheckoutProfile(),
@@ -332,7 +330,7 @@ final class ProfileHooks
             if ($refusal !== null) {
                 $can_update = false;
                 $this->tell('E', $refusal);
-                $this->releaseHeld(); // 2026-10-25 07:11 +03: M1.9 fix round 1 (M2), task 596
+                $this->releaseHeld();
             }
         } catch (\Throwable $e) {
             error_log('kwtsms: code check failed: ' . get_class($e) . ': ' . $e->getMessage()
@@ -344,7 +342,7 @@ final class ProfileHooks
     }
 
     /**
-     * 2026-10-28 18:49 +03: Task M1.10a fix round 1 (review C1), task 596. The type core gives a NEW account
+     * The type core gives a NEW account
      * created in the storefront:
      * C, except V while core's own vendor sign-up path allows it (Registry runtime.users.allow_vendor_admin_creation,
      * set only inside fn.companies.php) and the data names V and a company.
@@ -356,7 +354,7 @@ final class ProfileHooks
         $vendor = class_exists('\\Tygh\\Registry') && \Tygh\Registry::get('runtime.users.allow_vendor_admin_creation')
             && strtoupper((string) ($user_data['user_type'] ?? '')) === 'V' && !empty($user_data['company_id']);
 
-        // 2026-10-29 20:34 +03: Task 596 (4.20.1 hardening item 1, M1.14 row 30). 4.21.2's fn_check_user_type() no
+        // (4.20.1 hardening item 1, M1.14 row 30). 4.21.2's fn_check_user_type() no
         // longer honours
         // create_vendor_admin, 4.20.1 may. The account counts as a vendor (checks skipped) only when BOTH our explicit
         // rule and core's own decision on the running version say V; any disagreement leaves it a customer C, so
@@ -373,7 +371,7 @@ final class ProfileHooks
     }
 
     /**
-     * 2026-10-28 11:06 +03: Task M1.10a, task 596. Whether a code check has work to do: not the NoCodeCheck, and
+     * Whether a code check has work to do: not the NoCodeCheck, and
      * for the composite CodeChecks at least one of its checks switched ON.
      */
     private function codesActive(): bool
@@ -386,12 +384,12 @@ final class ProfileHooks
     }
 
     /**
-     * 2026-10-25 07:11 +03: M1.9 fix round 1 (I1), task 596. The checkout profile editor (POST checkout.update_profile,
+     * M1.9. The checkout profile editor (POST checkout.update_profile,
      * core's fn_update_user_profile(), which has no refusal hook), called by the pre-controller
      * controllers/frontend/checkout.pre.php before core saves anything. For the signed-in customer (never user 1) it
      * runs the SAME checks as the forms: C3 through evaluate() (an accepted phone is rewritten canonical in
      * $user_data), and C4 through accountPhoneTaken() when the edited profile is the primary one and the account has
-     * no contact phone (the account phone is then the billing phone, P3-17). Returns true when the save must be
+     * no contact phone. Returns true when the save must be
      * refused (the notice is already set; the caller redirects), false otherwise, also when both switches are OFF
      * (nothing is read). An internal error lets the save through (logged).
      *
@@ -407,7 +405,7 @@ final class ProfileHooks
         }
         $c3 = $this->config->phoneCountryCheck();
         $c4 = $this->index !== null && $this->index->enforcing();
-        // 2026-10-28 20:25 +03: Task M1.10b (B5, P3-17), task 596. The phone change code applies to this editor too.
+        // The phone change code applies to this editor too.
         $b5 = $this->code_checks instanceof CodeChecks && $this->config->phoneChangeCode();
         if (!$c3 && !$c4 && !$b5) {
             return false;
@@ -442,7 +440,7 @@ final class ProfileHooks
                     return true;
                 }
             }
-            // 2026-10-28 20:25 +03: Task M1.10b (B5, P3-17), task 596. The editor has no code field: a changed account
+            // The editor has no code field: a changed account
             // phone of the primary profile is refused with a pointer to the profile page.
             if ($b5 && $profile_id > 0 && (string) ($stored['profile_type'] ?? '') === 'P') {
                 $request = $this->request_context === null ? [] : (array) call_user_func($this->request_context);
@@ -467,7 +465,7 @@ final class ProfileHooks
     }
 
     /**
-     * 2026-10-25 04:36 +03: Task M1.9 (C3, P3-21), task 596. Hook pre_place_order (storefront checkout, AREA C, C3
+     * Hook pre_place_order (storefront checkout, AREA C
      * ON): the phone fields of the cart's user data that are new or changed (a guest: all; a logged-in customer:
      * compared with the account's stored value of the same field) are checked; an accepted one is rewritten to its
      * canonical form (so the order carries it), a refused one sets $allow = false with an error notice. C4 is not
@@ -481,7 +479,7 @@ final class ProfileHooks
             return;
         }
         $this->checkPhoneAtCheckout($cart, $allow);
-        // 2026-11-05 20:55 +03: Task M2.4 (SafatMall B6, P3-54), task 596. The SMS code of the checkout comes after the
+        // The SMS code of the checkout comes after the
         // country check: a refusal of C3 is the first one and the code is not asked for then.
         if ($allow) {
             $this->checkCodeAtCheckout($cart, $allow);
@@ -489,7 +487,7 @@ final class ProfileHooks
     }
 
     /**
-     * 2026-11-05 20:55 +03: Task M2.4 (B6, P3-54), task 596. The checkout code check of onPrePlaceOrder(): null-safe,
+     * The checkout code check of onPrePlaceOrder(): null-safe,
      * inactive while checkout_code is off. Fail closed: an internal error refuses the order with "Could not check the
      * code. Try again." before any order row exists (the cart is untouched), only while the mode is on.
      *
@@ -524,7 +522,7 @@ final class ProfileHooks
     }
 
     /**
-     * 2026-11-05 20:55 +03: Task M2.4 (P3-49, P3-54), task 596. A signed-in customer proved the unchanged account phone
+     * A signed-in customer proved the unchanged account phone
      * with a checkout code: the phone index marks it verified, through the ONE writer (writePhoneIndex()), so the
      * sign-in and recovery by code and Open 6 work for that number afterwards. Never throws.
      */
@@ -588,7 +586,7 @@ final class ProfileHooks
     }
 
     /**
-     * 2026-10-25 04:36 +03: Task M1.9 (P3-15), task 596. AREA A: a customer phone that C3 would refuse on the
+     * AREA A: a customer phone that C3 would refuse on the
      * storefront is saved as typed, with a warning notice. Never throws.
      *
      * @param array<string,mixed> $user_data
@@ -600,7 +598,7 @@ final class ProfileHooks
             if ($user_id > 0) {
                 $stored = $this->storedAccount($user_id, $this->intOf($user_data['profile_id'] ?? 0)) ?? [];
             }
-            // 2026-10-28 18:49 +03: Task M1.10a fix round 1 (review C1, ruling P3-R12), task 596. A new
+            // A new
             // storefront account is a customer
             // the way core decides it (fn_check_user_type(): a posted V, A, c or empty value gives type C), so a
             // posted user_type never skips the checks.
@@ -611,7 +609,7 @@ final class ProfileHooks
             }
             $verdict = $this->evaluate($user_data, $stored, $user_id === 0, $this->lang());
             if ($verdict['refusal'] !== null) {
-                // 2026-10-25 06:35 +03: Task M1.9, task 596. The reason is PhoneRules text (language variables and the
+                // The reason is PhoneRules text (language variables and the
                 // country names of core); the finished text is escaped once, at the notice (tell()).
                 $this->tell('W', (string) __('kwtsms.phone.admin_warning', ['[reason]' => $verdict['refusal']]));
             }
@@ -622,7 +620,7 @@ final class ProfileHooks
     }
 
     /**
-     * 2026-10-25 04:36 +03: Task M1.9 (C3, P3-21), task 596. The C3 verdict for the phone fields of $data: a field
+     * The C3 verdict for the phone fields of $data: a field
      * that is empty, or not a new or changed value (compared in canonical form with the stored account), is skipped;
      * the first field the rule refuses gives the refusal text; the others give their canonical form.
      *
@@ -642,7 +640,7 @@ final class ProfileHooks
             }
             $hint = AccountPhone::hint($field, $data, $stored, $default_cc);
             $was = isset($stored[$field]) && is_string($stored[$field]) ? $stored[$field] : '';
-            // 2026-11-16 23:53 +03: M6, task 596: the stored phone is read with its own stored country.
+            // M6: the stored phone is read with its own stored country.
             $stored_hint = AccountPhone::storedHint($field, $stored, $default_cc);
             if (!$new && !AccountPhone::changed($posted, $was, $hint, $stored_hint)) {
                 continue;
@@ -665,7 +663,7 @@ final class ProfileHooks
     }
 
     /**
-     * 2026-10-25 04:36 +03: Task M1.9 (C4, P3-11, P3-21), task 596. True when the account phone (phone, else b_phone)
+     * True when the account phone (phone, else b_phone)
      * of the posted data is new or changed and another account has it indexed. The check runs under PhoneLock; the
      * lock is kept after a "free" answer until onUpdateProfile() has written the index row (or the request ends),
      * and freed at once on a refusal. A phone that is not a valid mobile has no canonical form and nobody owns it.
@@ -684,7 +682,7 @@ final class ProfileHooks
         $default_cc = $this->default_cc === null ? '965' : (string) call_user_func($this->default_cc);
         $field = isset($user_data['phone']) && trim((string) $user_data['phone']) !== '' ? 'phone' : 'b_phone';
         $hint = AccountPhone::hint($field, $user_data, $stored, $default_cc);
-        // 2026-11-16 23:53 +03: M6, task 596: the stored phone is read with its own stored country.
+        // M6: the stored phone is read with its own stored country.
         $stored_hint = AccountPhone::storedHint($field, $stored, $default_cc);
         if (!$new && !AccountPhone::changed($posted, AccountPhone::field($stored), $hint, $stored_hint)) {
             return false;
@@ -697,7 +695,7 @@ final class ProfileHooks
             return true;
         }
         $this->held[$canonical] = true;
-        // 2026-11-17 01:40 +03: task M3.22 fix round 1 (I1, review M3.22), task 596. The "number in use" refusal is a
+        // task M3.22. The "number in use" refusal is a
         // lookup of whether a number is registered, so it is limited like a code request: per address and per account,
         // capIpHour() an hour. Over the limit every changed phone is refused with the neutral wait text (held or free),
         // so the refusal stops telling anything.
@@ -721,7 +719,7 @@ final class ProfileHooks
     }
 
     /**
-     * 2026-11-17 01:40 +03: task M3.22 fix round 1 (I1), task 596. The seconds left of the window when this address or
+     * task M3.22. The seconds left of the window when this address or
      * this account used up its "number in use" refusals of the hour, else 0. An unreadable counter fails closed.
      */
     private function c4Limit(int $user_id): int
@@ -789,14 +787,14 @@ final class ProfileHooks
     }
 
     /**
-     * 2026-10-25 07:11 +03: M1.9 fix round 1 (M3), task 596 (was releasePhoneLock(), which recomputed the phone
+     * M1.9 (was releasePhoneLock(), which recomputed the phone
      * from the saved data). After the account was saved and its index row written, or when a later step refused,
      * every lock this instance took is freed by the key it acquired, so the next request sees the row. Never
      * throws.
      */
     private function releaseHeld(): void
     {
-        // 2026-10-28 18:50 +03: Task M1.10a fix round 1 (review I3), task 596. The code checks hold their own
+        // The code checks hold their own
         // phone locks.
         if ($this->code_checks instanceof CodeChecks) {
             $this->code_checks->release();
@@ -869,7 +867,7 @@ final class ProfileHooks
     }
 
     /**
-     * 2026-10-24 18:45 +03: M1.6 fix round 1 (I2, ruling P3-R6), task 596. Hook update_user_profile_post: core's
+     * M1.6. Hook update_user_profile_post: core's
      * fn_update_user_profile() saved a profile of the account without update_profile (the checkout profile editor,
      * checkout.update_profile). The account is re-read from the database (users.phone, the primary profile's
      * b_phone and b_country, the same source as the backfill) and goes through the same
@@ -894,7 +892,7 @@ final class ProfileHooks
                     $this->writePhoneIndex($action === 'add' ? 'add' : 'update', $written, []);
                 }
             } finally {
-                $this->releaseHeld(); // 2026-10-25 07:20 +03: M1.9 fix round 1 (I1), task 596
+                $this->releaseHeld();
             }
         } catch (\Throwable $e) {
             error_log('kwtsms: phone index write failed: ' . get_class($e) . ': ' . $e->getMessage()
@@ -917,7 +915,7 @@ final class ProfileHooks
     }
 
     /**
-     * 2026-10-24 17:13 +03: Task M1.6 (P3-31, P3-33), task 596. The ONE write of kwtsms_phone_index on a profile save:
+     * The ONE write of kwtsms_phone_index on a profile save:
      * only while PhoneIndex::active(), only for a customer account (user_type C), in any area (an administrator
      * who edits the phone moves the index too). The row is the canonical account phone of the saved data ('' when it
      * is not a mobile), verified only when the code step reports that same phone. Never throws.
@@ -944,7 +942,7 @@ final class ProfileHooks
                 return;
             }
             if ($type !== 'C') {
-                // 2026-10-24 18:45 +03: M1.6 fix round 1 (M3), task 596. An account saved as another type is no
+                // M1.6. An account saved as another type is no
                 // customer any more: its row must not keep blocking a number.
                 $this->index->delete($user_id);
 
@@ -962,7 +960,7 @@ final class ProfileHooks
                 'storefront_id' => max(0, (int) call_user_func($this->storefront_id)),
                 'lang' => (string) ($request['lang'] ?? ''),
             ];
-            // 2026-11-05 20:55 +03: Task M2.4 (P3-49), task 596. $proved: the phone a checkout code verified for the
+            // $proved: the phone a checkout code verified for the
             // signed-in customer's unchanged account phone; no other code step runs for that write.
             $verified = $proved !== '' ? $proved : $this->code_checks->afterSave($ctx, $user_data);
             $this->index->upsert($user_id, $phone, $phone !== '' && $verified === $phone);
@@ -973,7 +971,7 @@ final class ProfileHooks
     }
 
     /**
-     * 2026-10-23 00:52 +03: Task A10 (SafatMall F6), task 596. Saves user_data[kwtsms_order_sms] (Y / N) for a
+     * Saves user_data[kwtsms_order_sms] (Y / N) for a
      * customer account. Only a storefront request counts (AREA C), for the account that is logged in (a new account
      * is not yet: action add); the backend profile form does not carry the field and a posted one is ignored there.
      * Any other value, or no field, changes nothing. Never throws.

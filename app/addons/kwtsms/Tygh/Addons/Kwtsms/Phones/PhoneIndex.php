@@ -2,22 +2,20 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Phones/PhoneIndex.php
- * CREATED:   2026-10-24 17:11 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
- * WHAT:      The phone index: one row per customer account in kwtsms_phone_index holding the canonical phone (P3-27)
+ * WHAT:      The phone index: one row per customer account in kwtsms_phone_index holding the canonical phone
  *            and, only while it is verified, the same value in the unique column verified_phone. Answers "who owns
  *            this phone" with one indexed SELECT.
- * WHY:       Task M1.6 (SafatMall C4 part, P3-11, P3-31, P3-33). core keeps phones as free text in users.phone, which
+ * WHY: core keeps phones as free text in users.phone, which
  *            cannot be searched in canonical form. C4 (one account per number), B1 and B5 (verified number) need an
  *            index; the unique column makes "one verified owner per number" a database fact, not a PHP race.
  * USAGE:     $index = Tygh::$app['kwtsms.phone_index'];
  *            $index->active();                       // any of phone_unique, register_code, phone_change_code is ON
- *            $index->upsert($user_id, '+96550123401', false);   // the ONE writer: ProfileHooks (P3-33)
+ *            $index->upsert($user_id, '+96550123401', false);   // the ONE writer: ProfileHooks
  *            $index->ownerOf('+96550123401', $user_id);         // another account's id, or 0 ('' is always 0)
  *            $index->isVerified($user_id, '+96550123401');
  *            $index->delete($user_id);
- *            $index->enforcing();                    // phone_unique is ON and the backfill is done (P3-31)
+ *            $index->enforcing();                    // phone_unique is ON and the backfill is done
  *            upsert() keeps a verified number verified when the saved phone is the same; a different phone is
  *            stored unverified. A verified claim that another account already holds (duplicate on verified_phone)
  *            stores the row unverified and writes a warning (no phone in it). Test seams (protected): the five
@@ -59,18 +57,18 @@ class PhoneIndex
     }
 
     /**
-     * True when any of the features that need the index is ON (P3-31).
-     * 2026-11-04 19:09 +03: Task M2.1 (P3-58), task 596. login_code joins (sign-in by code reads the verified column);
+     * True when any of the features that need the index is ON.
+     * login_code joins (sign-in by code reads the verified column);
      * the later Milestone 2 switches add theirs.
      */
     public static function anyFeatureOn(ConfigInterface $config): bool
     {
-        // 2026-11-04 22:49 +03: Task M2.2a (P3-58), task 596. twofa_customers != off joins (a customer's opt-in marks
+        // twofa_customers != off joins (a customer's opt-in marks
         // the number
         // verified in the index, and the sign-in by code asks the 2FA policy).
-        // 2026-11-05 16:28 +03: Task M2.3 (P3-58), task 596. recover_code joins (recovery by code reads the verified
+        // recover_code joins (recovery by code reads the verified
         // column).
-        // 2026-11-05 20:56 +03: Task M2.4 (P3-58), task 596. checkout_code != off joins (a signed-in customer's
+        // checkout_code != off joins (a signed-in customer's
         // checkout proof marks the account phone verified in the index, and a verified phone skips the code).
         return $config->phoneUnique() || $config->registerCode() || $config->phoneChangeCode() || $config->loginCode()
             || $config->recoverCode() || $config->twofaCustomers() !== 'off' || $config->checkoutCode() !== 'off';
@@ -117,7 +115,7 @@ class PhoneIndex
     }
 
     /**
-     * 2026-11-04 19:09 +03: Task M2.1 (P3-44), task 596. The account whose VERIFIED number is exactly $phone, or 0
+     * The account whose VERIFIED number is exactly $phone, or 0
      * ('' is nobody's). One SELECT on the UNIQUE key verified_phone.
      */
     public function verifiedOwner(string $phone): int
@@ -142,7 +140,7 @@ class PhoneIndex
         }
     }
 
-    /** C4 refuses a number only when phone_unique is ON and every existing phone is indexed (P3-31). */
+    /** C4 refuses a number only when phone_unique is ON and every existing phone is indexed. */
     public function enforcing(): bool
     {
         if ($this->store === null || !$this->config->phoneUnique()) {
@@ -198,7 +196,7 @@ class PhoneIndex
         );
     }
 
-    // 2026-11-04 19:09 +03: Task M2.1 (P3-44), task 596. The SELECT of verifiedOwner() (ANALYZE evidence in M2.1).
+    // The SELECT of verifiedOwner() (ANALYZE evidence in M2.1).
     protected function readVerifiedOwner(string $phone): int
     {
         return (int) db_get_field('SELECT user_id FROM ?:kwtsms_phone_index WHERE verified_phone = ?s', $phone);

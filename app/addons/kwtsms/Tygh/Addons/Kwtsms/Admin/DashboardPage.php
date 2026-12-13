@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Admin/DashboardPage.php
- * CREATED:   2026-10-21 03:12 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The Dashboard of the kwtsms admin controller (PRD 6.9): the setup checklist, the go-live checklist, the
  *            status figures (enabled, connected, test mode, pilot mode, Sender ID, balance, days left, last sync, cron,
@@ -24,7 +22,7 @@
  *            DashboardPage::setupSteps($facts), goLiveSteps(), warnings(), daysLeft(), cronState(), logUrl(): the
  *            pure rules.
  *            Filtered-log links use the Schema filter names: kwtsms.logs?tab=<messages|attempts|debug>&outcome=..
- *            &api_code=..&created_from=<unix>; the Logs page (Task 1.14) must accept them.
+ *            &api_code=.&created_from=<unix>; the Logs page must accept them.
  * DEPENDS:   Settings\ConfigInterface, Gateway\{GatewayState,SyncService}, Sms\{SmsService,ApiErrors,PhoneNormalizer},
  *            Alerts\AdminAlerts, Log\DebugLog, Admin\{DashboardStats,OutcomeGroups,Navigation,RequestGate},
  *            Templates\BrandNames, Notifications\NotificationSettingsExtender; CS-Cart __(), Registry.
@@ -33,10 +31,10 @@
 namespace Tygh\Addons\Kwtsms\Admin;
 
 use Tygh\Addons\Kwtsms\Alerts\AdminAlerts;
-use Tygh\Addons\Kwtsms\Antibot\CaptchaDetector; // 2026-11-04 12:40 +03: Task RC2 item 3, task 596
-use Tygh\Addons\Kwtsms\Antibot\TurnstileDriver; // 2026-10-29 04:12 +03: Task M1.12, task 596
-use Tygh\Addons\Kwtsms\Auth\TwoFactorStats; // 2026-11-07 02:46 +03: Task M2.7, task 596
-use Tygh\Addons\Kwtsms\Codes\CodeKpis; // 2026-11-16 23:47 +03: Task M3.19, task 596
+use Tygh\Addons\Kwtsms\Antibot\CaptchaDetector;
+use Tygh\Addons\Kwtsms\Antibot\TurnstileDriver;
+use Tygh\Addons\Kwtsms\Auth\TwoFactorStats;
+use Tygh\Addons\Kwtsms\Codes\CodeKpis;
 use Tygh\Addons\Kwtsms\Gateway\GatewayState;
 use Tygh\Addons\Kwtsms\Gateway\SyncService;
 use Tygh\Addons\Kwtsms\Log\DebugLog;
@@ -66,16 +64,16 @@ class DashboardPage
     public const LAST_MESSAGES = 10;
 
     /**
-     * 2026-10-21 05:16 +03: when the drain has used more than this many seconds, the stale sync is left for a
-     * later open of the page (page time budget, Task 1.11 fix round 1 item 8, task 596).
+     * when the drain has used more than this many seconds, the stale sync is left for a
+     * later open of the page.
      */
     public const SYNC_SKIP_AFTER_SECONDS = 3.0;
 
     /**
-     * 2026-10-21 06:21 +03: the timeout context of the sync the page runs on open: web, 3 s to connect and 8 s in all
-     * for each call (admin is 5 and 20 s), Task 1.11 fix round 2 item 1, task 596.
+     * the timeout context of the sync the page runs on open: web, 3 s to connect and 8 s in all
+     * for each call (admin is 5 and 20 s).
      */
-    // 2026-10-23 03:45 +03: Task A12 item 5 (R53), task 596. Still the web timeouts, now with the 3 s admin background
+    // Still the web timeouts, now with the 3 s admin background
     // slot cap (the storefront web context caps the slot wait at 1 s).
     public const SYNC_CONTEXT = 'admin_background';
 
@@ -120,12 +118,11 @@ class DashboardPage
     /** @var callable|null Returns microtime(true) (tests); null = microtime(true) */
     private $timer;
 
-    /** @var CodeKpis|null 2026-11-16 23:47 +03: Task M3.19 (P3-76), task 596. The SMS-code figures box */
+    /** @var CodeKpis|null. The SMS-code figures box */
     private $code_kpis;
 
     /**
-     * 2026-10-21 05:16 +03: $marks (cron watch, R36 step marks) and $timer (page time budget) added, Task 1.11 fix
-     * round 1, task 596.
+     * $marks (cron watch, R36 step marks) and $timer (page time budget) added fix
      */
     public function __construct(
         ConfigInterface $config,
@@ -138,7 +135,7 @@ class DashboardPage
         ?callable $clock = null,
         ?DashboardState $marks = null,
         ?callable $timer = null,
-        ?CodeKpis $code_kpis = null // 2026-11-16 23:47 +03: Task M3.19 (P3-76), task 596
+        ?CodeKpis $code_kpis = null
     ) {
         $this->code_kpis = $code_kpis;
         $this->config = $config;
@@ -169,7 +166,7 @@ class DashboardPage
             null,
             new DashboardState($app['kwtsms.storage']),
             null,
-            $app['kwtsms.code_kpis'] // 2026-11-16 23:47 +03: Task M3.19 (P3-76), task 596
+            $app['kwtsms.code_kpis']
         );
     }
 
@@ -180,12 +177,12 @@ class DashboardPage
      * minute) and sync when the last sync is stale (what it does once a day), then raise the notices that need a
      * page view. Never throws; each step is logged and the page renders whatever happens.
      *
-     * 2026-10-21 05:16 +03: a drain that took more than SYNC_SKIP_AFTER_SECONDS leaves the stale sync for a later
+     * a drain that took more than SYNC_SKIP_AFTER_SECONDS leaves the stale sync for a later
      * open (the page must not run past its time budget; the cron or the next open does it). Debug enter and exit
-     * rows. Task 1.11 fix round 1 items 8 and 13, task 596.
-     * 2026-10-21 06:21 +03: the sync that does run asks for the 'web' timeouts (3 s to connect, 8 s in all for each
+     * rows.
+     * the sync that does run asks for the 'web' timeouts (3 s to connect, 8 s in all for each
      * call); the first version of this comment said so, but syncIfStale() took no context and the sync ran with the
-     * admin set of 5 and 20 s. Task 1.11 fix round 2 item 1, task 596.
+     * admin set of 5 and 20 s.
      *
      * @return array{claimed:int,due:int,synced:bool,sync_skipped:bool,raised:string[]}
      */
@@ -208,7 +205,7 @@ class DashboardPage
             ]);
         } else {
             try {
-                // 2026-10-21 06:21 +03: 'web' timeouts, see the comment above (fix round 2 item 1, task 596).
+                // 'web' timeouts, see the comment above.
                 $out['synced'] = $this->sync->syncIfStale(SyncService::DAY_SECONDS, self::SYNC_CONTEXT);
             } catch (\Throwable $e) {
                 $this->failed('dashboard.sync_failed', $e);
@@ -266,10 +263,9 @@ class DashboardPage
      * After the Settings form was saved: SMS on with test mode on, newly so (SMS were off, or test mode was off),
      * raises the "SMS test mode is on" bell notice now, whatever the 23 h repeat (PRD 6.13: "Enabled and test mode
      * on" with the held credits). Never throws.
-     * 2026-10-21 05:16 +03: also (R36) a saved default country marks the "Default country" step done, and SMS
+     * also a saved default country marks the "Default country" step done, and SMS
      * switched on starts the cron watch again, so a cron that never ran is dated from that moment. $saved = the keys
      * the form saved.
-     * Task 1.11 fix round 1 items 1, 3 and 13, task 596.
      *
      * @param string[] $saved
      */
@@ -316,8 +312,7 @@ class DashboardPage
      */
     public function markStep(string $step): bool
     {
-        // 2026-10-21 06:21 +03: only an allow-listed step id is logged, never the raw POST value (Task 1.11 fix round 2
-        // item 2, task 596).
+        // only an allow-listed step id is logged, never the raw POST value (
         $id = in_array($step, DashboardState::MARKABLE, true) ? $step : 'unknown';
         $started = $this->enter('dashboard.mark_step', 'markStep()', ['step' => $id]);
         $ok = false;
@@ -346,10 +341,9 @@ class DashboardPage
             $last = $this->state->lastCron();
             $box = $this->stats->outbox($now, self::BACKLOG_SECONDS);
             $enabled = $this->config->enabled();
-            // 2026-10-21 05:16 +03: a cron that never ran is dated from the time the add-on first saw it missing
+            // a cron that never ran is dated from the time the add-on first saw it missing
             // with SMS on (written once, never touched by a sync, login or send), NOT from the last sync: the
-            // page's own fallback sync touches that and a dead cron would never be reported. Task 1.11 fix round 1
-            // item 1, task 596.
+            // page's own fallback sync touches that and a dead cron would never be reported.
             $watch = null;
             if ($enabled && ($last === null || $last <= 0) && $this->marks !== null) {
                 $watch = $this->marks->cronWatchSince();
@@ -413,15 +407,15 @@ class DashboardPage
             'brand_saved' => $this->stats->brandSaved(),
             'test_sms_done' => $this->stats->testSmsAccepted(),
             'switches_reviewed' => $this->switchesReviewed(),
-            // 2026-10-23 04:23 +03: Task A13, task 596. Multi-Vendor only: the optional "Vendor phones approved" step.
+            // Multi-Vendor only: the optional "Vendor phones approved" step.
             'is_multivendor' => $this->isMultiVendor(),
             'vendor_phones_approved' => $this->isMultiVendor() ? $this->approvedVendorPhones() : 0,
             'admin_phones' => count($this->config->adminPhones()),
-            // 2026-10-29 04:12 +03: Task M1.12, task 596. The "CAPTCHA provider set" line shows only while a code
+            // The "CAPTCHA provider set" line shows only while a code
             // feature (B1 or B5) is ON.
-            // 2026-11-04 18:20 +03: Task M2.0 (P3-59), task 596. codeFeaturesOn(): every code feature of 1.3.0 counts.
+            // codeFeaturesOn(): every code feature of 1.3.0 counts.
             'code_feature_on' => $this->config->codeFeaturesOn(),
-            // 2026-11-07 02:46 +03: Task M2.7 (1.3.0), task 596. The "Backup codes saved" go-live line shows while
+            // (1.3.0). The "Backup codes saved" go-live line shows while
             // two-step sign-in is on for administrators; done when at least one administrator is enrolled and every
             // enrolled administrator has 3 or more backup codes left.
             'twofa_admins_on' => $this->config->twofaAdmins() !== 'off',
@@ -434,9 +428,9 @@ class DashboardPage
                     (string) Registry::get('addons.recaptcha.status'),
                     (array) Registry::get('addons.recaptcha')
                 ),
-                // 2026-10-29 05:12 +03: Task M1.12 fix round 1 (I1), task 596. A provider only with the tick.
+                // A provider only with the tick.
                 IntegrationsPage::smsCodeScenarioTicked(),
-                // 2026-11-04 12:40 +03: Task RC2 item 3, task 596. A third-party antibot driver is a provider too.
+                // A third-party antibot driver is a provider too.
                 $this->thirdPartyCaptcha()
             ),
             'edited_langs' => $edited,
@@ -516,7 +510,7 @@ class DashboardPage
                 'queue' => 'https://www.kwtsms.com/',
             ],
             'has_templates_page' => in_array('templates', $pages, true),
-            // 2026-11-16 23:47 +03: Task M3.19 (P3-76), task 596. The SMS-code box: codes sent in 30 days, percent
+            // The SMS-code box: codes sent in 30 days, percent
             // verified, numbers locked now (masked) with Unlock. null = no code feature is on (no box).
             'code_kpis' => $this->codeKpis($facts['code_feature_on'], $now),
         ];
@@ -550,10 +544,9 @@ class DashboardPage
                 'settings',
                 'kwtsms_sender'
             ),
-            // 2026-10-21 05:16 +03: R36. Default country, Brand name and Review SMS switches are the merchant's to
+            // Default country, Brand name and Review SMS switches are the merchant's to
             // judge: they are done when the merchant marked them (or saved Settings, for the country), the brand and
-            // the switches also when their data exist. The country no longer starts as done. Task 1.11 fix round 1
-            // item 3, task 596.
+            // the switches also when their data exist. The country no longer starts as done.
             self::step(
                 'country',
                 in_array('country', $marks, true),
@@ -582,7 +575,7 @@ class DashboardPage
             self::step('test_mode_off', empty($f['test_mode']), '', 'settings', 'kwtsms_test_mode'),
             self::step('enable', !empty($f['enabled']), '', 'settings', 'kwtsms_enabled'),
         ];
-        // 2026-10-23 04:23 +03: Task A13, task 596. Multi-Vendor only, optional: done when a vendor phone is approved
+        // Multi-Vendor only, optional: done when a vendor phone is approved
         // (or the merchant marked it), placed after "Review the SMS switches".
         if (!empty($f['is_multivendor'])) {
             array_splice($steps, 6, 0, [self::step(
@@ -617,12 +610,12 @@ class DashboardPage
             self::step('templates', in_array('en', $langs, true) && in_array('ar', $langs, true), '', 'templates', ''),
             self::step('admin_phones', (int) $f['admin_phones'] > 0, '', 'admin_alerts', ''),
         ];
-        // 2026-10-29 04:12 +03: Task M1.12, task 596. Shown only while a code feature is ON; done once a provider
+        // Shown only while a code feature is ON; done once a provider
         // (Turnstile or a configured reCAPTCHA) is set.
         if (!empty($f['code_feature_on'])) {
             $steps[] = self::step(
                 'captcha',
-                // 2026-11-04 14:41 +03: RC2 fix1 item 6, task 596. third_party joined the list when any active antibot
+                // third_party joined the list when any active antibot
                 // driver became a provider (RC2 item 3); a driver that is not set up arrives here as 'none'.
                 in_array((string) ($f['captcha_provider'] ?? 'none'), ['turnstile', 'recaptcha', 'third_party'], true),
                 '',
@@ -630,7 +623,7 @@ class DashboardPage
                 'kwtsms_turnstile'
             );
         }
-        // 2026-11-07 02:46 +03: Task M2.7 (1.3.0), task 596. "Backup codes saved": only while two-step is on for
+        // (1.3.0). "Backup codes saved": only while two-step is on for
         // administrators (its Settings section holds the switch; the codes are made on the administrator's profile).
         if (!empty($f['twofa_admins_on'])) {
             $steps[] = self::step('backup_codes', !empty($f['admin_backup_ok']), '', 'settings', 'kwtsms_signin');
@@ -680,9 +673,8 @@ class DashboardPage
     }
 
     /**
-     * 2026-10-21 05:16 +03: R36, the checklist must be completable. Complete when every step is done, OR when SMS
+     * R36, the checklist must be completable. Complete when every step is done, OR when SMS
      * are on, test mode is off and kwtSMS accepted at least one live message (the store is evidently running).
-     * Task 1.11 fix round 1 item 3, task 596.
      *
      * @param array<int,array<string,mixed>> $steps
      * @param array<string,mixed>            $f     Facts: enabled, test_mode, live_accepted
@@ -718,7 +710,7 @@ class DashboardPage
      * and the account was set up over 2 h ago), 'new' (it never ran, but the account is recent or has no date: wait).
      * The reference time of a store that never ran the cron is the cron watch time (DashboardState): when the add-on
      * first saw the cron missing with SMS on, or when SMS were last switched on. It is NOT the last sync (the page's
-     * own fallback sync touches that). 2026-10-21 05:16 +03, Task 1.11 fix round 1 item 1, task 596.
+     * own fallback sync touches that).
      */
     public static function cronState(?int $last_cron, ?int $reference, int $now, bool $enabled): string
     {
@@ -795,7 +787,7 @@ class DashboardPage
 
     /**
      * A link to the Logs page filtered the way the Dashboard figure was counted. Filter names are those of
-     * Log\Schema; a list becomes name[]=a&name[]=b. The Logs page itself arrives with Task 1.14.
+     * Log\Schema; a list becomes name[]=a&name[]=b. The Logs page itself arrives with
      *
      * @param array<string,mixed> $filters
      */
@@ -872,10 +864,10 @@ class DashboardPage
             if ($w['id'] === 'suspended') {
                 $params['[reason]'] = htmlspecialchars(ApiErrors::describe((string) $w['code']), ENT_QUOTES, 'UTF-8');
             }
-            // 2026-10-21 14:10 +03: low_balance and outbox_backlog count something, so their language variables
+            // low_balance and outbox_backlog count something, so their language variables
             // have a singular and a plural form ("1 credit" / "3 credits"; six forms in Arabic): core's __() picks
             // the form from a number at the FIRST position of the params and fills [n] with it. The named params
-            // stay as they were. Cleanup 2 item 4, task 596.
+            // stay as they were. Cleanup 2 item 4.
             if ($w['id'] === 'low_balance' && isset($params['[threshold]'])) {
                 $params = [0 => (int) $params['[threshold]']] + $params;
             } elseif ($w['id'] === 'outbox_backlog' && isset($params['[count]'])) {
@@ -1061,7 +1053,7 @@ class DashboardPage
         if ($event_id === SettingsPage::TEST_SMS_EVENT) {
             return (string) __('kwtsms.dash.event.test_sms');
         }
-        // 2026-10-23 02:10 +03: the manual SMS of the order page, Task A11, task 596.
+        // the manual SMS of the order page.
         if ($event_id === OrderSmsSender::EVENT_ID) {
             return (string) __('kwtsms.dash.event.manual_order_sms');
         }
@@ -1088,15 +1080,14 @@ class DashboardPage
     /** Short label of a message status; the long outcome reason, or the raw code, for one without a short label. */
     private function statusLabel(string $status): string
     {
-        // 2026-10-21 06:21 +03: 'accepted' left this list (it returned above, the entry was unreachable) and so did its
-        // kwtsms.dash.msg.accepted language variable, Task 1.11 fix round 2 item 4, task 596.
+        // 'accepted' left this list (it returned above, the entry was unreachable) and so did its
+        // kwtsms.dash.msg.accepted language variable.
         $short = [
             'test_queued', 'partial_accept', 'failed', 'unknown', 'rejected', 'deferred', 'expired',
             'invalid', 'cancelled', 'blocked_balance', 'no_coverage',
         ];
         if ($status === 'accepted') {
-            // 2026-10-21 05:16 +03: PRD 6.8, "Accepted by kwtSMS" (the template adds the tooltip). Task 1.11 fix
-            // round 1 item 10, task 596.
+            // PRD 6.8, "Accepted by kwtSMS" (the template adds the tooltip). fix
             return (string) __('kwtsms.dash.group.accepted');
         }
         if (in_array($status, $short, true)) {
@@ -1116,7 +1107,7 @@ class DashboardPage
         try {
             return array_map('strval', $this->fetchOrderStatuses());
         } catch (\Throwable $e) {
-            // 2026-10-21 05:16 +03: logged before the fallback, Task 1.11 fix round 1 item 2, task 596.
+            // logged before the fallback.
             $this->failed('dashboard.order_statuses_failed', $e);
 
             return [];
@@ -1149,7 +1140,6 @@ class DashboardPage
 
     /**
      * Entry line of a public method at debug (sanitized context: counts and ids, never a value from the request).
-     * 2026-10-21 05:16 +03: added, Task 1.11 fix round 1 item 13, task 596.
      *
      * @param array<string,mixed> $context
      */
@@ -1177,7 +1167,7 @@ class DashboardPage
     }
 
     /**
-     * 2026-11-16 23:47 +03: Task M3.19 (P3-76), task 596. The code figures while a code feature is on; null when none
+     * The code figures while a code feature is on; null when none
      * is, or when they cannot be read (the page still renders; the failure is logged).
      *
      * @return array<string,mixed>|null
@@ -1222,7 +1212,7 @@ class DashboardPage
 
             return $this->stats->outcomeSince('blocked_daily_cap', $now - $seconds) > 0;
         } catch (\Throwable $e) {
-            // 2026-10-21 05:16 +03: logged before the fallback, Task 1.11 fix round 1 item 2, task 596.
+            // logged before the fallback.
             $this->failed('dashboard.daily_cap_check_failed', $e);
 
             return false;
@@ -1230,7 +1220,7 @@ class DashboardPage
     }
 
     /**
-     * 2026-11-04 12:40 +03: Task RC2 item 3, task 596. The name of the active third-party antibot driver (the owning
+     * The name of the active third-party antibot driver (the owning
      * add-on id or the class), null when the driver is none, Turnstile, core reCAPTCHA or core's own. Test seam.
      */
     protected function thirdPartyCaptcha(): ?string
@@ -1241,7 +1231,7 @@ class DashboardPage
     }
 
     /**
-     * 2026-11-07 02:46 +03: Task M2.7 (1.3.0), task 596. True while two-step is on for administrators, at least one
+     * (1.3.0). True while two-step is on for administrators, at least one
      * administrator is enrolled and none of the enrolled has fewer than 3 backup codes left. False (and no query)
      * while the switch is off; a failed read counts as not done. Test seam.
      */
@@ -1260,13 +1250,13 @@ class DashboardPage
         }
     }
 
-    /** Whether this store is Multi-Vendor. 2026-10-23 04:23 +03: Task A13, task 596. */
+    /** Whether this store is Multi-Vendor. */
     protected function isMultiVendor(): bool
     {
         return function_exists('fn_allowed_for') && fn_allowed_for('MULTIVENDOR');
     }
 
-    /** Active vendors with an approved SMS phone. 2026-10-23 04:23 +03: Task A13, task 596. */
+    /** Active vendors with an approved SMS phone. */
     protected function approvedVendorPhones(): int
     {
         try {
@@ -1289,7 +1279,7 @@ class DashboardPage
         try {
             return NotificationSettingsExtender::storedRows() !== [];
         } catch (\Throwable $e) {
-            // 2026-10-21 05:16 +03: logged before the fallback, Task 1.11 fix round 1 item 2, task 596.
+            // logged before the fallback.
             $this->failed('dashboard.switches_check_failed', $e);
 
             return false;
@@ -1309,7 +1299,7 @@ class DashboardPage
 
             return BrandNames::get($storefront_id, defined('CART_LANGUAGE') ? (string) CART_LANGUAGE : 'en');
         } catch (\Throwable $e) {
-            // 2026-10-21 05:16 +03: logged before the fallback, Task 1.11 fix round 1 item 2, task 596.
+            // logged before the fallback.
             $this->failed('dashboard.brand_failed', $e);
 
             return '';

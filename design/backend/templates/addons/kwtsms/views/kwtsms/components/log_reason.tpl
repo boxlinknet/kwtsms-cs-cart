@@ -1,7 +1,5 @@
 {*
 FILE:      design/backend/templates/addons/kwtsms/views/kwtsms/components/log_reason.tpl
-CREATED:   2026-10-21 14:11 +03
-TASK:      596
 AUTHOR:    kwtSMS
 WHAT:      The reason of one attempt as the Logs show it: the plain-language text, then the kwtSMS or add-on code in brackets
            when the reason carries one ("Your kwtSMS balance is zero. Recharge credits at kwtsms.com. (ERR010)"). When no text

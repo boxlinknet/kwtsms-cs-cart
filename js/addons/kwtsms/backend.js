@@ -1,16 +1,14 @@
 /*
 FILE:      js/addons/kwtsms/backend.js
-CREATED:   2026-10-20 19:55 +03
-TASK:      596
 AUTHOR:    kwtSMS
-WHAT:      Script of the kwtSMS admin pages (empty in Task 1.1).
+WHAT:      Script of the kwtSMS admin pages.
 WHY:       Pages arrive in Tasks 1.10 to 1.15 (character counter, copy buttons, confirmations).
 USAGE:     Loaded by hooks/index/scripts.post.tpl.
 DEPENDS:   Nothing.
 */
 
 /*
-2026-10-21 02:07 +03: Task 1.10, task 596. Settings page: shows the KWT-SMS warning while KWT-SMS is the chosen
+Settings page: shows the KWT-SMS warning while KWT-SMS is the chosen
 Sender ID, the acknowledgement checkbox while test mode is being turned off with KWT-SMS (PRD 6.1), and the DND warning
 for a promotional Sender ID. Display only: the server checks the acknowledgement again. Reads its data from data-
 attributes of .kwtsms-page; never reads or writes a credential. Runs on load and after CS-Cart's ajax re-render
@@ -46,8 +44,8 @@ attributes of .kwtsms-page; never reads or writes a credential. Runs on load and
             var isTestSender = !!sender && sender.value === testSender && testSender !== '';
             toggle(warning, isTestSender);
             // The confirmation matters only while test mode is on now and the box is being cleared.
-            // 2026-10-21 03:19 +03: also when KWT-SMS is chosen while test mode is already off (the saved state was
-            // not yet "off with KWT-SMS"), Task 1.10 fix round 1 item 4, task 596.
+            // also when KWT-SMS is chosen while test mode is already off (the saved state was
+            // not yet "off with KWT-SMS").
             var alreadyAcknowledged = !testModeSaved && savedSender === testSender;
             toggle(ack, isTestSender && !!testMode && !testMode.checked && !alreadyAcknowledged);
             if (senderType) {
@@ -62,7 +60,7 @@ attributes of .kwtsms-page; never reads or writes a credential. Runs on load and
         });
         refresh();
 
-        // 2026-10-22 16:17 +03, Task A3, task 596: the Sender ID per storefront. Same UX as the main Sender ID: the KWT-SMS warning
+        // the Sender ID per storefront. Same UX as the main Sender ID: the KWT-SMS warning
         // under the dropdown that holds it, and the acknowledgement while test mode is off and a storefront is being
         // changed to KWT-SMS. Display only: the server checks the acknowledgement again.
         var sfSelects = page.querySelectorAll('.kwtsms-js-sf-sender');
@@ -88,14 +86,14 @@ attributes of .kwtsms-page; never reads or writes a credential. Runs on load and
     }
 
     /*
-    2026-10-23 02:18 +03, Task A11, task 596. The manual SMS dialog of the admin order page: the live character, page and
+    The manual SMS dialog of the admin order page: the live character, page and
     credit counter. The count is what the gateway bills: counter.js (a mirror of MessageCleaner) cleans the stored form of
     the typed text. One recipient, so the credits equal the pages. Display only; the server validates and counts again.
     The dialog is moved to the page body by the core dialog opener, so the listener is delegated on the document and finds
     its dialog from the textarea.
     */
     /*
-    2026-10-23 06:06 +03: Cleanup CA1-10 (A11 minor 6), task 596. One post per dialog: after the first submit the Send
+    One post per dialog: after the first submit the Send
     button is disabled (a tick later: a disabled submit button is left out of the form data) and a second submit before
     the response is cancelled. The page is reloaded by the response, which resets the state.
     */
@@ -122,7 +120,7 @@ attributes of .kwtsms-page; never reads or writes a credential. Runs on load and
             over.textContent = counts.over ? (dialog.getAttribute('data-kwtsms-msg-over') || '') : '';
             toggle(over, counts.over);
         }
-        // 2026-10-23 08:36 +03: Cleanup CA2-6 (A11 minor 5), task 596. A {...} token is blocked by the pipeline
+        // A {...} token is blocked by the pipeline
         // (blocked_placeholder): say so before the send. A warning only; the server decides.
         toggle(out('#kwtsms_order_sms_braces'), /\{[^{}]*\}/.test(box.value));
         if (send) {
@@ -155,7 +153,7 @@ attributes of .kwtsms-page; never reads or writes a credential. Runs on load and
     });
 
     /*
-    2026-10-24 15:29 +03: Task M1.5 (SafatMall C1, P3-15), task 596. "Add GCC countries" next to the customer countries
+    "Add GCC countries" next to the customer countries
     list of Settings: ticks the options whose calling code is in the button's data-kwtsms-gcc list and changes nothing
     else (an option that is already ticked stays ticked). Nothing is saved here; the page's own Save writes the
     list. Delegated on the document, so it works after an ajax re-render.

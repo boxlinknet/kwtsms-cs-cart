@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Cron/CronRunner.php
- * CREATED:   2026-10-21 01:13 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The jobs of kwtsms_cron.run, behind one lock: drain_outbox (every run), sync (daily, at the slot of
  *            this install, or when a failed sync's retry time has come, or when ERR026 asked for a coverage
@@ -25,10 +23,10 @@
  *            A job that throws fails only itself (logged at error as cron.job_failed, class and message and
  *            file:line, no trace); the rest still run. ok = false is what makes the CLI exit non-zero.
  *            Daily jobs keep their last run in storage key kwtsms_cron_jobs; a failed prune is retried in an hour.
- *            2026-10-21 01:57 +03, Task 1.7 fix round 1, task 596: the drain runs with the cron flag of
+ *            the drain runs with the cron flag of
  *            SmsService::drainDue() (cli timeouts, no web request budget) over the command line AND over the URL
  *            mode; prune_logs also deletes outbox rows in a final state (done, expired, unknown) older than 30 days
- *            (ruling R28), works in chunks of 5,000 and stops after 120 s, to go on at the next run (the job is
+ *            works in chunks of 5,000 and stops after 120 s, to go on at the next run (the job is
  *            stamped done only when every table is finished), so the first prune of a very large table cannot
  *            outlive the 600 s lock.
  *            Log rows: cron.sync (info, every attempt), cron.drain_outbox (info when rows were claimed or reaped),
@@ -36,19 +34,19 @@
  * DEPENDS:   Gateway\GatewayState, Gateway\SyncService, Log\{LogStoreInterface,DebugLog,Schema},
  *            Settings\ConfigInterface, Storage\KeyValueStoreInterface, Alerts\AdminAlerts. A drain callable
  *            (int $limit, float $time_budget_s, bool $cron): array (SmsService::drainDue; the third argument was
- *            added on 2026-10-21 01:54 +03 (commit 09bfa1e; this said 02:30 until 2026-10-21 08:35 +03,
- *            cleanup item 8), Task 1.7 fix round 1 item 7, task 596, and the runner always passes
+ *            added on (commit 09bfa1e; this said 02:30 until
+ *            ), and the runner always passes
  *            true), a lock factory
  *            (string $name, int $ttl): object with acquire(bool): bool and release(), a held-credits callable
  *            (): array{messages: int, credits: float}, an outbox prune callable (int $before, int $limit): int
  *            (Queue\Outbox::pruneFinal, one chunk per call).
- *            2026-10-21 04:22 +03, ruling R32, Task 1.9 fix round 1 item 6, task 596: prune_logs also deletes
+ *            prune_logs also deletes
  *            status:* dispatch keys older than 2 days (the 24 h status window plus a day of margin) through a key
  *            prune callable (int $before, int $limit): int (Orders\DispatchKeys::pruneWindowed, one chunk per call;
- *            2026-10-23 03:41 +03, Task A12 item 4, task 596: was pruneStatus, now the status:, resend:, updated:,
+ *            was pruneStatus, now the status:, resend:, updated:,
  *            recover: and low_stock: keys, never the permanent ones),
  *            after the outbox, in the same 5,000-row chunks and 120 s budget; order_placed:* keys are never pruned.
- *            2026-10-24 17:17 +03, Task M1.6 (P3-31), task 596: job index_phones (the phone index backfill), see
+ *            job index_phones (the phone index backfill), see
  *            self::JOBS and indexPhones(). Its callable is (int $batch, float $budget_s): array
  *            (PhoneIndexBackfill::run).
  */
@@ -62,13 +60,13 @@ use Tygh\Addons\Kwtsms\Log\DebugLog;
 use Tygh\Addons\Kwtsms\Log\LogStoreInterface;
 use Tygh\Addons\Kwtsms\Log\PrunableLogStoreInterface;
 use Tygh\Addons\Kwtsms\Log\Schema;
-use Tygh\Addons\Kwtsms\Phones\PhoneIndex; // 2026-10-24 17:16 +03: Task M1.6, task 596
+use Tygh\Addons\Kwtsms\Phones\PhoneIndex;
 use Tygh\Addons\Kwtsms\Settings\ConfigInterface;
 use Tygh\Addons\Kwtsms\Storage\KeyValueStoreInterface;
 
 class CronRunner
 {
-    // 2026-10-24 17:16 +03: Task M1.6 (P3-31), task 596. index_phones: the phone index backfill, every run while a
+    // index_phones: the phone index backfill, every run while a
     // feature that needs the index is ON (phone_unique, register_code, phone_change_code; all OFF = nothing happens)
     // and the backfill is not done. It runs last and gets what is left of the 50 s budget (at least one batch).
     public const JOBS = ['drain_outbox', 'sync', 'prune_logs', 'health', 'index_phones'];
@@ -90,30 +88,27 @@ class CronRunner
 
     /**
      * Seconds prune_logs may work in one run; what is left waits for the next run.
-     * 2026-10-21 02:17 +03: added (commit 8c23f16), Task 1.7 fix round 1 item 5, task 596.
-     * 2026-10-21 08:35 +03: this stamp added, cleanup item 6.
-     * 2026-10-21 10:14 +03: the stamp said 02:30, later than its commit at 02:17; Task 1.16 pre-step, task 596.
+     * added (commit 8c23f16).
+     * the stamp said 02:30, later than its commit at 02:17.
      */
     public const PRUNE_BUDGET_SECONDS = 120.0;
 
     /**
-     * Outbox rows in a final state are kept this long (ruling R28).
-     * 2026-10-21 02:17 +03: added (commit 8c23f16), Task 1.7 fix round 1 item 5, task 596.
-     * 2026-10-21 08:35 +03: this stamp added, cleanup item 6.
-     * 2026-10-21 10:14 +03: the stamp said 02:30, later than its commit at 02:17; Task 1.16 pre-step, task 596.
+     * Outbox rows in a final state are kept this long.
+     * added (commit 8c23f16).
+     * the stamp said 02:30, later than its commit at 02:17.
      */
     public const OUTBOX_FINAL_DAYS = 30;
 
     /**
-     * Status dispatch keys are kept this long: the 24 h status window plus a day of margin (ruling R32).
-     * 2026-10-21 04:22 +03: added, Task 1.9 fix round 1 item 6, task 596.
+     * Status dispatch keys are kept this long: the 24 h status window plus a day of margin.
      */
     public const STATUS_KEY_DAYS = 2;
 
-    /** SMS code rows are kept this long (2026-10-23 19:56 +03: Task M1.2, task 596; codes live 15 minutes at most). */
+    /** SMS code rows are kept this long. */
     public const CODE_ROW_DAYS = 1;
 
-    /** Rate-limit buckets idle this long (and not locked) are deleted (2026-10-23 19:56 +03: Task M1.2, task 596). */
+    /** Rate-limit buckets idle this long (and not locked) are deleted. */
     public const BUCKET_DAYS = 2;
 
     /** A prune that failed is tried again after this many seconds. */
@@ -133,8 +128,7 @@ class CronRunner
 
     /**
      * @var callable (int $limit, float $time_budget_s, bool $cron): array
-     *               2026-10-21 01:54 +03: $cron added, fix round 1 item 7, task 596 (this said 02:30 until
-     *               2026-10-21 08:35 +03, cleanup item 8)
+     *               $cron added (this said 02:30 until
      */
     private $drain;
 
@@ -164,44 +158,43 @@ class CronRunner
 
     /**
      * @var callable|null (int $before, int $limit): int
-     *                    2026-10-21 02:17 +03: added (commit 8c23f16), Task 1.7 fix round 1 item 5, task 596
-     *                    (2026-10-21 08:35 +03: this stamp added, cleanup item 6; 2026-10-21 10:14 +03: it said
-     *                    02:30, later than its commit, Task 1.16 pre-step)
+     *                    added (commit 8c23f16)
+     *                    this stamp added; it said
+     *                    02:30, later than its commit)
      */
     private $prune_outbox;
 
-    /** @var callable|null (int $before, int $limit): int, expired status dispatch keys (2026-10-21 04:22 +03, R32, task 596) */
+    /** @var callable|null (int $before, int $limit): int, expired status dispatch keys */
     private $prune_keys;
 
-    /** @var callable|null 2026-10-23 00:13 +03: Task A9, task 596. (): bool, LowBalanceSms::dispatchPending() */
+    /** @var callable|null. (): bool, LowBalanceSms::dispatchPending() */
     private $low_balance_sms;
 
-    /** @var callable|null 2026-11-16 23:47 +03: Task M3.19 (P3-76), task 596. CodeKpis::fold(int $day_start): void */
+    /** @var callable|null. CodeKpis::fold(int $day_start): void */
     private $fold_codes;
 
-    /** @var callable|null 2026-10-23 19:56 +03: Task M1.2, task 596. (int $before, int $limit): int, RateLimiter::prune */
+    /** @var callable|null. (int $before, int $limit): int, RateLimiter::prune */
     private $prune_buckets;
 
-    /** @var callable|null 2026-10-23 19:56 +03: Task M1.2, task 596. (int $before, int $limit): int, SMS code rows */
+    /** @var callable|null. (int $before, int $limit): int, SMS code rows */
     private $prune_codes;
 
     /**
-     * @var callable|null 2026-10-24 17:16 +03: Task M1.6, task 596. (int $batch, float $budget_s): array{done: bool,
+     * @var callable|null. (int $batch, float $budget_s): array{done: bool,
      *                    indexed: int}, PhoneIndexBackfill::run
      */
     private $index_phones;
 
-    /** @var callable|null 2026-11-06 22:09 +03: Task M2.11, task 596. (): bool, FailSpike::check() */
+    /** @var callable|null. (): bool, FailSpike::check() */
     private $fail_spike_check;
 
-    /** @var callable|null 2026-11-06 22:09 +03: Task M2.11, task 596. (): bool, FailSpike::dispatchPending() */
+    /** @var callable|null. (): bool, FailSpike::dispatchPending() */
     private $fail_spike_sms;
 
     /**
      * @param callable      $drain       (int $limit, float $time_budget_s, bool $cron): array,
      *                                    SmsService::drainDue(); the runner always passes $cron = true
-     *                                    (2026-10-21 01:54 +03, fix round 1 item 7, task 596; said 02:30 until
-     *                                    2026-10-21 08:35 +03, cleanup item 8)
+     *                                    said 02:30 until
      * @param callable      $lock_factory (string $name, int $ttl): object with acquire(bool): bool and release()
      * @param callable|null $held         (): array{messages: int, credits: float}, the test messages that hold credits
      * @param callable|null $clock        Returns the current Unix time (tests); null = time()
@@ -209,8 +202,8 @@ class CronRunner
      * @param callable|null $prune_outbox (int $before, int $limit): int, deletes one chunk of final outbox rows
      * @param callable|null $prune_keys   (int $before, int $limit): int, deletes one chunk of expired windowed dispatch
      * keys
-     *                                    created before $before (2026-10-21 04:22 +03, ruling R32, task 596;
-     *                                    2026-10-23 03:41 +03: was status keys only, Task A12 item 4)
+     *                                    created before $before;
+     *                                    was status keys only)
      */
     public function __construct(
         ConfigInterface $config,
@@ -227,13 +220,13 @@ class CronRunner
         ?callable $microclock = null,
         ?callable $prune_outbox = null,
         ?callable $prune_keys = null,
-        ?callable $low_balance_sms = null, // 2026-10-23 00:13 +03: Task A9 (R8, R22), task 596
-        ?callable $prune_buckets = null, // 2026-10-23 19:56 +03: Task M1.2, task 596
-        ?callable $prune_codes = null, // 2026-10-23 19:56 +03: Task M1.2, task 596
-        ?callable $index_phones = null, // 2026-10-24 17:16 +03: Task M1.6 (R8), task 596
-        ?callable $fail_spike_check = null, // 2026-11-06 22:09 +03: Task M2.11 (P3-57), task 596
-        ?callable $fail_spike_sms = null, // 2026-11-06 22:09 +03: Task M2.11 (P3-57), task 596
-        ?callable $fold_codes = null // 2026-11-16 23:47 +03: Task M3.19 (P3-76), task 596. (int $day_start): void
+        ?callable $low_balance_sms = null,
+        ?callable $prune_buckets = null,
+        ?callable $prune_codes = null,
+        ?callable $index_phones = null,
+        ?callable $fail_spike_check = null,
+        ?callable $fail_spike_sms = null,
+        ?callable $fold_codes = null // (int $day_start): void
     ) {
         $this->fold_codes = $fold_codes;
         $this->fail_spike_check = $fail_spike_check;
@@ -347,7 +340,7 @@ class CronRunner
     private function drainOutbox(float $run_started): array
     {
         $out = ['ok' => true, 'suspension' => null, 'drain' => []];
-        // 2026-10-23 00:13 +03: Task A9 (R22), task 596. The low-balance SMS of a crossing recorded since the last
+        // The low-balance SMS of a crossing recorded since the last
         // run is dispatched here, every run, before the drain so its row goes out in the same run. It consumes the
         // crossing first (at most once), so a refused or deferred send is never dispatched again.
         if ($this->low_balance_sms !== null) {
@@ -357,7 +350,7 @@ class CronRunner
                 $this->noteThrowable('cron.low_balance_sms_failed', $e);
             }
         }
-        // 2026-11-06 22:09 +03: Task M2.11 (P3-57), task 596. The send-failure spike SMS of an alert raised by the
+        // The send-failure spike SMS of an alert raised by the
         // health job, next to the low-balance one: consumed first, so a refused or failed send is never repeated.
         if ($this->fail_spike_sms !== null) {
             try {
@@ -370,9 +363,8 @@ class CronRunner
             $out['suspension'] = $this->sync->retrySuspension(false, 'cli');
         }
         $left = max(0.0, self::BUDGET_SECONDS - ($this->micro() - $run_started));
-        // 2026-10-21 01:54 +03: true = the cron's drain: no web request budget and cli timeouts, also when the run
-        // came in over the URL mode, Task 1.7 fix round 1 item 7, task 596 (said 02:30 until 2026-10-21 08:35 +03,
-        // cleanup item 8).
+        // true = the cron's drain: no web request budget and cli timeouts, also when the run
+        // came in over the URL mode (said 02:30 until
         $out['drain'] = $this->summarize(call_user_func($this->drain, self::DRAIN_ROWS, $left, true));
         $handled = $out['drain']['claimed'] + $out['drain']['reaped'];
         $this->note($handled > 0 ? 'info' : 'debug', 'cron.drain_outbox', $handled > 0 ? 'drained' : 'nothing due', [
@@ -455,9 +447,9 @@ class CronRunner
      * for the next run (the job is not stamped done until every table is finished), so the first prune of a very
      * large table cannot outlive the 600 s lock. A table that fails is reported and the others still run; the whole
      * job is then retried in an hour.
-     * 2026-10-21 02:17 +03: rewritten for chunks, the 120 s budget and the outbox (ruling R28), Task 1.7 fix
-     * round 1 item 5 (commit 8c23f16), task 596.
-     * 2026-10-21 10:14 +03: the stamp said 02:30, later than its commit at 02:17; Task 1.16 pre-step, task 596.
+     * rewritten for chunks, the 120 s budget and the outbox fix
+     * round 1 item 5 (commit 8c23f16).
+     * the stamp said 02:30, later than its commit at 02:17.
      *
      * @return array<string,mixed>
      */
@@ -513,8 +505,8 @@ class CronRunner
                 }
             }
         }
-        // 2026-10-21 04:22 +03: expired status dispatch keys, ruling R32 (Task 1.9 fix round 1 item 6), task 596.
-        // 2026-10-23 03:41 +03: every windowed prefix (status:, resend:, updated:, recover:, low_stock:), Task A12 item
+        // expired status dispatch keys.
+        // every windowed prefix (status:, resend:, updated:, recover:, low_stock:) item
         // 4.
         if (!$partial && $this->prune_keys !== null) {
             if ($this->micro() >= $deadline) {
@@ -531,9 +523,9 @@ class CronRunner
                 }
             }
         }
-        // 2026-10-23 19:56 +03: Task M1.2 (P3-18, P3-26), task 596. SMS code rows older than a day and idle,
+        // SMS code rows older than a day and idle,
         // unlocked rate-limit buckets older than two days, in the same 5,000-row chunks and 120 s budget.
-        // 2026-11-16 23:47 +03: Task M3.19 (P3-76), task 596. The finished UTC days (yesterday and the day before, so
+        // The finished UTC days (yesterday and the day before, so
         // one missed run loses nothing) go into kwtsms_code_days BEFORE the code rows are pruned. fold() never lowers a
         // stored count, so a day folded twice is safe. A failed fold is logged and does not stop the prune.
         if ($this->fold_codes !== null) {
@@ -593,8 +585,8 @@ class CronRunner
     /**
      * Calls $delete (one chunk of rows per call, returns how many it deleted) until a chunk comes back short, or
      * the deadline passes. A delete that cannot be done in chunks (a store without pruneChunk()) is called once.
-     * 2026-10-21 02:17 +03: added (commit 8c23f16), Task 1.7 fix round 1 item 5, task 596.
-     * 2026-10-21 10:14 +03: the stamp said 02:30, later than its commit at 02:17; Task 1.16 pre-step, task 596.
+     * added (commit 8c23f16).
+     * the stamp said 02:30, later than its commit at 02:17.
      *
      * @param callable(int):int $delete
      * @param bool              $chunked True when $delete deletes at most the given number of rows
@@ -617,7 +609,7 @@ class CronRunner
     }
 
     /**
-     * 2026-10-24 17:16 +03: Task M1.6 (P3-31), task 596. The phone index backfill: one or more batches while a feature
+     * The phone index backfill: one or more batches while a feature
      * that needs the index is ON (kill-switch keys phone_unique, register_code, phone_change_code, all N = nothing
      * happens). Schedule: every cron run until the backfill is done. Sends nothing.
      *
@@ -647,7 +639,7 @@ class CronRunner
      */
     private function health(): array
     {
-        // 2026-11-06 22:09 +03: Task M2.11 (P3-41, P3-57), task 596. The send-failure spike is checked on EVERY run of
+        // The send-failure spike is checked on EVERY run of
         // this job (not once a day): it looks at the last 15 minutes. FailSpike raises at most once per clock hour, is
         // OFF by default and never throws; the result is added to the report below.
         $spike = false;
@@ -684,7 +676,7 @@ class CronRunner
         $selected = $this->config->senderId();
         if ($selected !== '' && $this->config->credentialsState() === ConfigInterface::CREDENTIALS_OK) {
             $senders = $this->state->senderIds();
-            // 2026-10-22 14:53 +03: per-sender ban map (storefront senders can be banned too), task A2, task 596.
+            // per-sender ban map (storefront senders can be banned too).
             if ($this->state->isSenderBanned($selected)) {
                 if ($this->raise('sender_banned', ['[sender]' => $selected], true, $selected)) {
                     $raised[] = 'sender_banned';

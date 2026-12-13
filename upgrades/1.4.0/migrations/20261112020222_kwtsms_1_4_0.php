@@ -2,12 +2,10 @@
 
 /*
  * FILE:      upgrades/1.4.0/migrations/20261112020222_kwtsms_1_4_0.php
- * CREATED:   2026-11-12 02:02 +03
- * TASK:      596 M3.0
  * AUTHOR:    kwtSMS
  * WHAT:      Phinx migration that takes a 1.3.0 install of the kwtSMS add-on to 1.4.0: creates kwtsms_event_conditions
  *            and kwtsms_vendor_senders. DDL only.
- * WHY:       Milestone 3 (PLAN-1.4.0 "Data model", P3-80). The Upgrade Center runs migrations BEFORE it copies the
+ * WHY:       Milestone 3. The Upgrade Center runs migrations BEFORE it copies the
  *            package files, so this file must not need any 1.4.0 add-on code: the settings, the language variables and
  *            the version are set by scripts/post.php (PostUpgrade140::run()), which runs after the copy. The migration
  *            creates no row (no condition row, no vendor sender row), turns no feature on and sends nothing. The DDL

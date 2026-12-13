@@ -1,7 +1,5 @@
 {*
 FILE:      design/backend/templates/addons/kwtsms/views/kwtsms/logs.tpl
-CREATED:   2026-10-21 05:57 +03
-TASK:      596
 AUTHOR:    kwtSMS
 WHAT:      The kwtSMS Logs page: tabs Messages, Attempts and Debug, the filter form of the tab, the rows (store time and
            kwtSMS time, TEST badge, canonical outcome labels with their tooltip), paging, CSV export of Messages, and
@@ -13,7 +11,7 @@ USAGE:     Rendered by kwtsms.logs (controllers/backend/kwtsms.php) with $kwtsms
            $kwtsms_nav = Admin\Navigation::sections().
 DEPENDS:   components/navigation.tpl, components/log_outcome.tpl, logs.less, logs.js, kwtsms.logs.* language variables.
 *}
-{* 2026-10-23 13:16 +03: final review A, Important 2, task 596. Every value in a __() placeholder array now passes |fn_html_escape (values that never had a modifier too); tests/Unit/TemplateEscapeTest enforces it. *}
+{* Every value in a __() placeholder array now passes |fn_html_escape (values that never had a modifier too); tests/Unit/TemplateEscapeTest enforces it. *}
 {$l = $kwtsms_logs}
 {$date_time = "`$settings.Appearance.date_format`, `$settings.Appearance.time_format`"}
 {capture name="mainbox"}
@@ -46,7 +44,7 @@ DEPENDS:   components/navigation.tpl, components/log_outcome.tpl, logs.less, log
                 <p>{__("kwtsms.logs.clear.nothing", ["[log]" => $c.log|fn_html_escape])}</p>
                 <a class="btn" href="{$l.list_url|fn_url}">{__("kwtsms.logs.clear.back")}</a>
             {else}
-                {* 2026-10-21 17:28 +03: plural forms, the number first (final review M5), task 596 *}
+                {* plural forms, the number first *}
                 <h4 id="kwtsms_clear_confirm_title">{__("kwtsms.logs.clear.confirm_title", [0 => $c.count|fn_html_escape, "[count]" => $c.count|number_format|fn_html_escape])}</h4>
                 <p>
                     {if $c.scope == "all"}{__("kwtsms.logs.clear.confirm_all", ["[log]" => $c.log|fn_html_escape])}
@@ -55,7 +53,7 @@ DEPENDS:   components/navigation.tpl, components/log_outcome.tpl, logs.less, log
                     {__("kwtsms.logs.clear.cannot_undo")}
                 </p>
                 {if $l.tab == "debug"}<p class="muted">{__("kwtsms.logs.clear.audit_kept")}</p>{/if}
-                {* 2026-10-21 17:25 +03: the sending limits count the attempt rows, so clearing them resets the limits (final review M4), task 596 *}
+                {* the sending limits count the attempt rows, so clearing them resets the limits *}
                 {if $l.tab == "attempts" && $c.scope != "older"}<p class="muted" id="kwtsms_clear_caps">{__("kwtsms.logs.clear.caps_reset")}</p>{/if}
                 <div class="kwtsms-actions">
                     <form action="{""|fn_url}" method="post" name="kwtsms_clear_form" class="kwtsms-inline-form">
@@ -70,7 +68,7 @@ DEPENDS:   components/navigation.tpl, components/log_outcome.tpl, logs.less, log
         </section>
     {/if}
 
-    {* 2026-11-16 23:30 +03: Task M3.11 (B11, P3-72), task 596. Bulk resend, step 2: the count and the credits first, then the confirmation (the ids are kept in the session, the form carries only the token). *}
+    {* Bulk resend, step 2: the count and the credits first, then the confirmation (the ids are kept in the session, the form carries only the token). *}
     {if $l.bulk && $l.can.gateway}
         {$b = $l.bulk}
         {include file="addons/kwtsms/views/kwtsms/components/bulk_resend_confirm.tpl" bulk=$b list_url=$l.list_url}
@@ -124,7 +122,7 @@ DEPENDS:   components/navigation.tpl, components/log_outcome.tpl, logs.less, log
                 </div>
                 <div class="kwtsms-field">
                     <label for="kwtsms_f_phone">{__("kwtsms.logs.f.phone")}</label>
-                    {* 2026-11-18 11:59 +03: placeholder example number is 50000000 (the old one was a real person's number), task 596 *}
+                    {* placeholder example number is 50000000 (the old one was a real person's number) *}
                     <input type="text" id="kwtsms_f_phone" name="phone" value="{$f.phone|default:""}" dir="ltr" inputmode="tel" autocomplete="off" placeholder="50000000">
                 </div>
                 <div class="kwtsms-field">
@@ -214,7 +212,7 @@ DEPENDS:   components/navigation.tpl, components/log_outcome.tpl, logs.less, log
 
     {* ---- summary and export ------------------------------------------------------------------------------------- *}
     <div class="kwtsms-logs-bar">
-        {* 2026-10-21 17:28 +03: plural forms, the number first (final review M5), task 596 *}
+        {* plural forms, the number first *}
         <p class="kwtsms-logs-bar__count" id="kwtsms_logs_count">{__("kwtsms.logs.count", [0 => $l.search.total_items|fn_html_escape, "[count]" => $l.search.total_items|number_format|fn_html_escape])}</p>
         {if $l.tab == "messages" && $l.can.gateway}
             <a class="btn" id="kwtsms_logs_export" href="{$l.export_url|fn_url}" download>{__("kwtsms.logs.export")}</a>
@@ -285,11 +283,11 @@ DEPENDS:   components/navigation.tpl, components/log_outcome.tpl, logs.less, log
                                 <td class="kwtsms-logs-event" data-label="{__("kwtsms.logs.col.event")}">{if $r.event_label}{$r.event_label}{else}<bdi dir="ltr">{$r.event_id}</bdi>{/if}</td>
                                 {if $l.tab == "messages"}
                                     <td class="kwtsms-table__num" data-label="{__("kwtsms.logs.col.credits")}"><bdi dir="ltr">{$r.points_charged}</bdi></td>
-                                    {* 2026-10-21 14:00 +03: title = the full message id for the clipped cell (cleanup 2 item 7), task 596 *}
+                                    {* title = the full message id for the clipped cell *}
                                     <td data-label="{__("kwtsms.logs.col.msg_id")}">{if $r.api_msg_id}<bdi dir="ltr" class="kwtsms-code-tag kwtsms-logs-msgid" title="{$r.api_msg_id}">{$r.api_msg_id}</bdi>{/if}{if $r.api_code} <bdi dir="ltr" class="kwtsms-code-tag">{$r.api_code}</bdi>{/if}</td>
                                 {else}
-                                    {* 2026-10-21 12:56 +03: the plain-language text of a reason that has one (review M2), task 596 *}
-                                    {* 2026-10-21 14:11 +03: the text, then the code in brackets (cleanup 2 item 5), task 596 *}
+                                    {* the plain-language text of a reason that has one *}
+                                    {* the text, then the code in brackets *}
                                     <td class="kwtsms-logs-text" data-label="{__("kwtsms.logs.col.reason")}"><bdi>{include file="addons/kwtsms/views/kwtsms/components/log_reason.tpl" row=$r}</bdi></td>
                                     <td class="kwtsms-table__num" data-label="{__("kwtsms.logs.col.order")}">{if $r.order_id}<bdi dir="ltr">{$r.order_id}</bdi>{/if}</td>
                                 {/if}

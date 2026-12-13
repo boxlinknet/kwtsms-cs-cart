@@ -2,14 +2,12 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Admin/TemplatesPage.php
- * CREATED:   2026-10-21 03:16 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The Templates page of the kwtsms admin controller: the matrix (one row per order status and receiver, with
  *            the core SMS switch of the row), the language tabs, the text and badge of each row, and every POST
  *            action of the page: update_template (save), reset_template, load_template_defaults, toggle_event,
- *            preview_template, test_template (2026-10-21 05:16 +03: "Send a test of this template"),
- *            update_brand_names (2026-10-21 05:16 +03: the SMS brand-name editor above the matrix; Task 1.12 fix
+ *            preview_template, test_template,
+ *            update_brand_names the SMS brand-name editor above the matrix fix
  *            round 1 items 2 and 3, rulings R30 and R33).
  * WHY:       PRD 6.4, 7 and 10. The controller stays a thin gate and router; the rules live here:
  *            - a row's switch is the core notification switch (table notification_settings, transport kwtsms), written
@@ -21,7 +19,7 @@
  *              placeholders, entity fragments next to a placeholder and promotional wording
  *              (Templates\TemplateChecks);
  *            - the badge says "Using English text" only when the text really is the default-language text: resolve()
- *              puts a same-language generic text before a default-language exact one (Task 1.8);
+ *              puts a same-language generic text before a default-language exact one;
  *            - the preview and the length use MessageCleaner::clean(TemplateRenderer::render(...)), the form that is
  *              billed; it makes no API call and writes nothing; an order number needs core's view_orders;
  *            - every value placed into a notification is escaped with fn_html_escape().
@@ -39,20 +37,12 @@
  *            Sms\MessageCleaner, Log\DebugLog, Settings\ConfigInterface; CS-Cart __(), fn_set_notification(),
  *            fn_html_escape(), fn_set_notification_settings(), fn_get_order_info(), Tygh\Languages\Languages,
  *            Tygh\Providers\EventDispatcherProvider (all through protected methods a test can replace).
- * CHANGED:   2026-10-21 08:37 +03: lines over 120 columns wrapped so phpcs is clean, no change of behaviour (cleanup
- *            batch, task 596).
- *            2026-10-22 16:13 +03: Task A3, task 596. A storefront selector: viewData() takes a storefront id (0 = All
- *            storefronts, the
- *            1.0.0 page), save/reset/preview/testTemplate read kwtsms_tpl[storefront_id] (an id that is not a
- *            storefront
- *            of the store is refused, reason unknown_storefront), a reset of a storefront text deletes only that
- *            storefront's description, and storefrontSwitch() writes the per-storefront OFF override (P2-1).
  */
 
 namespace Tygh\Addons\Kwtsms\Admin;
 
 use Tygh\Addons\Kwtsms\Log\DebugLog;
-use Tygh\Addons\Kwtsms\Notifications\EventConditions; // 2026-11-16 13:46 +03: task 596 M3.7
+use Tygh\Addons\Kwtsms\Notifications\EventConditions;
 use Tygh\Addons\Kwtsms\Notifications\OrderSmsData;
 use Tygh\Addons\Kwtsms\Settings\ConfigInterface;
 use Tygh\Addons\Kwtsms\Sms\MessageCleaner;
@@ -76,11 +66,11 @@ class TemplatesPage
     public const BADGE_DEFAULT_LANG = 'default_lang';
     public const BADGE_NONE = 'none';
     /**
-     * The Multi-Vendor checkout row answered by the single "Order placed" text (2026-10-21 05:03 +03, Task 1.12 fix
+     * The Multi-Vendor checkout row answered by the single "Order placed" text fix
      * round 1 item 10).
      */
     public const BADGE_PLACED = 'placed';
-    /** 2026-10-22 16:13 +03: Task A3, task 596. A storefront row that has no text of its own and is sent the All storefronts text. */
+    /** A storefront row that has no text of its own and is sent the All storefronts text. */
     public const BADGE_ALL_STOREFRONTS = 'all_storefronts';
 
     /** Longest snippet of a text in the matrix, in characters. */
@@ -98,22 +88,21 @@ class TemplatesPage
     /** @var ConfigInterface */
     private $config;
 
-    /** @var SettingsPage|null The Settings page, for the send half of a test SMS (2026-10-21 05:16 +03, item 2) */
+    /** @var SettingsPage|null The Settings page, for the send half of a test SMS */
     private $settings;
 
-    /** @var StorefrontRules|null 2026-10-22 16:13 +03: the per-storefront OFF overrides, Task A3, task 596 */
+    /** @var StorefrontRules|null the per-storefront OFF overrides */
     private $rules;
 
     /**
      * @var array<string,string> The store brand by language, read once per request
-     *                           (2026-10-21 08:28 +03, cleanup item 3, task 596)
      */
     private $brand_cache = [];
 
-    /** @var callable|null 2026-10-23 05:57 +03: Cleanup CA1-6 (A6 N2), task 596. (string $scenario): bool, true = the antibot scenario is on */
+    /** @var callable|null Cleanup CA1-6. (string $scenario): bool, true = the antibot scenario is on */
     private $antibot_gate;
 
-    /** @var EventConditions|null 2026-11-16 13:46 +03: Task M3.7 (B7, P3-68), task 596. The per-row SMS conditions */
+    /** @var EventConditions|null. The per-row SMS conditions */
     private $conditions;
 
     public function __construct(
@@ -124,7 +113,7 @@ class TemplatesPage
         ?SettingsPage $settings = null,
         ?StorefrontRules $rules = null,
         ?callable $antibot_gate = null,
-        // 2026-11-16 13:46 +03: Task M3.7 (B7, P3-68), task 596. Appended last; null = no Conditions dialog.
+        // Appended last; null = no Conditions dialog.
         ?EventConditions $conditions = null
     ) {
         $this->conditions = $conditions;
@@ -149,9 +138,8 @@ class TemplatesPage
             $app['kwtsms.config'],
             SettingsPage::fromContainer($app),
             $app['kwtsms.storefront_rules'],
-            // 2026-10-23 05:57 +03: Cleanup CA1-6 (A6 N2), task 596. The same antibot gate the order notifier uses.
+            // The same antibot gate the order notifier uses.
             $app['kwtsms.antibot_gate'],
-            // 2026-11-16 13:46 +03: Task M3.7 (B7, P3-68), task 596.
             $app['kwtsms.event_conditions']
         );
     }
@@ -167,7 +155,7 @@ class TemplatesPage
      * @param bool                      $can_toggle Whether the administrator may change the core switches
      * @param bool                      $can_test   Whether the administrator holds manage_kwtsms_gateway (test send)
      * @param array<string,mixed>|null  $test_result The panel of the test just sent (shown once, in its row's editor)
-     * @param int                       $storefront_id 2026-10-22 16:13 +03: Task A3, task 596. The storefront whose
+     * @param int                       $storefront_id. The storefront whose
      * texts and switches
      *                                  are shown; 0 (or an id that is not a storefront of a store with two or more) =
      *                                  All
@@ -190,7 +178,7 @@ class TemplatesPage
             'draft' => $draft !== null,
             'storefront_id' => $storefront_id,
         ]);
-        // 2026-10-22 16:13 +03: Task A3, task 596. The picker needs two or more storefronts; one storefront is the
+        // The picker needs two or more storefronts; one storefront is the
         // 1.0.0 page.
         $known = $this->storefronts();
         $show_storefronts = count($known) >= 2;
@@ -216,9 +204,9 @@ class TemplatesPage
         $rows = [];
         $editor = null;
         $sources = $this->templates->rowsForUi(null, $sf);
-        // 2026-11-16 13:47 +03: Task M3.7 (B7, P3-68), task 596. The conditions of this scope, one query for the page.
+        // The conditions of this scope, one query for the page.
         $scope = $this->conditions === null ? [] : $this->conditions->scope(array_column($sources, 'event_id'), $sf);
-        // 2026-11-16 16:45 +03: M3.7 fix round 1, task 596 (I3): for a storefront, which rows All storefronts holds
+        // M3.7: for a storefront, which rows All storefronts holds
         // (one more query).
         $scope0 = $this->conditions === null || $sf <= 0
             ? []
@@ -241,7 +229,7 @@ class TemplatesPage
             $rows[] = $row;
         }
 
-        // 2026-10-21 05:03 +03: entry, exit and the info row (Task 1.12 fix round 1 item 9, task 596). Names only,
+        // entry, exit and the info row. Names only,
         // never a body.
         $this->note('info', 'view', 'Templates page opened', [
             'lang' => $lang,
@@ -260,19 +248,17 @@ class TemplatesPage
             'default_lang_name' => isset($languages[$default_lang]) ? $languages[$default_lang]['name'] : $default_lang,
             'rows' => $rows,
             'editor' => $editor,
-            // 2026-10-22 16:13 +03: Task A3, task 596.
             'storefront_id' => $sf,
             'storefront_name' => $sf > 0 ? $known[$sf] : '',
             'show_storefronts' => $show_storefronts,
             'storefronts' => $picker,
-            // 2026-11-16 13:47 +03: Task M3.7 (B7, P3-68), task 596. Active methods for the Conditions dialogs.
+            // Active methods for the Conditions dialogs.
             'conditions_options' => $this->conditions === null ? null : $this->conditionOptions(),
             'can_toggle' => $can_toggle,
             'sms_enabled' => $this->config->enabled(),
             'test_mode' => $this->config->testMode(),
             'has_shipped' => $this->hasShippedTexts($lang),
-            // 2026-10-21 05:16 +03: the brand-name editor and the test send (Task 1.12 fix round 1 items 2 and 3,
-            // task 596).
+            // the brand-name editor and the test send (
             'brand' => $this->brandBlock($lang),
             'can_test' => $can_test && $this->settings !== null,
             'test_result' => is_array($test_result)
@@ -288,7 +274,7 @@ class TemplatesPage
                 'promo_en' => TemplateChecks::PROMO_WORDS_EN,
                 'promo_ar' => TemplateChecks::PROMO_WORDS_AR,
                 'tlds' => MessageCleaner::URL_TLDS,
-                // 2026-10-24 12:36 +03: Task M1.4 (P3-9), task 596. The code events and their placeholder sets, for the
+                // The code events and their placeholder sets, for the
                 // live code rules of the editor script.
                 'code_events' => Defaults::CODE_EVENTS,
                 'code_placeholders' => Defaults::CODE_PLACEHOLDERS,
@@ -300,7 +286,7 @@ class TemplatesPage
 
     /**
      * The language key of the CAPTCHA note for an antibot scenario ('' for none).
-     * 2026-11-18 10:37 +03: added, Task fixE, task 596. The note named registration on every row; call requests and
+     * The note named registration on every row; call requests and
      * comments are gated by their own scenarios.
      */
     private function captchaNoteKey(string $scenario): string
@@ -320,7 +306,6 @@ class TemplatesPage
     /**
      * The antibot scenario to name in the row's notice: $scenario while it is off, '' when it is on or the row has
      * none.
-     * 2026-10-23 05:57 +03: added, Cleanup CA1-6 (A6 N2), task 596.
      */
     private function captchaNotice(string $scenario): string
     {
@@ -339,7 +324,7 @@ class TemplatesPage
      *
      * @param array<string,mixed>                 $source   A row of TemplateRepository::rowsForUi()
      * @param array<string,array<string,bool>>    $switches event => receiver => on
-     * @param int                                 $sf       2026-10-22 16:13 +03: Task A3, task 596. The storefront
+     * @param int                                 $sf. The storefront
      * shown (0 = All)
      *
      * @return array<string,mixed>
@@ -360,7 +345,7 @@ class TemplatesPage
             (string) ($source['bodies'][$lang]['is_edited'] ?? 'N'),
             $resolved === null ? null : (string) $resolved['fallback']
         );
-        // 2026-10-22 16:13 +03: Task A3, task 596. A storefront row sent the All storefronts text of this language.
+        // A storefront row sent the All storefronts text of this language.
         if (
             $sf > 0 && !$has_own && $resolved !== null && (int) $resolved['storefront_id'] === 0
             && (string) $resolved['fallback'] !== TemplateRepository::FALLBACK_DEFAULT_LANG
@@ -371,19 +356,19 @@ class TemplatesPage
 
         $status = (string) $source['status'];
         $status_name = $status === '' ? '' : $this->statusNameIn($status, $lang, (string) $source['status_name']);
-        // 2026-10-21 08:28 +03: the reference values carry the store's real brand (cleanup item 3, task 596).
+        // the reference values carry the store's real brand.
         $sent = MessageCleaner::clean(TemplateRenderer::render($effective, $this->reference($lang, $status_name, $sf)));
 
         $switch = null;
         $sf_switch = null;
         $note = '';
-        $code_switch = null; // 2026-10-24 12:34 +03: Task M1.4, task 596. Only a code row has one.
-        // 2026-10-22 17:13 +03: Task A4, task 596. A declared event has a switch of its own (V rows too, OFF until
+        $code_switch = null; // Only a code row has one.
+        // A declared event has a switch of its own (V rows too, OFF until
         // stored).
         if ($kind === 'placed' || $kind === 'status' || $kind === 'declared') {
             if (isset($switches[$event_id][$receiver])) {
                 $switch = ['on' => $switches[$event_id][$receiver]];
-                // 2026-10-22 16:13 +03: Task A3, task 596. The storefront's own override under the master state shown
+                // The storefront's own override under the master state shown
                 // above.
                 if ($sf > 0) {
                     $sf_switch = [
@@ -394,18 +379,18 @@ class TemplatesPage
         } elseif ($kind === 'placed_multi') {
             $note = 'follows_placed';
         } elseif ($kind === 'code') {
-            // 2026-10-24 12:34 +03: Task M1.4 (SafatMall G2, H2), task 596. No switch: CodeSender sends these texts and
+            // No switch: CodeSender sends these texts and
             // the code features in Settings decide. The row shows that state, read-only, with a link to it.
             $note = 'code';
             $code_switch = $this->codeSwitch($event_id);
         } else {
-            // 2026-11-17 07:28 +03: Task M3.13 (parked from M3.6 review M1), task 596. The vendor row of a status
+            // The vendor row of a status
             // family
             // has no per-status rows: its own note.
             $note = $receiver === 'V' ? 'generic_vendor' : 'generic';
         }
 
-        // 2026-11-18 10:37 +03: Task fixE, task 596. Computed once: the scenario (while off) and its note key.
+        // Computed once: the scenario (while off) and its note key.
         $public_form = $kind === 'declared' ? $this->captchaNotice((string) ($source['public_form'] ?? '')) : '';
 
         return [
@@ -418,22 +403,21 @@ class TemplatesPage
             'status_name' => (string) $source['status_name'],
             'switch' => $switch,
             'sf_switch' => $sf_switch,
-            // 2026-10-22 17:13 +03: Task A4, task 596. The heading of a declared event's rows: its group langvar,
+            // The heading of a declared event's rows: its group langvar,
             // else "Other events".
-            // 2026-11-13 21:20 +03: M3.1 fix round 1 (review Minor 1), task 596.
             // A generic row that names a group (the return status family) sits in it.
             'group_key' => $kind === 'declared' || $kind === 'generic' ? (string) ($source['group'] ?? '') : '',
             'group_label' => $kind === 'declared' || ($kind === 'generic' && (string) ($source['group'] ?? '') !== '')
                 ? $this->groupLabel((string) ($source['group'] ?? '')) : '',
-            // 2026-10-22 20:28 +03: Task A6 fix round 1 (P2-R12), task 596. A public-form row shows the CAPTCHA notice.
-            // 2026-10-23 05:57 +03: Cleanup CA1-6 (A6 N2), task 596. Only while that scenario is off (the notice says
+            // A public-form row shows the CAPTCHA notice.
+            // Only while that scenario is off (the notice says
             // to
             // turn it on); a scenario that is on shows nothing. No gate, or a gate that throws: the notice shows.
             'public_form' => $public_form,
-            // 2026-11-18 10:37 +03: Task fixE, task 596. The language key of the CAPTCHA note, naming the row's form.
+            // The language key of the CAPTCHA note, naming the row's form.
             'public_form_note' => $this->captchaNoteKey($public_form),
             'switch_note' => $note,
-            // 2026-10-24 12:34 +03: Task M1.4, task 596. Code rows: ['on' => bool, 'link' => settings URL]; else null.
+            // Code rows: ['on' => bool, 'link' => settings URL]; else null.
             'code_switch' => $code_switch,
             'badge' => $badge,
             'has_text' => $effective !== '',
@@ -446,7 +430,7 @@ class TemplatesPage
     }
 
     /**
-     * 2026-10-24 12:34 +03: Task M1.4 (SafatMall G2, H2), task 596. The state shown for a code row: the code text
+     * The state shown for a code row: the code text
      * is sent while any feature that sends it is ON in Settings (read from Config): otp.code by "register_code" or
      * "phone_change_code", security.phone_changed by "phone_change_notice". Not a switch: the link leads to the
      * Settings section where the features are.
@@ -457,14 +441,14 @@ class TemplatesPage
     {
         $on = $event_id === Defaults::EVENT_PHONE_CHANGED
             ? $this->config->phoneChangeNotice()
-            // 2026-11-04 18:20 +03: Task M2.0 (P3-59), task 596. codeFeaturesOn(): otp.code serves every 1.3.0 feature.
+            // codeFeaturesOn(): otp.code serves every 1.3.0 feature.
             : $this->config->codeFeaturesOn();
 
         return ['on' => $on, 'link' => 'kwtsms.settings&section=codes'];
     }
 
     /**
-     * 2026-10-22 17:13 +03: Task A4, task 596. The heading text of a declared group: the language variable when it
+     * The heading text of a declared group: the language variable when it
      * exists, else
      * the shared "Other events" heading (never a raw key on the page).
      */
@@ -483,7 +467,7 @@ class TemplatesPage
     /**
      * The badge of a row in a language. A same-language fallback to the family event is the generic status text for a
      * status row, but for the Multi-Vendor checkout row the family is the single "Order placed" row, a different
-     * row, so it gets its own badge (2026-10-21 05:03 +03, Task 1.12 fix round 1 item 10, task 596).
+     * row, so it gets its own badge.
      *
      * @param string      $kind     placed | placed_multi | generic | status
      * @param string|null $fallback resolve()'s fallback (exact | family | default_lang), null = no text at all
@@ -513,7 +497,7 @@ class TemplatesPage
      * @param array<string,mixed>      $row
      * @param array<string,mixed>      $language name, direction
      * @param array<string,mixed>|null $draft
-     * @param int                      $sf 2026-10-22 16:13 +03: Task A3, task 596. The storefront shown (0 = All)
+     * @param int                      $sf. The storefront shown (0 = All)
      *
      * @return array<string,mixed>
      */
@@ -560,13 +544,12 @@ class TemplatesPage
             'body' => $body,
             'unknown' => $unknown,
             'reason' => $reason,
-            // 2026-10-21 04:00 +03: JSON, so a name that holds a comma can still be confirmed. Task 1.12, task 596.
+            // JSON, so a name that holds a comma can still be confirmed.
             'confirm' => (string) json_encode($unknown),
             'advice' => $this->advice($stored, (string) $row['receiver'], (string) $row['event_id']),
-            // 2026-10-21 08:28 +03: the editor sample shows the store's real brand, cleanup item 3, task 596.
+            // the editor sample shows the store's real brand.
             'reference' => $this->reference($lang, $status_name, $sf),
-            // 2026-10-21 05:03 +03: the row's own status name is part of the worst case (a custom status), item 4,
-            // task 596.
+            // the row's own status name is part of the worst case (a custom status), item 4,
             'worst' => $this->worstValues($lang, $status_name),
             'allowed' => Defaults::allowedPlaceholders((string) $row['event_id'], (string) $row['receiver']),
         ];
@@ -581,7 +564,7 @@ class TemplatesPage
     private function advice(string $stored, string $receiver, string $event_id): array
     {
         $out = [];
-        // 2026-10-24 12:34 +03: Task M1.4, task 596. The event id selects the code rules (errors, not warnings).
+        // The event id selects the code rules (errors, not warnings).
         $found = TemplateChecks::analyze($stored, $receiver, $event_id);
         if (isset($found[TemplateChecks::STORE_NAME_MISSING])) {
             $out[TemplateChecks::STORE_NAME_MISSING] = '';
@@ -631,7 +614,7 @@ class TemplatesPage
             'lang' => $input['lang'],
             'edit' => $input['key'],
             'draft' => null,
-            // 2026-10-22 16:13 +03: Task A3, task 596. The storefront the text belongs to (0 = All storefronts).
+            // The storefront the text belongs to (0 = All storefronts).
             'storefront_id' => max(0, $input['storefront_id']),
         ];
 
@@ -652,8 +635,7 @@ class TemplatesPage
             $result['reason'] = 'unknown_row';
             $result['edit'] = '';
             $this->say('E', 'kwtsms.templates.not_saved_unknown_row');
-            // 2026-10-21 05:04 +03: every refusal leaves an info row, names only (Task 1.12 fix round 1 item 9,
-            // task 596).
+            // every refusal leaves an info row, names only (
             $this->trace(
                 'info',
                 'save',
@@ -667,11 +649,11 @@ class TemplatesPage
         }
 
         $stored = TemplateRepository::storedForm($input['body']);
-        // 2026-10-24 12:34 +03: Task M1.4 (P3-9, P3-37), task 596. The event id selects the code rules.
+        // The event id selects the code rules.
         $warnings = TemplateChecks::analyze($stored, $input['receiver'], $input['event_id']);
         $label = $this->rowLabel($row);
 
-        // 2026-10-24 12:34 +03: Task M1.4 (P3-9, P3-37), task 596. A code text with a link, a foreign placeholder or
+        // A code text with a link, a foreign placeholder or
         // no {code} (code_template), or without {store_name} (code_store_name), is refused outright: no "Save anyway".
         $code_errors = [
             TemplateChecks::CODE_TEMPLATE => 'kwtsms.templates.error_code_template',
@@ -699,9 +681,9 @@ class TemplatesPage
             return $result;
         }
 
-        // 2026-10-21 05:04 +03: the two refusals the repository would make (too long, unknown placeholders not
+        // the two refusals the repository would make (too long, unknown placeholders not
         // confirmed) are decided HERE, before ensureTemplate(), so a refused save does not even create the row's
-        // empty template (Task 1.12 fix round 1 item 6, task 596). The repository still checks them (defence in
+        // empty template. The repository still checks them (defence in
         // depth).
         if (mb_strlen($input['body'], 'UTF-8') > TemplateRepository::MAX_BODY_CHARS) {
             $result['reason'] = 'too_long';
@@ -820,7 +802,7 @@ class TemplatesPage
 
         $params = ['[row]' => $this->rowLabel($row), '[language]' => $this->languageName($input['lang'])];
         if ($sf > 0) {
-            // 2026-10-22 16:13 +03: Task A3, task 596. A storefront text has no shipped text to go back to: deleting
+            // A storefront text has no shipped text to go back to: deleting
             // its description for this language lets the All storefronts text answer again. Only that description goes.
             $deleted = $row['template_id'] > 0
                 && $this->templates->deleteDescription((int) $row['template_id'], $input['lang']);
@@ -900,10 +882,9 @@ class TemplatesPage
 
     /**
      * "Send a test of this template": the typed text, in its stored form, rendered with the sample data and sent to the
-     * number typed through SettingsPage::sendTestText() (SmsService::sendTest(), ruling R30; the one 10-an-hour cap per
+     * number typed through SettingsPage::sendTestText() (SmsService::sendTest(); the one 10-an-hour cap per
      * administrator; the test flag follows the store's test mode). Nothing is written to the template tables. The
      * editor comes back open with the typed text; the panel of the result is shown once.
-     * 2026-10-21 05:16 +03: added, Task 1.12 fix round 1 item 2, task 596.
      *
      * @param array<string,mixed> $post event_id, receiver, lang, body, phone, intl (Y)
      *
@@ -927,7 +908,6 @@ class TemplatesPage
         $this->trace('debug', 'test.enter', 'testTemplate()', $input, $started, '');
 
         if (!$this->storefrontKnown($input['storefront_id'])) {
-            // 2026-10-22 16:13 +03: Task A3, task 596.
             $result['edit'] = '';
             $result['storefront_id'] = 0;
             $this->say('E', 'kwtsms.templates.not_saved_unknown_storefront');
@@ -941,7 +921,7 @@ class TemplatesPage
             $result['edit'] = '';
             $this->say('E', 'kwtsms.templates.not_saved_unknown_row');
             $this->trace('info', 'test', 'Test not sent: unknown row or language', $input, $started, 'unknown_row');
-            // 2026-10-21 08:28 +03: a debug exit row on every way out, cleanup item 4, task 596.
+            // a debug exit row on every way out.
             $this->trace('debug', 'test.exit', 'testTemplate()', $input, $started, 'unknown_row');
 
             return $result;
@@ -949,8 +929,8 @@ class TemplatesPage
         $result['draft'] = $this->draft($input, [], 'test');
 
         $status = (string) $row['status'];
-        // 2026-10-21 08:28 +03: the same values as the preview (the store's real brand), so the test SMS is the
-        // preview text, cleanup item 3, task 596.
+        // the same values as the preview (the store's real brand), so the test SMS is the
+        // preview text.
         $values = $this->reference(
             $input['lang'],
             $status === '' ? '' : $this->statusNameIn($status, $input['lang'], (string) $row['status_name']),
@@ -964,14 +944,13 @@ class TemplatesPage
                 $this->settings === null ? 'kwtsms.templates.test_unavailable' : 'kwtsms.templates.test_empty'
             );
             $this->trace('info', 'test', 'Test not sent: nothing to send', $input, $started, $why);
-            // 2026-10-21 08:28 +03: debug exit, cleanup item 4, task 596.
+            // debug exit.
             $this->trace('debug', 'test.exit', 'testTemplate()', $input, $started, $why);
 
             return $result;
         }
 
-        // 2026-10-23 08:28 +03: the storefront of the text goes along, so the test uses its Sender ID (cleanup CA2-2,
-        // A3 M1, task 596).
+        // the storefront of the text goes along, so the test uses its Sender ID (cleanup CA2-2,
         $panel = $this->settings->sendTestText(
             $phone,
             $intl,
@@ -980,14 +959,14 @@ class TemplatesPage
             $ip,
             $input['lang'],
             max(0, $input['storefront_id']),
-            // 2026-11-16 23:47 +03: Task M3.19 (P3-77), task 596. The same two safeguards as the Settings test SMS.
+            // The same two safeguards as the Settings test SMS.
             isset($post['phone_confirm']) && is_string($post['phone_confirm']) ? trim($post['phone_confirm']) : '',
             isset($post['consent']) && $post['consent'] === 'Y'
         );
         if ($panel === null) {
             // The Settings page has said why (no number, the cap, the count failed).
             $this->trace('info', 'test', 'Test not sent', $input, $started, 'not_sent');
-            // 2026-10-21 08:28 +03: debug exit, cleanup item 4, task 596.
+            // debug exit.
             $this->trace('debug', 'test.exit', 'testTemplate()', $input, $started, 'not_sent');
 
             return $result;
@@ -1001,7 +980,7 @@ class TemplatesPage
             'outcome' => (string) ($panel['outcome'] ?? ''),
             'status' => (string) ($panel['status'] ?? ''),
         ], (int) round((microtime(true) - $started) * 1000));
-        // 2026-10-21 08:28 +03: debug exit, cleanup item 4, task 596.
+        // debug exit.
         $this->trace('debug', 'test.exit', 'testTemplate()', $input, $started, '');
 
         return $result;
@@ -1014,7 +993,6 @@ class TemplatesPage
      * storefronts of this store), the language must be installed; each value goes through BrandNames::store() (cleaned
      * for storage, 20 characters, an empty value clears the language). A warning, never a block, when the English name
      * holds characters outside plain text (every English SMS would then be Unicode: 70 characters a page).
-     * 2026-10-21 05:16 +03: added, Task 1.12 fix round 1 item 3, ruling R33, task 596.
      *
      * @param array<string,mixed> $post kwtsms_brand: lang, names (storefront id => text)
      *
@@ -1037,7 +1015,7 @@ class TemplatesPage
                 ['lang' => $lang, 'saved' => 0],
                 $started
             );
-            // 2026-10-21 08:28 +03: a debug exit row on every way out, cleanup item 4, task 596.
+            // a debug exit row on every way out.
             $this->note('debug', 'brand.exit', 'saveBrandNames()', ['lang' => $lang, 'saved' => 0], $started);
 
             return $result;
@@ -1085,8 +1063,8 @@ class TemplatesPage
             'saved' => $result['saved'],
             'refused' => $refused,
         ], $started);
-        // 2026-10-21 08:28 +03: the stored brand changed: forget the brands read for the sample values (a later call on
-        // this object shows the new name), and a debug exit, cleanup items 3 and 4, task 596.
+        // the stored brand changed: forget the brands read for the sample values (a later call on
+        // this object shows the new name), and a debug exit.
         $this->brand_cache = [];
         $exit = ['lang' => $lang, 'saved' => $result['saved']];
         $this->note('debug', 'brand.exit', 'saveBrandNames()', $exit, $started);
@@ -1147,7 +1125,7 @@ class TemplatesPage
         if (
             ($enable !== 'Y' && $enable !== 'N')
             || $row === null
-            // 2026-10-22 17:13 +03: declared rows have a switch too, Task A4, task 596
+            // declared rows have a switch too
             || !in_array($row['kind'], ['placed', 'status', 'declared'], true)
             || !isset($switches[$input['event_id']][$input['receiver']])
         ) {
@@ -1173,7 +1151,7 @@ class TemplatesPage
     // ================================================================== POST update_storefront_switch
 
     /**
-     * 2026-10-22 16:13 +03: Task A3, task 596 (P2-1). The storefront's own switch of one row: state "off" turns the
+     * The storefront's own switch of one row: state "off" turns the
      * event and receiver OFF for that storefront only (a row in kwtsms_storefront_switches), "inherit" removes the
      * row so the storefront follows the master (core's switch, which this never touches). Only rows that have a master
      * switch (the placed
@@ -1212,7 +1190,7 @@ class TemplatesPage
         if (
             ($state !== 'off' && $state !== 'inherit')
             || $row === null
-            // 2026-10-22 17:13 +03: declared rows have a switch too, Task A4, task 596
+            // declared rows have a switch too
             || !in_array($row['kind'], ['placed', 'status', 'declared'], true)
             || !isset($switches[$input['event_id']][$input['receiver']])
             || $this->rules === null
@@ -1242,7 +1220,7 @@ class TemplatesPage
     // ================================================================== POST update_event_conditions
 
     /**
-     * 2026-11-16 13:48 +03: Task M3.7 (B7, P3-68), task 596. Saves the Conditions dialog of one row for the shown
+     * Saves the Conditions dialog of one row for the shown
      * storefront (0 = All storefronts): min total, payment methods, shipping methods, staff quiet hours (A and V
      * rows). Only rows the page lists, never a code row, only a storefront the store has. An empty form deletes the
      * row. EventConditions validates every field (decimal regex, ids that exist and are active).
@@ -1302,7 +1280,7 @@ class TemplatesPage
      */
     private function conditionsView(?array $cond, string $receiver, string $event_id, ?bool $zero_has): array
     {
-        // 2026-11-16 16:45 +03: M3.7 fix round 1, task 596 (I3): inherit = '' (All storefronts view), 'overrides'
+        // M3.7: inherit = '' (All storefronts view), 'overrides'
         // (this storefront has its own row while All
         // storefronts has one) or 'uses' (All storefronts has a row and this storefront none).
         $inherit = '';
@@ -1310,7 +1288,7 @@ class TemplatesPage
             $inherit = $cond === null ? 'uses' : 'overrides';
         }
         $cond = $cond ?? ['min_total' => '', 'payment_ids' => [], 'shipping_ids' => [], 'staff_quiet' => false];
-        // 2026-11-17 00:50 +03: task M3.22 P4 (M3.7 review M3), task 596. Stored ids of methods that are inactive or
+        // task M3.22 P4. Stored ids of methods that are inactive or
         // deleted now: the count for the "N unavailable" line (saving the form drops them).
         $cond['unavailable_payments'] = $this->conditions === null
             ? 0 : $this->conditions->unavailable($cond['payment_ids'], 'payments');
@@ -1320,8 +1298,8 @@ class TemplatesPage
         return $cond + [
             'has' => $cond['min_total'] !== '' || $cond['payment_ids'] !== [] || $cond['shipping_ids'] !== []
                 || $cond['staff_quiet'],
-            // 2026-11-16 16:45 +03: M3.7 fix round 1, task 596 (I2): not for the placed events,
-            // which are exempt from quiet hours (plan ruling 17).
+            // M3.7: not for the placed events,
+            // which are exempt from quiet hours.
             'can_quiet' => ($receiver === 'A' || $receiver === 'V') && EventConditions::supportsQuiet($event_id),
             'quiet_exempt' => ($receiver === 'A' || $receiver === 'V') && !EventConditions::supportsQuiet($event_id),
             'inherit' => $inherit,
@@ -1358,7 +1336,7 @@ class TemplatesPage
         $started = microtime(true);
         $input = $this->readInput($post);
         $source = isset($post['source']) && $post['source'] === 'order' ? 'order' : 'sample';
-        // 2026-10-22 16:13 +03: Task A3, task 596. A storefront the store does not have is refused like an unknown row.
+        // A storefront the store does not have is refused like an unknown row.
         if (!$this->storefrontKnown($input['storefront_id'])) {
             return ['ok' => false, 'error' => $this->plain('kwtsms.templates.not_saved_unknown_storefront')];
         }
@@ -1373,7 +1351,7 @@ class TemplatesPage
                 return ['ok' => false, 'error' => $this->plain('kwtsms.templates.preview_no_orders')];
             }
             $typed = isset($post['order_id']) && is_string($post['order_id']) ? trim($post['order_id']) : '';
-            // 2026-10-21 04:00 +03: digits only; "12abc" is not order 12. Task 1.12, task 596.
+            // digits only; "12abc" is not order 12.
             $order_id = preg_match('/^[0-9]{1,12}$/', $typed) === 1 ? (int) $typed : 0;
             $values = $order_id > 0 ? $this->orderValues($order_id, $input['lang'], $row) : null;
             if ($values === null) {
@@ -1385,7 +1363,7 @@ class TemplatesPage
             }
         } else {
             $order_id = 0;
-            // 2026-10-21 08:28 +03: the store's real brand, shared with the test SMS (cleanup item 3, task 596).
+            // the store's real brand, shared with the test SMS.
             $values = $this->reference(
                 $input['lang'],
                 $status === '' ? '' : $this->statusNameIn($status, $input['lang'], (string) $row['status_name']),
@@ -1464,8 +1442,8 @@ class TemplatesPage
         $event_id = $text('event_id');
         $receiver = $text('receiver');
         $lang = $text('lang');
-        // 2026-10-22 16:13 +03: Task A3, task 596. Digits only; anything else is -1, which storefrontKnown() refuses.
-        // 2026-10-23 08:28 +0300: cleanup CA2-2 (A3 M4), task 596. A key that is present but not a string (an array
+        // Digits only; anything else is -1, which storefrontKnown() refuses.
+        // A key that is present but not a string (an array
         // posted by hand) is -1,
         // refused, not read as '' = All storefronts.
         $sf_raw = $text('storefront_id');
@@ -1485,7 +1463,7 @@ class TemplatesPage
     }
 
     /**
-     * 2026-10-22 16:13 +03: Task A3, task 596. 0 (All storefronts) is always valid; a positive id must be a
+     * 0 (All storefronts) is always valid; a positive id must be a
      * storefront of the store and the store must have two or more (with one storefront there is nothing to pick).
      */
     private function storefrontKnown(int $storefront_id): bool
@@ -1522,7 +1500,7 @@ class TemplatesPage
      */
     private function rowLabel(array $row): string
     {
-        // 2026-10-22 22:24 +03: Task A8 (carry P2-R10b), task 596. A vendor row is "Vendor", not "Customer".
+        // A vendor row is "Vendor", not "Customer".
         $receiver_key = 'kwtsms.templates.customer';
         if ($row['receiver'] === Defaults::RECEIVER_ADMIN) {
             $receiver_key = 'kwtsms.templates.admin';
@@ -1538,7 +1516,7 @@ class TemplatesPage
                 $what = (string) __('kwtsms.templates.row_placed_multi');
                 break;
             case 'generic':
-                // 2026-11-12 07:40 +03: Task M3.1 (B1), task 596. The return status family row names itself.
+                // The return status family row names itself.
                 $what = (string) $row['status_name'] !== ''
                     ? (string) $row['status_name'] : (string) __('kwtsms.templates.row_generic');
                 break;
@@ -1598,7 +1576,7 @@ class TemplatesPage
             $text = '';
             foreach (preg_split('//u', $run, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $char) {
                 $cp = mb_ord($char, 'UTF-8');
-                // 2026-10-21 03:42 +03: letters, marks, digits, punctuation, symbols and the plain space stay as they
+                // letters, marks, digits, punctuation, symbols and the plain space stay as they
                 // are; anything else (invisible, control, special spaces) is named, so a removed tag reads whole.
                 $printable = $char === ' ' || preg_match('/^[\p{L}\p{M}\p{N}\p{P}\p{S}]$/u', $char) === 1;
                 $text .= $printable || $cp === false ? $char : ' ' . sprintf('U+%04X', $cp) . ' ';
@@ -1616,8 +1594,8 @@ class TemplatesPage
      */
     private function placeholderWords(string $lang, int $sf = 0): array
     {
-        // 2026-10-21 08:28 +03: the {store_name} chip shows the store's real brand, cleanup item 3, task 596.
-        // 2026-10-22 18:00 +03: Task A5, task 596. The chips are the shared placeholders; the shipment ones are not
+        // the {store_name} chip shows the store's real brand.
+        // The chips are the shared placeholders; the shipment ones are not
         // offered on every row.
         return array_intersect_key($this->reference($lang, '', $sf), array_flip(Defaults::PLACEHOLDERS));
     }
@@ -1625,33 +1603,32 @@ class TemplatesPage
     /**
      * The reference values of the page (SampleData::reference) with the store's real brand as {store_name}: the matrix
      * length, the editor sample, the preview and the test SMS all use this one method, so they agree.
-     * 2026-10-21 08:28 +03: added, cleanup item 3, task 596.
      *
      * @return array<string,string>
      */
     private function reference(string $lang, string $status_name, int $sf = 0): array
     {
-        // 2026-10-22 16:13 +03: Task A3, task 596. A storefront view shows that storefront's own brand name.
+        // A storefront view shows that storefront's own brand name.
         $brand = $sf > 0 ? $this->brandOfStorefront($sf, $lang) : $this->brandOf($lang);
 
-        // 2026-10-22 18:00 +03: Task A5, task 596. The shipment placeholders have sample values too (the preview of
+        // The shipment placeholders have sample values too (the preview of
         // the shipment text).
-        // 2026-10-22 19:08 +03: Task A6, task 596. And the profile ones (user id, phone, reset link).
+        // And the profile ones (user id, phone, reset link).
         return SampleData::reference($lang, $status_name, $brand) + SampleData::shipment(false, $lang)
-            + SampleData::profile(false) + SampleData::lowStock(false) // 2026-10-22 21:29 +03: Task A7, task 596
-            + SampleData::lowBalance(false) // 2026-10-23 00:14 +03: Task A9, task 596
-            + SampleData::failSpike(false) // 2026-11-06 22:08 +03: Task M2.11, task 596
-            + SampleData::rma(false, $lang) // 2026-11-12 07:40 +03: Task M3.1, task 596
-            + SampleData::callRequest(false) // 2026-11-14 05:30 +03: Task M3.2, task 596
-            + SampleData::backInStock(false) // 2026-11-14 09:36 +03: Task M3.3, task 596
-            + SampleData::giftCertificate(false, $lang) // 2026-11-14 13:26 +03: Task M3.4, task 596
-            + SampleData::community(false) // 2026-11-14 17:25 +03: Task M3.5, task 596
-            + SampleData::plan(false) // 2026-11-15 01:51 +03: Task M3.6, task 596
-            + SampleData::codes(false); // 2026-10-24 12:34 +03: Task M1.4, task 596
+            + SampleData::profile(false) + SampleData::lowStock(false)
+            + SampleData::lowBalance(false)
+            + SampleData::failSpike(false)
+            + SampleData::rma(false, $lang)
+            + SampleData::callRequest(false)
+            + SampleData::backInStock(false)
+            + SampleData::giftCertificate(false, $lang)
+            + SampleData::community(false)
+            + SampleData::plan(false)
+            + SampleData::codes(false);
     }
 
     /**
-     * 2026-10-22 16:13 +03: Task A3, task 596. The SMS brand name of one storefront in a language ('' when none or
+     * The SMS brand name of one storefront in a language ('' when none or
      * unreadable).
      */
     private function brandOfStorefront(int $sf, string $lang): string
@@ -1674,8 +1651,7 @@ class TemplatesPage
 
     /**
      * The SMS brand name of the default storefront in a language, read once per language and request ('' when none is
-     * named or it cannot be read: the PRD sample brand then stands in). 2026-10-21 08:28 +03: added, cleanup item 3,
-     * task 596.
+     * named or it cannot be read: the PRD sample brand then stands in). added,
      */
     private function brandOf(string $lang): string
     {
@@ -1687,8 +1663,8 @@ class TemplatesPage
     }
 
     /**
-     * The brand of the default storefront, the one the Settings test SMS and the Dashboard use. 2026-10-21 08:28 +03:
-     * added (a test replaces it), cleanup item 3, task 596.
+     * The brand of the default storefront, the one the Settings test SMS and the Dashboard use.
+     * added (a test replaces it).
      */
     protected function brand(string $lang): string
     {
@@ -1728,17 +1704,17 @@ class TemplatesPage
             }
         }
 
-        // 2026-10-22 18:00 +03: Task A5, task 596. Plus the worst case of the shipment placeholders.
+        // Plus the worst case of the shipment placeholders.
         return SampleData::worst($lang, array_values(array_filter($status, 'strlen')), $currency, $own_status_name)
-            + SampleData::shipment(true, $lang) + SampleData::profile(true) // 2026-10-22 19:08 +03: Task A6, task 596
-            + SampleData::lowStock(true) // 2026-10-22 21:29 +03: Task A7, task 596
-            + SampleData::backInStock(true) // 2026-11-14 09:36 +03: Task M3.3, task 596
-            + SampleData::giftCertificate(true, $lang) // 2026-11-14 13:26 +03: Task M3.4, task 596
-            + SampleData::community(true) // 2026-11-14 17:25 +03: Task M3.5, task 596
-            + SampleData::plan(true) // 2026-11-15 01:51 +03: Task M3.6, task 596
-            + SampleData::lowBalance(true) // 2026-10-23 00:14 +03: Task A9, task 596
-            + SampleData::failSpike(true) // 2026-11-06 22:08 +03: Task M2.11, task 596
-            + SampleData::codes(true); // 2026-10-24 12:34 +03: Task M1.4, task 596
+            + SampleData::shipment(true, $lang) + SampleData::profile(true)
+            + SampleData::lowStock(true)
+            + SampleData::backInStock(true)
+            + SampleData::giftCertificate(true, $lang)
+            + SampleData::community(true)
+            + SampleData::plan(true)
+            + SampleData::lowBalance(true)
+            + SampleData::failSpike(true)
+            + SampleData::codes(true);
     }
 
     /**
@@ -1794,7 +1770,6 @@ class TemplatesPage
 
     /**
      * One row of the add-on log for the page: names, counts and flags only, never a template body or a number.
-     * 2026-10-21 05:04 +03: added, Task 1.12 fix round 1 item 9, task 596.
      *
      * @param array<string,mixed> $context
      */
@@ -1848,7 +1823,6 @@ class TemplatesPage
     /**
      * The storefronts of this store: id => name (the allow-list of the brand-name editor). In Multi-Vendor these
      * are the marketplace's storefronts; a vendor is a company, not a storefront, and never appears.
-     * 2026-10-21 05:16 +03: added, Task 1.12 fix round 1 item 3, task 596.
      *
      * @return array<int,string>
      */

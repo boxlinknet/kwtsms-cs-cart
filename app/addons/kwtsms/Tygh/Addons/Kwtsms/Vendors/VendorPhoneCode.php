@@ -2,13 +2,11 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Vendors/VendorPhoneCode.php
- * CREATED:   2026-11-06 18:31 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      A vendor administrator proves that the company's SMS number is theirs: request() sends a code to the
  *            canonical companies.phone, verify() checks it and, when it is right, confirms the number
  *            (VendorPhones::approve() with approved_by = the vendor administrator).
- * WHY:       Task M2.6 (SafatMall F4, ruling P3-56). Until now only a root administrator could approve a vendor's SMS
+ * WHY: Until now only a root administrator could approve a vendor's SMS
  *            number (P2-5). With vendor_phone_self_verify ON the vendor does it itself with the SMS code engine; root
  *            approval stays as an override (Open 7) and a changed company phone still revokes the confirmation (P2-5,
  *            VendorPhones::onCompanyUpdated). The company id is an ARGUMENT here: the controller reads it from the
@@ -177,7 +175,7 @@ class VendorPhoneCode
         if (!$this->otp->consume(CodeRequest::PURPOSE_VENDOR_PHONE, $subject, $vendor_user_id, $session_hash)) {
             return OtpResult::of(OtpResult::NONE);
         }
-        // 2026-11-06 23:49 +03: M2.6-fix I1, task 596. Approve only the number the code was verified for: when the
+        // M2.6-fix I1. Approve only the number the code was verified for: when the
         // company phone moved since the check above, approve() refuses (reason 'changed').
         $approved = $this->phones->approve($company_id, $vendor_user_id, (string) $candidate['phone']);
         if (!$approved['ok']) {

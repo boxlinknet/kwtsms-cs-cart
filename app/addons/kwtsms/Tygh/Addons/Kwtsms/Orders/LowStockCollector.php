@@ -2,14 +2,12 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Orders/LowStockCollector.php
- * CREATED:   2026-10-22 21:27 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Collects the products that crossed the low-stock threshold during one request and turns them into at
  *            most one kwtsms.low_stock dispatch per receiver unit: one A dispatch for marketplace products
  *            (company_id 0) and for every Ultimate product, one V dispatch per vendor company in Multi-Vendor. The
  *            dispatch data is ['products' => [...], 'company_id' => int, 'more_count' => n - 1].
- * WHY:       Phase 2 Task A7 (SafatMall F5 part, P2-10, rulings R4, R20). A checkout of 40 products must send one SMS
+ * WHY:       Phase 2 A checkout of 40 products must send one SMS
  *            per receiver, not 40. A product alerts once per 24 h and receiver (key low_stock:<id>:<receiver>);
  *            a product whose key is taken is dropped before grouping and leaves one attempt row (reason
  *            low_stock_window). Nothing is claimed while the switch of the receiver is OFF (R20). A crossing is what
@@ -59,13 +57,13 @@ class LowStockCollector
     /** @var array<int,array{product_id:int,company_id:int,current_amount:int,new_amount:int}> */
     private $products = [];
 
-    /** @var bool 2026-10-23 05:45 +03: Task CA1-1, task 596 */
+    /** @var bool */
     private static $any_recorded = false;
 
     /** @var bool */
     private $shutdown_registered = false;
 
-    /** @var callable|null 2026-10-22 23:55 +03: Task A8 fix round 1 (M2), task 596 */
+    /** @var callable|null */
     private $vendor_ready;
 
     /**
@@ -83,7 +81,7 @@ class LowStockCollector
         ?callable $in_order_management = null,
         ?callable $register_shutdown = null,
         ?callable $dispatch = null,
-        // 2026-10-22 23:55 +03: Task A8 fix round 1 (M2), task 596. (int $company_id): bool, true when the vendor has
+        // (int $company_id): bool, true when the vendor has
         // an approved
         // number and is within its quota; null = always ready (unit rigs).
         ?callable $vendor_ready = null
@@ -104,7 +102,7 @@ class LowStockCollector
 
     /**
      * True when a stock change crosses the threshold downwards: a decrease, the stock was above the threshold
-     * and is now at or below it. 2026-10-23 08:33 +0300: cleanup CA2-3 (A7 M6), task 596: core (fn.cart.php:1146-1148,
+     * and is now at or below it. 00: cleanup CA2-3: core (fn.cart.php:1146-1148,
      * 4.21.2) is looser, it
      * mails on every sale at or below the threshold; this add-on deliberately alerts on the crossing only, so a product
      * that is already low when sold (or created low) never alerts here and the order editor is not the caller.
@@ -118,7 +116,7 @@ class LowStockCollector
     }
 
     /**
-     * 2026-10-23 05:45 +03: Task CA1-1 (A7 M7), task 596. True once any collector recorded a crossing in this
+     * True once any collector recorded a crossing in this
      * process: lets the update_product_amount hook skip the "+" path without building the service.
      */
     public static function anyRecorded(): bool
@@ -134,7 +132,7 @@ class LowStockCollector
         string $sign,
         int $threshold
     ): void {
-        // 2026-10-23 05:45 +03: Task CA1-1 (A7 M7), task 596. A stock revert (fn_change_order_status puts stock back
+        // A stock revert (fn_change_order_status puts stock back
         // with "+" after a backorder/error path) that lifts a pending product above the threshold clears its
         // crossing: no SMS, no key burnt, for stock that is no longer low.
         if ($sign === '+') {
@@ -179,7 +177,7 @@ class LowStockCollector
      */
     public function flushPending(int $storefront_id = 0): int
     {
-        // 2026-10-23 08:33 +0300: $storefront_id added (the order's), cleanup CA2-3 (A7 M2), task 596.
+        // 00: $storefront_id added (the order's).
         return $this->dispatch === null ? 0 : $this->flush($this->dispatch, $storefront_id);
     }
 
@@ -187,7 +185,7 @@ class LowStockCollector
      * Dispatches one kwtsms.low_stock per receiver unit and empties the collector.
      *
      * @param callable $dispatch function (string $event_id, array $data, array $rules): void
-     * @param int      $storefront_id 2026-10-23 08:33 +0300: cleanup CA2-3 (A7 M2), task 596. The storefront of the
+     * @param int      $storefront_id 00: cleanup CA2-3. The storefront of the
      * order whose status
      *                                change triggers the flush; 0 = none known, the dispatcher then uses the request's
      *
@@ -217,7 +215,7 @@ class LowStockCollector
                 continue;
             }
             $kept = [];
-            // 2026-10-22 23:55 +03: Task A8 fix round 1 (M2), task 596. A vendor that cannot be texted now (no
+            // A vendor that cannot be texted now (no
             // approved number, or over its
             // quota) claims NO key: the dispatch still goes out so OrderNotifier writes the no_phone / rate_limited
             // attempt, and a crossing after the approval (or in the next month) is not suppressed for 24 h.

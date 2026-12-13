@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Log/MessageLog.php
- * CREATED:   2026-10-20 21:35 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Writes one row of kwtsms_messages per API call: who, what, to whom, the raw request and reply,
  *            the msg-id, points charged and balance after.
@@ -12,10 +10,10 @@
  *            masked. PRD 10: the API username and password never appear in the stored raw request or reply
  *            in any form. The text is cleaned for the 3-byte database connection (RowCleaner). An audit
  *            write must not break the send that caused it: a failed insert returns 0.
- * USAGE:     $log = new MessageLog($store, $config);   (wired in Task 1.6)
+ * USAGE:     $log = new MessageLog($store, $config);
  *            $id = $log->record([
  *                'source' => 'event', 'event_id' => 'kwtsms.order_placed.p12', 'receiver' => 'C',
- * 2026-11-18 11:59 +03: the example phone number in this comment is 50000000 (was another number), task 596.
+ * the example phone number in this comment is 50000000 (was another number).
  *                'recipients' => '96550000000', 'recipient_count' => 1, 'message' => 'Order 12 received',
  *                'status' => 'test_queued', 'is_test' => 'Y', 'api_msg_id' => '...', 'balance_after' => 148.0,
  *                'api_request' => $json_without_credentials, 'api_response' => $reply,
@@ -53,7 +51,7 @@ class MessageLog
     }
 
     /**
-     * 2026-10-24 14:40 +03: Task M1.4 fix round 1 (minor 3), task 596. The stored request with the secrets masked
+     * The stored request with the secrets masked
      * in its
      * "message" field only (re-encoded, slashes and Unicode unescaped); a request that is not a JSON object with a
      * string
@@ -93,7 +91,7 @@ class MessageLog
             foreach (['message', 'api_request', 'api_response'] as $column) {
                 if ($secrets !== [] && isset($row[$column]) && is_string($row[$column])) {
                     $before = $row[$column];
-                    // 2026-10-24 14:40 +03: Task M1.4 fix round 1 (minor 3), task 596. In the stored request only the
+                    // In the stored request only the
                     // "message" field is masked: a 6-digit code can also occur inside the phone digits, a msg-id or a
                     // balance, and cutting it out there would show where it was. Not JSON: masked whole, as before.
                     $row[$column] = $column === 'api_request'

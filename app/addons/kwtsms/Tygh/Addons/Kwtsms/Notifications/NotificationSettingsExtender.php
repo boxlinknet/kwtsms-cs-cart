@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Notifications/NotificationSettingsExtender.php
- * CREATED:   2026-10-21 01:57 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Fail-closed SMS switches: in the resolved notification settings, the kwtsms transport is OFF wherever no
  *            ?:notification_settings row is stored, except kwtsms.order_placed for the customer and the admin (ON). A
@@ -46,7 +44,7 @@ class NotificationSettingsExtender
                 if (isset($stored_kwtsms_rows[$event_id][$receiver])) {
                     $value = (bool) $stored_kwtsms_rows[$event_id][$receiver];
                 } else {
-                    // 2026-10-22 17:12 +03, Task A4, task 596: the vendor receiver V is never ON without a stored row,
+                    // the vendor receiver V is never ON without a stored row,
                     // whatever DEFAULT_ON says (fail-closed; a vendor SMS needs an approved number and a merchant
                     // choice).
                     $value = $receiver !== 'V' && (self::DEFAULT_ON[$event_id][$receiver] ?? false);

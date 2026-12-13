@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Orders/CheckoutRules.php
- * CREATED:   2026-10-21 01:53 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The Multi-Vendor rules of PRD 4.2 rule 5 as two answers: for which unit an order-placed SMS is sent
  *            (the plain order, each suborder, the whole checkout, or not at all) and whether a customer status SMS is

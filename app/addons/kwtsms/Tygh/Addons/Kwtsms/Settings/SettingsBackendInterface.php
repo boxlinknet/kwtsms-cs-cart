@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Settings/SettingsBackendInterface.php
- * CREATED:   2026-10-20 21:44 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Contract of the raw storage under Config: read and write one setting as a string.
  * WHY:       Config holds the rules (types, ranges, allow-lists, encryption). Behind this small interface

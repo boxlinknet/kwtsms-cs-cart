@@ -2,16 +2,14 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Antibot/TurnstileVerifier.php
- * CREATED:   2026-10-24 19:41 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Checks one Cloudflare Turnstile token against the siteverify endpoint: a form POST of secret, response and
  *            remoteip over HTTPS (connect 3 s, total 5 s), and a verdict {ok, code}. Success needs `success === true`
  *            and, with production keys, the returned hostname to be a storefront host and the returned action the
- *            expected one. Cloudflare's documented test keys skip the two strict checks (P3-32). A transport failure
+ *            expected one. Cloudflare's documented test keys skip the two strict checks. A transport failure
  *            or an `internal-error` answer fails open (ok = true, code 'unavailable') with a warning log (PRD 6.15);
  *            the per-IP and per-phone limits still apply.
- * WHY:       Task M1.7a (PRD 6.15, SafatMall E2): the CAPTCHA before an SMS code request, so a script cannot pump SMS.
+ * WHY:: the CAPTCHA before an SMS code request, so a script cannot pump SMS.
  *            The hostname and action checks stop a token minted on another site or for another form.
  * USAGE:     $v = new TurnstileVerifier(new HttpTransport(['challenges.cloudflare.com']), $secret, $site_key, $log);
  *            $v->verify($token, $ip, 'register', ['shop.example.com']);   // ['ok' => true, 'code' => 'ok']
@@ -59,7 +57,7 @@ class TurnstileVerifier
     private $http;
 
     /**
-     * 2026-10-24 20:29 +03: M1.7a fix round 1 (M3), task 596. The secret lives here, keyed by object id, and not in a
+     * M1.7a. The secret lives here, keyed by object id, and not in a
      * property: serialize(), var_export(), an (array) cast, print_r() and var_dump() of the object have nothing to
      * show. Removed again in __destruct().
      *
@@ -77,7 +75,7 @@ class TurnstileVerifier
         HttpTransport $http,
         #[\SensitiveParameter]
         string $secret,
-        // 2026-10-24 19:49 +03: Task M1.7a, task 596. The package gate asks for the attribute on every key parameter.
+        // The package gate asks for the attribute on every key parameter.
         #[\SensitiveParameter]
         string $site_key,
         ?DebugLog $log = null
@@ -89,13 +87,13 @@ class TurnstileVerifier
     }
 
     /**
-     * 2026-10-24 21:10 +03: Task M1.7b (Settings "Check keys", review minor M8), task 596. Cloudflare's documented
+     * Cloudflare's documented
      * dummy token: the test secret keys accept it; a production secret answers invalid-input-response for it.
      */
     public const DUMMY_TOKEN = 'XXXX.DUMMY.TOKEN.XXXX';
 
     /**
-     * 2026-10-24 21:10 +03: Task M1.7b (ruling P3-R8), task 596. $expected_action is one action (exact) or a list of
+     * $expected_action is one action (exact) or a list of
      * accepted actions (core scenarios accept any action of the allow-list).
      *
      * @param string|string[] $expected_action
@@ -138,7 +136,7 @@ class TurnstileVerifier
         if ($reply['http_status'] >= 500) {
             return $this->unavailable('server_error');
         }
-        // 2026-10-24 20:30 +03: M1.7a fix round 1 (M1), task 596. Not Cloudflare's JSON and not a 5xx (a proxy's 403
+        // M1.7a. Not Cloudflare's JSON and not a 5xx (a proxy's 403
         // page, an empty 200): nothing says the visitor is fine, so it is a refusal. Only a transport failure, a
         // 5xx and internal-error fail open.
         if (!is_array($data) || !array_key_exists('success', $data)) {
@@ -173,7 +171,7 @@ class TurnstileVerifier
     }
 
     /**
-     * 2026-10-24 21:10 +03: Task M1.7b (Settings "Check keys", review minor M8), task 596. One siteverify call with
+     * One siteverify call with
      * the documented dummy token, to tell a wrong secret from a good one without a visitor:
      * 'accepted' (a success, invalid-input-response or timeout-or-duplicate: Cloudflare knows the secret),
      * 'secret_wrong' (invalid-input-secret, missing-input-secret), 'unreachable' (transport failure, 5xx,
@@ -205,14 +203,14 @@ class TurnstileVerifier
         return ['result' => $result, 'code' => $code];
     }
 
-    /** True while a documented Cloudflare test key is configured (P3-32). */
+    /** True while a documented Cloudflare test key is configured. */
     public function usesTestKey(): bool
     {
         return self::isTestKey($this->site_key, $this->secret());
     }
 
     /**
-     * 2026-10-24 21:10 +03: Task M1.7b (P3-32), task 596. The same test-key rule for the Settings page, which has the
+     * The same test-key rule for the Settings page, which has the
      * keys but no verifier.
      */
     public static function isTestKey(
@@ -230,7 +228,7 @@ class TurnstileVerifier
         unset(self::$secrets[$id]);
     }
 
-    /** A copy would have no secret entry of its own (2026-10-24 20:29 +03, M3, task 596). */
+    /** A copy would have no secret entry of its own. */
     private function __clone()
     {
     }
@@ -241,7 +239,7 @@ class TurnstileVerifier
     }
 
     /**
-     * 2026-10-24 20:29 +03: M1.7a fix round 1 (M3), task 596. serialize() gets the redacted array; the object cannot
+     * M1.7a. serialize() gets the redacted array; the object cannot
      * be rebuilt from it.
      *
      * @return array<string,string>
@@ -260,7 +258,7 @@ class TurnstileVerifier
     }
 
     /**
-     * 2026-10-24 19:41 +03: Task M1.7a, task 596. A dump shows the site key (public) and never the secret.
+     * A dump shows the site key (public) and never the secret.
      *
      * @return array<string,string>
      */

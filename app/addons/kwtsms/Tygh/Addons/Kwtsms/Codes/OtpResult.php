@@ -2,11 +2,9 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Codes/OtpResult.php
- * CREATED:   2026-10-23 21:26 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The answer of OtpService::issue() and verify(): a status and the numbers that go with it.
- * WHY:       Task M1.3 (SafatMall D1, D4). The code itself lives only in an "issued" result, in memory, to be put in
+ * WHY: The code itself lives only in an "issued" result, in memory, to be put in
  *            the SMS: __debugInfo() and jsonSerialize() leave it out, so a dump or a JSON answer of the result never
  *            carries it.
  * USAGE:     issue():  ISSUED (code, code_id, expires_in, step), WAIT (retry_after), LOCKED (retry_after)
@@ -47,7 +45,7 @@ final class OtpResult implements \JsonSerializable
     public $code_id = 0;
 
     /**
-     * 2026-10-24 05:58 +03: Task M1.3 fix round 1 (review minor 5), task 596. The code is held XOR-ed with a random
+     * The code is held XOR-ed with a random
      * pad of the same length (two binary strings), so var_export(), (array), get_object_vars() and print_r() of the
      * object never show the digits; read it with code(). This is not encryption, only a guard against a dump. (A
      * closure does not work: print_r() lists its bound variables.)

@@ -2,14 +2,12 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Auth/TwoFactorController.php
- * CREATED:   2026-11-04 22:47 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The body of the controller kwtsms_twofa for both areas (the files controllers/frontend/kwtsms_twofa.php
  *            and controllers/backend/kwtsms_twofa.php call run()): verify (GET page, POST code), send (POST new code),
  *            cancel (POST), profile (GET page, POST turn on / off with a code), profile_send (POST code for the
  *            profile).
- * WHY:       Task M2.2a (SafatMall B3). One implementation, so the two areas cannot drift. Order of every request:
+ * WHY: One implementation, so the two areas cannot drift. Order of every request:
  *            verb (405), mode (404), own constant-time check of the session security hash on every POST (403 before
  *            anything is read or counted; the anonymous administrator code page has no core CSRF cover), then the
  *            flow. The account of a profile request is the signed-in one, never a request field; the phone a code goes
@@ -20,7 +18,7 @@
  * DEPENDS:   Tygh::$app['kwtsms.twofa_flow'|'kwtsms.twofa_policy'|'session'|'view'], core fn_set_notification(),
  *            fn_add_breadcrumb() (storefront), the language variables kwtsms.twofa.* and kwtsms.code.*.
  *
- * 2026-11-05 07:29 +03: Task M2.2b (P3-52 (3), P3-49, (4)), task 596. Four more modes, none for the storefront (404 in
+ * Four more modes, none for the storefront (404 in
  * area C):
  *            backup             GET the code page for a backup code, POST kwtsms_code=<backup code> (anonymous, a
  * pending
@@ -38,12 +36,12 @@ use Tygh\Tygh;
 
 class TwoFactorController
 {
-    // 2026-11-05 07:29 +03: Task M2.2b, task 596. backup, backup_regenerate and reset added.
+    // backup, backup_regenerate and reset added.
     private const MODES = [
         'verify', 'send', 'cancel', 'profile', 'profile_send', 'backup', 'backup_regenerate', 'reset',
     ];
 
-    /** 2026-11-05 07:29 +03: Task M2.2b, task 596. Modes the storefront does not have (customers have no backup codes). */
+    /** Modes the storefront does not have (customers have no backup codes). */
     private const STAFF_ONLY = ['backup', 'backup_regenerate', 'reset'];
 
     /**
@@ -53,7 +51,7 @@ class TwoFactorController
      */
     public static function run(string $mode, string $area, array $request): ?array
     {
-        // 2026-11-04 22:51 +03: Task M2.2a (P3-52 (4), break-glass first), task 596. The command line reset runs only
+        // The command line reset runs only
         // from the command
         // line of the admin area (CONSOLE); on the web it is a 404 like any unknown mode.
         if ($mode === 'cli_reset') {
@@ -127,17 +125,17 @@ class TwoFactorController
             Tygh::$app['kwtsms.twofa_store'],
             Tygh::$app['kwtsms.logs.debug'],
             null,
-            // 2026-11-05 11:27 +03: Task M2.2b fix 1 (review M3), task 596. The console reset raises twofa_reset like
+            // The console reset raises twofa_reset like
             // the web reset (bell), with an e-mail too: nobody is signed in to explain who did it.
             static function (int $cleared): void {
                 Tygh::$app['kwtsms.alerts']
                     ->raise('twofa_reset', ['[user]' => (string) $cleared], true, 0, (string) $cleared);
             }
-        ); // 2026-11-05 07:29 +03: Task M2.2b, task 596. The CLI's account lookup is its own (the users table).
+        ); // The CLI's account lookup is its own (the users table).
         foreach ($cli->run($request) as $line) {
             echo $line . PHP_EOL;
         }
-        // 2026-11-05 07:29 +03: Task M2.2b, task 596. A usage or error line is a failed command: the exit status says
+        // A usage or error line is a failed command: the exit status says
         // so.
         if ($cli->status() !== 0) {
             exit($cli->status());
@@ -185,7 +183,7 @@ class TwoFactorController
         }
         if ($method === 'POST') {
             $typed = isset($_POST['kwtsms_code']) && is_string($_POST['kwtsms_code']) ? $_POST['kwtsms_code'] : '';
-            // 2026-11-05 07:29 +03: Task M2.2b, task 596. The backup-code page posts to the mode backup.
+            // The backup-code page posts to the mode backup.
             $r = $mode === 'backup' ? $flow->submitBackup($typed) : $flow->submit($typed);
 
             return self::afterSubmit($r, $area, $mode);
@@ -197,7 +195,7 @@ class TwoFactorController
         $view->assign('kwtsms_twofa', $challenge);
         $view->assign('kwtsms_area', $area);
         if ($mode === 'backup') {
-            // 2026-11-05 07:29 +03: Task M2.2b, task 596. The same page shell asks for a backup code.
+            // The same page shell asks for a backup code.
             $view->assign('kwtsms_backup_mode', true);
             $view->assign('content_tpl', 'addons/kwtsms/views/kwtsms_twofa/verify.tpl');
         }
@@ -217,7 +215,7 @@ class TwoFactorController
                 if ($area === 'C') {
                     fn_set_notification('N', (string) __('notice'), (string) __('successful_login'));
                 }
-                // 2026-11-05 07:29 +03: Task M2.2b, task 596. A first enrolment at sign-in shows the backup codes once,
+                // A first enrolment at sign-in shows the backup codes once,
                 // in this very
                 // response (nothing is stored or put in the session), and the way on is a link.
                 if (!empty($r['backup_codes']) && is_array($r['backup_codes'])) {
@@ -292,7 +290,7 @@ class TwoFactorController
         $action = isset($_POST['profile_action']) && is_string($_POST['profile_action'])
             ? $_POST['profile_action'] : '';
         if ($mode === 'backup_regenerate') {
-            // 2026-11-05 07:29 +03: Task M2.2b, task 596. New backup codes: the action is fixed here, never read from
+            // New backup codes: the action is fixed here, never read from
             // the request.
             $action = 'backup';
         }
@@ -372,7 +370,7 @@ class TwoFactorController
     // ------------------------------------------------------------------ backup codes and the reset of another account
 
     /**
-     * 2026-11-05 07:29 +03: Task M2.2b, task 596. Shows the plain codes in this response only: no-store headers, a page
+     * Shows the plain codes in this response only: no-store headers, a page
      * of its own.
      *
      * @param array<int,string> $codes
@@ -386,14 +384,14 @@ class TwoFactorController
         $view = Tygh::$app['view'];
         $view->assign('kwtsms_backup_codes', array_values(array_map('strval', $codes)));
         $view->assign('kwtsms_backup_after_login', $after_login);
-        // 2026-11-05 11:33 +03: Task M2.2b fix 1 (review M1), task 596. Where the button leads when the codes were made
+        // Where the button leads when the codes were made
         // by the Settings save of "required" ('' = the profile page); showBackupCodes() is public for that caller.
         $view->assign('kwtsms_backup_next', $next);
         $view->assign('content_tpl', 'addons/kwtsms/views/kwtsms_twofa/backup_codes.tpl');
     }
 
     /**
-     * 2026-11-05 07:29 +03: Task M2.2b (P3-49), task 596. POST kwtsms_twofa.reset: a root administrator with
+     * POST kwtsms_twofa.reset: a root administrator with
      * manage_kwtsms_gateway clears
      * ANOTHER account's second step. The actor is the signed-in account (session), the target the request's user_id.
      *

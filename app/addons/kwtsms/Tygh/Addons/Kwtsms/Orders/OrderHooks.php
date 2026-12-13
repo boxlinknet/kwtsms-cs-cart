@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Orders/OrderHooks.php
- * CREATED:   2026-10-21 01:57 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The logic behind the six order hooks of PRD 4.3 (func.php handlers delegate here): flag new orders before
  *            core dispatches their status event, dispatch kwtsms.order_placed with the same notify rules after it,
@@ -28,18 +26,17 @@
  *            Order-placed dispatches are split by unit (CheckoutRules): a plain order (id p<order>), a suborder
  *            (id o<child>) and a checkout (id p<parent>, the parent's order_info with the child ids); a receiver
  *            that is not due in a dispatch is forced off in its Ruleset, so the transport sees each SMS once.
- *            2026-10-21 04:20 +03, Task 1.9 fix round 1, task 596:
- *            - item 3 (controller ruling): an admin-created order that moves to a status outside the placed set
+ *            - item 3: an admin-created order that moves to a status outside the placed set
  *              before place_order_manually_post (the admin picked Canceled, Declined, Failed) is no new order: its
  *              manual flag is dropped in change_order_status, so the status SMS follows its own switch, and
  *              place_order_manually_post checks the status again before it dispatches kwtsms.order_placed.
  *            - item 4: a checkout's order-placed SMS is dispatched once per request (flag checkout_sent.<parent>),
  *              and the switched_off / not_notified rows of a parent cascade are written once per checkout and
  *              status (flag diag_<S>.<parent>, rows on the parent id).
- *            2026-10-21 07:53 +03, Task 1.9 follow-up of the Task 1.14 review, task 596: no info row
+ *            follow-up of the review: no info row
  *            (order_sms.new_order, order_sms.order_placed, order_sms.manual_dropped) while SMS is off or not set
  *            up (Diagnostics::active()).
- *            2026-10-22 22:19 +03, Task A8, task 596: a child order of a Multi-Vendor checkout also dispatches
+ *            a child order of a Multi-Vendor checkout also dispatches
  *            kwtsms.order_placed to its vendor (receiver V, id o<child id>, the V Notify rule of the change), only
  *            while the V switch is ON.
  * USAGE:     Tygh::$app['kwtsms.order_hooks']->onChangeOrderStatus($to, $from, $order_info, $rules, $place_order);
@@ -84,7 +81,7 @@ class OrderHooks
     /** @var DebugLog|null */
     private $log;
 
-    /** @var LowStockCollector|null 2026-10-22 21:27 +03: Task A7, task 596. Flushed after a status change. */
+    /** @var LowStockCollector|null. Flushed after a status change. */
     private $low_stock;
 
     public function __construct(
@@ -137,8 +134,7 @@ class OrderHooks
         bool $place_order
     ): void {
         $order_id = (int) ($order_info['order_id'] ?? 0);
-        // 2026-10-21 04:20 +03: an admin-created order moved out of the placed set is no new order (fix round 1
-        // item 3), task 596.
+        // an admin-created order moved out of the placed set is no new order (
         if ($this->flags->has('manual', $order_id) && !$this->detector->isPlaced($status_to)) {
             $this->flags->clear('manual', $order_id);
             $this->info('order_sms.manual_dropped', 'admin-created order left the placed statuses', [
@@ -169,10 +165,10 @@ class OrderHooks
         bool $place_order,
         array $order_info
     ): void {
-        // 2026-10-22 21:27 +03: Task A7 (SafatMall F5 part, P2-10), task 596. The stock of this order has been
+        // The stock of this order has been
         // decreased by now (fn_change_order_status runs before this hook): the products that crossed the threshold
         // become one low-stock SMS per receiver. Never stops the order SMS below.
-        // 2026-10-23 08:33 +0300: the order's storefront, CA2-3 (A7 M2), task 596
+        // 00: the order's storefront
         $this->flushLowStock((int) ($order_info['storefront_id'] ?? 0));
         $rules = self::rules($force_notification);
         if ($this->flags->has('new_order', $order_id)) {
@@ -197,8 +193,7 @@ class OrderHooks
         if ($this->flags->has('manual', $order_id) || ($place_order && $this->flags->has('edit', $order_id))) {
             return;
         }
-        // 2026-10-21 04:20 +03: a parent moving its children writes one set of rows for the checkout (fix round 1
-        // item 4), task 596.
+        // a parent moving its children writes one set of rows for the checkout (
         $parent_id = (int) ($order_info['parent_order_id'] ?? 0);
         if ($parent_id > 0 && $this->flags->has('cascade', $order_id)) {
             if ($this->flags->has('diag_' . $to, $parent_id)) {
@@ -211,7 +206,7 @@ class OrderHooks
     }
 
     /**
-     * 2026-10-22 21:27 +03: Task A7, task 596. Dispatches the collected low-stock products; an error is logged,
+     * Dispatches the collected low-stock products; an error is logged,
      * never thrown.
      */
     private function flushLowStock(int $storefront_id = 0): void
@@ -267,7 +262,7 @@ class OrderHooks
         foreach (array_keys($this->flags->all('manual')) as $order_id) {
             $this->flags->clear('manual', (int) $order_id);
             $info = $this->orders->order((int) $order_id);
-            // 2026-10-21 04:20 +03: still placed? (fix round 1 item 3), task 596.
+            // still placed?.
             if ($info !== [] && $this->detector->isPlaced((string) ($info['status'] ?? ''))) {
                 $this->dispatchPlaced($info, $rules, true);
             }
@@ -293,7 +288,7 @@ class OrderHooks
     }
 
     /**
-     * 2026-10-22 18:02 +03: Task A5 (R18), task 596. Hook update_shipment_before_send_notification (fn.cart.php:9091,
+     * Hook update_shipment_before_send_notification (fn.cart.php:9091,
      * the create
      * branch of fn_update_shipment(), right before core dispatches order.shipment_updated with these rules): records
      * why no shipment SMS will be handed over (the Notify customer box is off: not_notified; the SMS switch is
@@ -337,11 +332,11 @@ class OrderHooks
                 $this->dispatch($order_info, $rules, $by_unit[$unit], $unit, [], $provider);
             }
         }
-        // 2026-10-22 22:19 +03: Task A8 (SafatMall F4, R9, R11), task 596. The vendor of a child order gets its own
+        // The vendor of a child order gets its own
         // new-order SMS (receiver V, kwtsms.order_placed.o<child id>) with the V Notify rule of $force_notification,
         // whatever the customer and admin units are. Only while the V switch is ON: a marketplace that never turned
         // vendor SMS on gets no new row per child (default OFF, PRD 6.5).
-        // 2026-10-22 22:43 +03: Task A8 (found by the store test), task 596. A checkout of ONE vendor is not split: the
+        // A checkout of ONE vendor is not split: the
         // order itself
         // belongs to the vendor (company_id > 0, no parent), so the test is the vendor, not the parent id. The parent
         // of
@@ -384,8 +379,7 @@ class OrderHooks
      */
     private function dispatchCheckout(int $parent_id, array $rules, array $receivers): void
     {
-        // 2026-10-21 04:20 +03: once per request: the next children of a payment cascade add nothing (fix round 1
-        // item 4), task 596.
+        // once per request: the next children of a payment cascade add nothing (
         if ($receivers === [] || $this->flags->has('checkout_sent', $parent_id)) {
             return;
         }
@@ -439,11 +433,11 @@ class OrderHooks
      */
     private function info(string $action, string $message, array $context): void
     {
-        // 2026-10-21 07:53 +03: nothing written while SMS is off or not set up (Task 1.14 review follow-up), task 596.
+        // nothing written while SMS is off or not set up.
         if ($this->log === null) {
             return;
         }
-        // 2026-10-21 08:04 +03: a failing store read here never stops the hook handler (ruling R37), task 596.
+        // a failing store read here never stops the hook handler.
         try {
             $active = $this->diagnostics->active();
         } catch (\Throwable $e) {

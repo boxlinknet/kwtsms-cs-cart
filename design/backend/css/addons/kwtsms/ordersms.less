@@ -1,10 +1,8 @@
 /*
 FILE:      design/backend/css/addons/kwtsms/ordersms.less
-CREATED:   2026-10-23 02:18 +03
-TASK:      596
 AUTHOR:    kwtSMS
 WHAT:      Styles of the manual SMS dialog of the admin order page (the Tools menu entry "Send SMS").
-WHY:       Task A11. The dialog is moved to the page body by the core dialog opener, so it cannot sit under the
+WHY: The dialog is moved to the page body by the core dialog opener, so it cannot sit under the
            .kwtsms-page root class: every selector here lives under .kwtsms-order-sms-dialog (the dialog's own root),
            so nothing leaks into other admin pages. Logical properties only, so the dialog reads right in RTL.
            Colours are the add-on tokens (AA on white: text #434345, muted #666669, danger #B42318, line #E3E3E6).
@@ -66,7 +64,7 @@ DEPENDS:   Nothing.
         color: @kwtsms-os-danger;
         font-weight: 600;
     }
-    /* 2026-10-23 08:36 +0300: cleanup CA2-6 (A11 minor 5), task 596. A warning, not an error: the warning colour of the test note. */
+    /* A warning, not an error: the warning colour of the test note. */
     .kwtsms-order-sms-braces {
         margin: 6px 0 0;
         color: @kwtsms-os-warning;

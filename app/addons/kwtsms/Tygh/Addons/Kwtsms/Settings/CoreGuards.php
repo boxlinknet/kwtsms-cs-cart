@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Settings/CoreGuards.php
- * CREATED:   2026-11-07 23:55 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Feature-detection probes of the running CS-Cart core: can the core enforce what a security feature of the
  *            add-on promises? (G1: the hold of the second sign-in step; later guards: recovery keys, the checkout
@@ -23,7 +21,7 @@ namespace Tygh\Addons\Kwtsms\Settings;
 class CoreGuards
 {
     /**
-     * 2026-11-07 23:55 +03: M2.10 G1, task 596. True when the core can enforce the second sign-in step: fn_login_user()
+     * M2.10 G1. True when the core can enforce the second sign-in step: fn_login_user()
      * calls the hook login_user_pre, fn_set_hook() passes its arguments by reference (so $user_id = 0 reaches the
      * caller), and the two functions of the password-login mirror exist. "Cannot tell" (no core loaded, source
      * unreadable) is true: it is not "missing".
@@ -44,7 +42,7 @@ class CoreGuards
     }
 
     /**
-     * 2026-11-08 00:01 +03: M2.10 G3, task 596. True when the core can issue and read the session-bound recovery key
+     * M2.10 G3. True when the core can issue and read the session-bound recovery key
      * the code recovery hands out: fn_generate_ekey() with its fifth ($data) parameter (a four-parameter version drops
      * the binding silently), fn_get_ekeys(), fn_recovery_password_get_ekeys_count(), and the constants
      * RECOVERY_PASSWORD_TTL and RECOVERY_PASSWORD_EKEY_TYPE. Strict: an unknown signature is not enough.
@@ -66,7 +64,7 @@ class CoreGuards
     }
 
     /**
-     * 2026-11-08 00:01 +03: M2.10 G3, task 596. For the Settings switch: recoveryKeysAvailable(), except that no core
+     * M2.10 G3. For the Settings switch: recoveryKeysAvailable(), except that no core
      * at all (a unit run) cannot be judged and passes.
      */
     public function recoveryEnforceable(): bool
@@ -75,7 +73,7 @@ class CoreGuards
     }
 
     /**
-     * 2026-11-08 00:03 +03: M2.10 G4, task 596. True unless fn_place_order() visibly lacks the hook pre_place_order
+     * M2.10 G4. True unless fn_place_order() visibly lacks the hook pre_place_order
      * (where the checkout code refuses an order) or place_order (where the code is consumed). Cannot tell is true.
      */
     public function checkoutHooksFire(): bool
@@ -99,7 +97,7 @@ class CoreGuards
     ];
 
     /**
-     * 2026-11-08 00:05 +03: M2.10 G5, task 596. The template hooks a feature needs that the storefront themes lack:
+     * M2.10 G5. The template hooks a feature needs that the storefront themes lack:
      * 'checkout' (the SMS code box at checkout and on repay) and 'login' (the sign-in by code link). For every
      * storefront the template is found the way core's Smarty finds it (the theme directory, then its parent, then the
      * base theme: the first directory holding the file wins) and must contain {hook name="..."}. A missing file counts

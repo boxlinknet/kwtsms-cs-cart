@@ -2,13 +2,11 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Upgrade/SmsCodeScenario.php
- * CREATED:   2026-10-29 19:46 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Ticks or unticks the core Image verification scenario kwtsms_sms_code (the CAPTCHA of the SMS code
  *            request) in the global list and in every storefront list. Body moved here unchanged from
  *            fn_kwtsms_set_sms_code_scenario() (func.php), which now only delegates.
- * WHY:       M1.13b fix round 1. The 1.2.0 post-upgrade step runs inside the Upgrade Center request, where core loaded
+ * WHY:       M1.13b. The 1.2.0 post-upgrade step runs inside the Upgrade Center request, where core loaded
  *            the OLD func.php before the file copy; a call to a function that only the new func.php defines threw "does
  *            not exist" and the merchant saw a red "post-upgrade step failed" notice on a successful upgrade. A class
  *            is autoloaded from the new files on disk, so the step no longer depends on func.php.
@@ -40,8 +38,8 @@ class SmsCodeScenario
      * Puts kwtsms_sms_code in ($on) or out of the Image verification list of the global instance (company 0,
      * storefront 0) and of each storefront (the list it sees, own value or inherited; a storefront whose list is
      * already right is not written, so no override is created).
-     * 2026-10-24 23:01 +03: M1.7b fix round 1 (review M1, M2, M3), task 596 (original in func.php).
-     * 2026-10-29 19:46 +03: moved into a class, M1.13b fix round 1, task 596.
+     * M1.7b (original in func.php).
+     * moved into a class, M1.13b.
      */
     public static function set(bool $on): bool
     {

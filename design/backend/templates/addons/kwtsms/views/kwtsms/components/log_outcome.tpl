@@ -1,7 +1,5 @@
 {*
 FILE:      design/backend/templates/addons/kwtsms/views/kwtsms/components/log_outcome.tpl
-CREATED:   2026-10-21 05:58 +03
-TASK:      596
 AUTHOR:    kwtSMS
 WHAT:      One outcome as a chip: the canonical label (PRD Appendix B), coloured by its Dashboard group (accepted, failed,
            deferred, skipped), the plain-language reason as its tooltip ("Delivery is not reported back..." for

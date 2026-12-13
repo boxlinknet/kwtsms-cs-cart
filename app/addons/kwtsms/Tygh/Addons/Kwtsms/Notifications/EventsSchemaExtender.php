@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Notifications/EventsSchemaExtender.php
- * CREATED:   2026-10-21 01:56 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Attaches the kwtsms transport to the merged notification events schema: one SmsMessageSchema per event
  *            and receiver for every order.status_changed.<status> event (custom statuses included) and for every
@@ -18,10 +16,10 @@
  *              $schema['acme.shipped'] = ['receivers' => ['C', 'A'],
  *                  'placeholders' => ['tracking' => 'shipment.tracking_number'],  // {tracking}: dotted data path
  *                  'phone' => 'user_data.phone'];                                  // optional customer phone path
- *            2026-10-22 17:11 +03, Task A4, task 596: format v2 (see EventDeclaration and schemas/kwtsms/events.php):
+ *            format v2 (see EventDeclaration and schemas/kwtsms/events.php):
  *            receivers C, A and, in Multi-Vendor only, V; a core event gets the transport only for receivers the merged
  *            schema already has; our own kwtsms.* events get every declared receiver.
- *            2026-11-12 02:02 +03, task 596 M3.0: withActiveOwners() (P3-62) is the owning add-on gate of the
+ *            M3.0: withActiveOwners() is the owning add-on gate of the
  *            provider kwtsms.declared_events.
  * USAGE:     $schema = (new EventsSchemaExtender($app['kwtsms.declared_events'], $is_mve))->extend($schema);
  * DEPENDS:   Notifications\SmsMessageSchema.
@@ -36,7 +34,7 @@ class EventsSchemaExtender
     public const STATUS_PREFIX = 'order.status_changed.';
 
     /**
-     * 2026-11-15 01:51 +03: task 596 M3.6 (P3-67). The events that may carry the vendor receiver V in Multi-Vendor:
+     * M3.6. The events that may carry the vendor receiver V in Multi-Vendor:
      * exact ids and prefixes ending in `*`. A declaration (ours or a third party's) of any other event loses its V
      * receiver (a vendor SMS needs a vendor-bound event: its own company, approved number and quota). Replaces
      * STATUS_RECEIVERS.
@@ -56,12 +54,12 @@ class EventsSchemaExtender
     /** @var array<string,EventDeclaration> */
     private $declared;
 
-    /** @var bool 2026-11-15 01:51 +03: task 596 M3.6. Multi-Vendor: the status events also get V */
+    /** @var bool M3.6. Multi-Vendor: the status events also get V */
     private $is_mve;
 
     /**
      * @param array<mixed,mixed> $declared The kwtsms events schema: event id => ['receivers' => [...], ...]
-     * @param bool               $is_mve   2026-10-22 17:11 +03: Task A4, task 596. Multi-Vendor keeps receiver V
+     * @param bool               $is_mve. Multi-Vendor keeps receiver V
      */
     public function __construct(array $declared = [], bool $is_mve = false)
     {
@@ -70,7 +68,7 @@ class EventsSchemaExtender
     }
 
     /**
-     * 2026-10-22 17:11 +03: Task A4, task 596. Replaces the 1.0.0 constant RECEIVERS: the receivers an SMS can have;
+     * Replaces the 1.0.0 constant RECEIVERS: the receivers an SMS can have;
      * V only in
      * Multi-Vendor.
      *
@@ -82,7 +80,7 @@ class EventsSchemaExtender
     }
 
     /**
-     * 2026-11-15 01:51 +03: task 596 M3.6 (P3-67). The receivers an order status event gets an SMS column for: C and
+     * M3.6. The receivers an order status event gets an SMS column for: C and
      * A, and V in Multi-Vendor (only where the core schema has that receiver).
      *
      * @return string[]
@@ -93,7 +91,7 @@ class EventsSchemaExtender
     }
 
     /**
-     * 2026-11-15 01:51 +03: task 596 M3.6 (P3-67). True when $event_id is in MVE_VENDOR_EVENTS (exact, or under a
+     * M3.6. True when $event_id is in MVE_VENDOR_EVENTS (exact, or under a
      * `prefix.*` entry).
      */
     public static function vendorEvent(string $event_id): bool
@@ -145,7 +143,7 @@ class EventsSchemaExtender
             }
             $own = strpos($event_id, self::OWN_PREFIX) === 0;
             foreach ($this->declared[$event_id]->receivers() as $receiver) {
-                // 2026-10-22 17:11 +03: Task A4, task 596. A core event gets the SMS transport only for the receivers
+                // A core event gets the SMS transport only for the receivers
                 // the merged
                 // schema already has (it never adds A to order.shipment_updated); our own kwtsms.* events get every
                 // declared receiver.
@@ -165,7 +163,7 @@ class EventsSchemaExtender
     }
 
     /**
-     * 2026-11-12 02:02 +03: task 596 M3.0 (P3-62). The owning add-on gate, applied once in the provider
+     * M3.0. The owning add-on gate, applied once in the provider
      * kwtsms.declared_events so that every consumer (order SMS scope, Templates, OrderNotifier, the events schema
      * extension) sees the same set: a raw declaration whose 'addon' key is set is kept only while $is_active says
      * that add-on is active; a malformed 'addon' (not an add-on id) is dropped (fail closed); a declaration without
@@ -202,7 +200,7 @@ class EventsSchemaExtender
     }
 
     /**
-     * The usable declarations as validated objects (2026-10-22 17:11 +03: Task A4, task 596).
+     * The usable declarations as validated objects.
      *
      * @param array<mixed,mixed> $declared
      *
@@ -226,8 +224,7 @@ class EventsSchemaExtender
 
     /**
      * The usable declarations as arrays: string event id, receivers a list holding C, A and (Multi-Vendor) V,
-     * placeholders an array; every other key as declared. 2026-10-22 17:11 +03: V and the format v2 (Task A4, task
-     * 596).
+     * placeholders an array; every other key as declared. V and the format v2.
      *
      * @param array<mixed,mixed> $declared
      *

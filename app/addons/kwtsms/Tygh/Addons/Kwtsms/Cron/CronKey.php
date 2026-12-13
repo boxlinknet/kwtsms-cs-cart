@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Cron/CronKey.php
- * CREATED:   2026-10-21 01:13 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The check that lets a web request run kwtsms_cron.run: URL mode switched on, a stored key of at least 32
  *            characters, and the same key in the header X-Kwtsms-Cron-Key or in the POST field kwtsms_cron_key,
@@ -43,7 +41,7 @@ final class CronKey
      * @param bool  $url_enabled The cron_url_enabled setting
      * @param string $stored     The stored key (Config::cronKey(): '' when none or malformed)
      * @param mixed $supplied    What the request carried; anything that is not a string is refused
-     * 2026-10-21 17:31 +03: #[\SensitiveParameter] on both keys (Task 1.17 review Important 2), task 596.
+     * #[\SensitiveParameter] on both keys.
      */
     public static function deny(
         bool $url_enabled,
@@ -76,8 +74,7 @@ final class CronKey
      * @param array<string,mixed> $post   $_POST
      *
      * @return mixed
-     * 2026-10-21 17:31 +03: #[\SensitiveParameter] on both arrays, they carry the key (Task 1.17 review Important
-     * 2), task 596.
+     * #[\SensitiveParameter] on both arrays, they carry the key ( review Important
      */
     public static function supplied(
         #[\SensitiveParameter]

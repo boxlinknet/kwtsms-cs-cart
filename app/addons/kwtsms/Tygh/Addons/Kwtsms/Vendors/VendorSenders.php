@@ -2,10 +2,8 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Vendors/VendorSenders.php
- * CREATED:   2026-11-15 20:31 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
- * WHAT:      The Sender ID of one Multi-Vendor vendor (M3.18, G2, P3-75): a root administrator picks it from the
+ * WHAT:      The Sender ID of one Multi-Vendor vendor: a root administrator picks it from the
  *            synced Sender ID list on the Vendor SMS page; the vendor SMS (receiver V) and the customer SMS of that
  *            vendor's own order (receiver C) go out under it while the setting vendor_sender_ids is ON.
  * WHY:       A marketplace vendor wants its customers to see the vendor's own approved Sender ID. The value is never
@@ -42,7 +40,7 @@ class VendorSenders
     /** @var AdminAlerts|null */
     private $alerts;
 
-    /** @var array<int,bool> company ids whose invalid-value alert was decided in this request (M5, task 596) */
+    /** @var array<int,bool> company ids whose invalid-value alert was decided in this request */
     private $alerted = [];
 
     /** @var array<int,string> company id => stored value read in this request */
@@ -73,7 +71,7 @@ class VendorSenders
         if ($this->usable($own)) {
             return $own;
         }
-        // 2026-11-16 09:50 +03: M3.18 review round 1 (M4, M5), task 596. An empty synced list (new account, failed
+        // M3.18 review round 1. An empty synced list (new account, failed
         // first sync) falls back silently, and the alert decision is made once per company per request.
         if ($this->state->senderIds() !== [] && empty($this->alerted[$company_id])) {
             $this->alerted[$company_id] = true;
@@ -106,7 +104,7 @@ class VendorSenders
         if (!in_array($sender_id, $this->state->senderIds(), true)) {
             return ['ok' => false, 'reason' => 'not_in_list'];
         }
-        // 2026-11-16 09:50 +03: M3.18 review round 1 (M2), task 596. A banned id is not on the pick list either.
+        // M3.18 review round 1. A banned id is not on the pick list either.
         if ($this->state->isSenderBanned($sender_id)) {
             return ['ok' => false, 'reason' => 'banned'];
         }
@@ -117,7 +115,7 @@ class VendorSenders
     }
 
     /**
-     * 2026-11-16 09:50 +03: M3.18 review round 1 (I1), task 596. The one rule for marking an SMS "send under the
+     * M3.18 review round 1. The one rule for marking an SMS "send under the
      * vendor's own Sender ID", used by the order notifier and by the Logs resend so they cannot drift: Multi-Vendor
      * only, a vendor order (company > 0), never the per-checkout SMS (order id = parent id); V always, C only for an
      * order of one vendor (order id > 0, not a parent order); never A.

@@ -2,12 +2,10 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Log/PrunableLogStoreInterface.php
- * CREATED:   2026-10-21 01:56 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Optional capability of a log store: delete ONE chunk of rows older than a time, so a caller can watch
  *            the clock between chunks.
- * WHY:       Task 1.7 fix round 1 item 5. The daily prune_logs job must stop after 120 s and go on at the next cron
+ * WHY:. The daily prune_logs job must stop after 120 s and go on at the next cron
  *            run, so the first prune of a very large table cannot outlive the 600 s cron lock;
  *            LogStoreInterface::deleteOlderThan() loops until the table is done. A separate interface keeps
  *            LogStoreInterface (and every double of it) unchanged, the way BulkLogStoreInterface does.

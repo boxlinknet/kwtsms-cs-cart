@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Orders/RuntimeFlags.php
- * CREATED:   2026-10-21 01:52 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Request-scoped order flags shared by the order hooks and the SMS transport (the PRD's
  *            runtime.kwtsms.* values): new_order.<id>, edit.<id>, manual.<id>, checkout.<parent id>, cascade.<id>.

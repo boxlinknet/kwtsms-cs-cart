@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Events/VendorPlanSmsData.php
- * CREATED:   2026-11-15 01:44 +03
- * TASK:      596 M3.6
  * AUTHOR:    kwtSMS
  * WHAT:      The data_class of the vendor_plans.plan_changed declaration (schemas/kwtsms/events.php, receivers A and
  *            V). enrich() reads the company's CURRENT plan id from ?:companies.plan_id and sets kwtsms_ctx.company_id
@@ -11,7 +9,7 @@
  *            {plan_name}, the plan's name in the language the SMS is rendered in (VendorPlan::model, '' when the
  *            class is missing), trimmed, white space collapsed and cut to MAX_NAME. old_plan_id and new_account of the
  *            core payload are ignored.
- * WHY:       Task M3.6 (B6, P3-67). The core payload has only company_id, old_plan_id, lang_code and new_account: no
+ * WHY: The core payload has only company_id, old_plan_id, lang_code and new_account: no
  *            new plan id and no plan name. vendor_plans dispatches the event from its update_company hook, after the
  *            UPDATE of ?:companies (core fn_update_company writes the row at fn.companies.php:1020 and calls the hook
  *            at :1052), so the column already holds the NEW plan when this runs (spike 2026-11-15). The dedupe key
@@ -105,7 +103,7 @@ final class VendorPlanSmsData implements DeclaredSmsData, PayloadEnricher
             $lang = 'en';
         }
 
-        // 2026-11-15 18:13 +03: task 596 M3.6 fix round 1 (I3). {company_id}: the numeric id (not the vendor name:
+        // M3.6. {company_id}: the numeric id (not the vendor name:
         // at account creation the name is public application input).
         $company = $ctx['company_id'] ?? 0;
         $company = is_scalar($company) && !is_bool($company) && ctype_digit((string) $company) ? (int) $company : 0;

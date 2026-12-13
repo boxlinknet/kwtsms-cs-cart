@@ -2,10 +2,8 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Codes/NoticeLimiter.php
- * CREATED:   2026-10-29 20:03 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
- * WHAT:      The limits of the "your number was changed" notice to the old phone (branch review I1, ruling P3-R14):
+ * WHAT:      The limits of the "your number was changed" notice to the old phone:
  *            the request that triggers the notice counts against the per-IP hour and day buckets (the same buckets as
  *            a code request), and one account gets at most 1 notice per hour. refusal() returns null when the notice
  *            may go out, else the reason it is skipped ('ip_hour', 'ip_day', 'account_hour'); a skip leaves a debug

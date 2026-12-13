@@ -2,12 +2,10 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Auth/TwoFactorStats.php
- * CREATED:   2026-11-07 02:46 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Read-only numbers about two-step sign-in for the Integrations page and the Dashboard checklist: how many
  *            accounts of each user type have it on, and how many administrators have fewer than N backup codes left.
- * WHY:       Task M2.7 (1.3.0). "Backup codes left under 3 for any admin" (PRD 6.12) must be visible to the store owner
+ * WHY: (1.3.0). "Backup codes left under 3 for any admin" (PRD 6.12) must be visible to the store owner
  *            before an administrator is locked out of the SMS path with no way back. Only counts, never a phone or a
  *            code.
  * USAGE:     $by_type = TwoFactorStats::enrolledByType();       // ['A' => 2, 'C' => 40, 'V' => 0]
@@ -31,7 +29,7 @@ class TwoFactorStats
      */
     public static function enrolledByType(): array
     {
-        // 2026-11-07 02:47 +03: Task M2.7, task 596. ANALYZE at 200,000 enrolled rows (docs/evidence/1.3.0/M2.7): the
+        // ANALYZE at 200,000 enrolled rows (docs/evidence/1.3.0/M2.7): the
         // join driven from kwtsms_twofa read 175 ms; vendors and administrators are few, so they are counted from the
         // users side (STRAIGHT_JOIN, one PRIMARY lookup each) and customers are the enabled total minus those two.
         $out = ['A' => 0, 'V' => 0, 'C' => 0];
@@ -51,7 +49,7 @@ class TwoFactorStats
     /** Active administrators with two-step on. */
     public static function adminsEnrolled(): int
     {
-        // 2026-11-07 02:47 +03: Task M2.7, task 596. STRAIGHT_JOIN from users: 25 ms against 143 ms at 200,000 rows.
+        // STRAIGHT_JOIN from users: 25 ms against 143 ms at 200,000 rows.
         return (int) db_get_field(
             "SELECT COUNT(*) FROM ?:users u STRAIGHT_JOIN ?:kwtsms_twofa t ON t.user_id = u.user_id AND t.enabled = 'Y'"
             . " WHERE u.user_type = 'A' AND u.status = 'A'"
@@ -63,7 +61,7 @@ class TwoFactorStats
      */
     public static function adminsLowOnBackupCodes(int $min = self::LOW_BACKUP_CODES): int
     {
-        // 2026-11-07 02:47 +03: Task M2.7, task 596. STRAIGHT_JOIN from users, as adminsEnrolled(): 26 ms at 200k rows.
+        // STRAIGHT_JOIN from users, as adminsEnrolled(): 26 ms at 200k rows.
         return (int) db_get_field(
             "SELECT COUNT(*) FROM ?:users u STRAIGHT_JOIN ?:kwtsms_twofa t ON t.user_id = u.user_id AND t.enabled = 'Y'"
             . " WHERE u.user_type = 'A' AND u.status = 'A' AND ("

@@ -2,8 +2,6 @@
 
 /*
  * FILE:      upgrades/1.4.0/scripts/post.php
- * CREATED:   2026-11-12 02:02 +03
- * TASK:      596 M3.0
  * AUTHOR:    kwtSMS
  * WHAT:      Post-upgrade script of the kwtSMS 1.4.0 upgrade packages (1.3.0 -> 1.4.0 and the chained 1.2.0 / 1.1.0 /
  *            1.0.0 -> 1.4.0): from 1.0.0 the 1.1.0 migration file first (the package carries it); from 1.0.0 and
@@ -12,7 +10,7 @@
  *            PostUpgrade140::runReported() (settings, templates, language values, add-on version 1.4.0 last).
  * WHY:       The Upgrade Center runs migrations before it copies the files, so the 1.4.0 settings, language files and
  *            version can only be handled after the copy. The add-on version is still the old one when this script
- *            starts, so it tells the path. PostUpgrade140 is a NEW class (P3-80): the request may have the old
+ *            starts, so it tells the path. PostUpgrade140 is a NEW class: the request may have the old
  *            PostUpgrade and PostUpgrade130 loaded, which cannot carry 1.4.0 behaviour. Nothing here turns a feature
  *            on or writes a switch, condition or vendor sender row (PRD 13).
  * USAGE:     Named in content/package.json under "scripts": {"post": "post.php"}; included by the Upgrade Center.
@@ -37,7 +35,7 @@ if ($kwtsms_from === '1.0.0' || $kwtsms_from === '1.1.0') {
 if ($kwtsms_from === '1.0.0' || $kwtsms_from === '1.1.0' || $kwtsms_from === '1.2.0') {
     // The 1.3.0 content (from 1.2.0 with the rc wording refresh first). It writes version 1.3.0; it sees a stored
     // 1.2.0 after the step above and does not repeat it.
-    // 2026-11-17 15:14 +03: review M2, task 596. A failed 1.3.0 step is reported once: PostUpgrade140 would run it
+    // A failed 1.3.0 step is reported once: PostUpgrade140 would run it
     // again as
     // its step (1) and fail the same way (two notices, two debug rows). The self-heal retries both later.
     $kwtsms_130_ok = \Tygh\Addons\Kwtsms\Upgrade\PostUpgrade130::runReported($kwtsms_from);

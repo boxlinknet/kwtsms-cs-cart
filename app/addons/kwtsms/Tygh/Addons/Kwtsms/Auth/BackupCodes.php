@@ -2,13 +2,11 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Auth/BackupCodes.php
- * CREATED:   2026-11-05 07:25 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
- * WHAT:      The one-time backup codes of an enrolled administrator or vendor administrator (P3-52 (3), Open 3): ten
+ * WHAT:      The one-time backup codes of an enrolled administrator or vendor administrator: ten
  *            codes of ten characters from ABCDEFGHJKLMNPQRSTUVWXYZ23456789 shown as XXXXX-XXXXX, drawn from a CSPRNG,
  *            stored only as a keyed hash with a salt of its own (table kwtsms_backup_codes), accepted once.
- * WHY:       Task M2.2b. When the SMS cannot be sent (gateway down, balance zero, sender not allowed) an enrolled
+ * WHY: When the SMS cannot be sent (gateway down, balance zero, sender not allowed) an enrolled
  *            administrator would be locked out; a backup code signs in instead of the SMS code. The plain codes exist
  *            only in the return value of generate(): the caller shows them once and never stores or logs them.
  * USAGE:     $codes = Tygh::$app['kwtsms.backup_codes'];
@@ -76,7 +74,7 @@ class BackupCodes
             $this->insertRow($user_id, $hash, $salt, $now);
         }
 
-        // 2026-11-05 11:25 +03: Task M2.2b fix 1 (review M4), task 596: the plain code is kept out of stack traces.
+        // fix 1: the plain code is kept out of stack traces.
         return array_map(static function (
             #[\SensitiveParameter]
             string $code
@@ -110,7 +108,7 @@ class BackupCodes
         return $won > 0 && $this->claim($won, $this->now()) === 1;
     }
 
-    /** 2026-11-05 07:27 +03: Task M2.2b, task 596. Deletes the account's whole set (used and unused), exact user id. */
+    /** Deletes the account's whole set (used and unused), exact user id. */
     public function clear(int $user_id): void
     {
         if ($user_id > 0) {

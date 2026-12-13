@@ -2,15 +2,13 @@
 
 /*
  * FILE:      app/addons/kwtsms/controllers/frontend/commerceml.pre.php
- * CREATED:   2026-11-05 02:26 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Pre-controller of the commerceml add-on's frontend controller: an HTTP Basic request whose password is
  * right
  *            for an account that needs an SMS code (2FA) is answered 401 with no body and the commerceml controller
  * never
  *            runs.
- * WHY:       Task M2.2a fix 1 (review I2, SafatMall B3). commerceml signs an administrator or vendor in with e-mail and
+ * WHY: fix 1. commerceml signs an administrator or vendor in with e-mail and
  *            password over HTTP Basic and fn_fill_auth() (its controllers/frontend/commerceml.php:60 and
  *            src/Commands/AuthCommandHandler.php:76), never through fn_login_user(), so neither the login_user_pre hook
  * nor

@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/schemas/kwtsms/events.php
- * CREATED:   2026-10-21 01:52 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The kwtsms events schema: notification events (other than the order status events, which are always
  *            covered) that get the SMS transport, with their receivers and the placeholder map. Base file; other
@@ -12,7 +10,7 @@
  *            classes in its own notification schema (a disabled kwtsms would then fatal the store). Every declared
  *            event starts with its SMS switch OFF (fail-closed); nothing is sent until the merchant switches it on
  *            and writes a text for it on the Templates page.
- *            Format (v2, 2026-10-22 17:13 +03, Task A4, task 596; every 1.0.0 key keeps its meaning, every v2 key is
+ *            Format (v2; every 1.0.0 key keeps its meaning, every v2 key is
  * optional,
  *            a wrong one is ignored; every path is a dotted path into the event data):
  *            event id => [
@@ -34,7 +32,7 @@
  *                'group'        => 'langvar',                        // Templates page heading
  *                'data_class'   => \Acme\Sms\ShippedData::class,   // implements Notifications\DeclaredSmsData
  *            ]
- *            2026-10-23 06:02 +03: Cleanup CA1-8 (A4 M5), task 596: a declaration whose dedupe key names the path of a
+ *            Cleanup CA1-8: a declaration whose dedupe key names the path of a
  *            'secret' placeholder is refused (the whole event is ignored): the key is stored and shown as the reason.
  *            A core event gets the SMS transport only for receivers its merged notification schema already has; the
  *            add-on's own kwtsms.* events get every declared receiver. Own events are declared twice: here
@@ -46,18 +44,18 @@
 defined('BOOTSTRAP') or die('Access denied');
 
 $schema = [
-    // 2026-10-22 22:23 +03: Task A8 (SafatMall F4, R9), task 596. V is the vendor of a child order of a Multi-Vendor
+    // V is the vendor of a child order of a Multi-Vendor
     // checkout (kept only
     // in Multi-Vendor): its approved number, its monthly quota, one SMS per child order (key order_placed:<child>:V),
     // default OFF.
     'kwtsms.order_placed' => [
         'receivers' => ['C', 'A', 'V'],
     ],
-    // 2026-10-22 17:59 +03: Task A5 (SafatMall F2), task 596. Core's order.updated: the admin edited or saved an order
+    // Core's order.updated: the admin edited or saved an order
     // (Orders > details, or Order management). C and A (V comes with B6). Sent once per order and receiver in 10
     // minutes (saving again is a duplicate_event). An order flagged new or admin-created in this request is
     // superseded by the order-placed SMS (OrderNotifier). Default OFF.
-    // 2026-11-15 01:51 +03: task 596 M3.6 (P3-67). V (Multi-Vendor only; Ultimate drops it): the vendor of the child
+    // M3.6. V (Multi-Vendor only; Ultimate drops it): the vendor of the child
     // order, for a change an administrator made (never one the vendor made itself, self_triggered), its approved
     // number and monthly quota as for every V SMS; the same key and window as C and A.
     'order.updated' => [
@@ -67,7 +65,7 @@ $schema = [
         'dedupe' => ['key' => 'updated:{order_info.order_id}:{receiver}', 'window' => 600],
         'opt_out' => true,
     ],
-    // 2026-10-22 17:59 +03: Task A5, task 596. Core's order.shipment_updated (a shipment was created, with or
+    // Core's order.shipment_updated (a shipment was created, with or
     // without a tracking number): C only. One SMS per shipment, ever. tracking_number is cleaned by ShipmentSmsData.
     // Default OFF.
     'order.shipment_updated' => [
@@ -82,7 +80,7 @@ $schema = [
         'group' => 'kwtsms.templates.group_order_updates',
         'data_class' => \Tygh\Addons\Kwtsms\Orders\ShipmentSmsData::class,
     ],
-    // 2026-10-22 19:08 +03: Task A6 (SafatMall F5 part), task 596. Core's profile.created.c (a customer account was
+    // Core's profile.created.c (a customer account was
     // created and
     // the Notify box was on): the welcome SMS, C only, once per account. The password of the event data is never
     // mapped. Default OFF.
@@ -94,14 +92,14 @@ $schema = [
         'storefront' => 'storefront_id',
         'user_id' => 'user_data.user_id',
         'dedupe' => ['key' => 'created:{user_data.user_id}:{receiver}', 'window' => 0],
-        // 2026-10-22 20:27 +03: Task A6 fix round 1 (P2-R12), task 596. A storefront registration sends only while
+        // A storefront registration sends only while
         // the core antibot
         // scenario "register" is active (public form, PRD 6.5 / R25); admin-created customers are not gated.
         'public_form' => 'register',
         'group' => 'kwtsms.templates.group_profile',
         'data_class' => \Tygh\Addons\Kwtsms\Profiles\ProfileSmsData::class,
     ],
-    // 2026-10-22 19:08 +03: Task A6, task 596. Core's profile.password_recover.c (a customer asked for a password
+    // Core's profile.password_recover.c (a customer asked for a password
     // reset): the SMS
     // carries the reset link (placeholder reset_url, built by ProfileSmsData from the ekey). The link and the ekey
     // are secrets: masked in every log copy (secret_values), the outbox row expires with the ekey (ttl 900). One SMS
@@ -124,7 +122,7 @@ $schema = [
         'group' => 'kwtsms.templates.group_profile',
         'data_class' => \Tygh\Addons\Kwtsms\Profiles\ProfileSmsData::class,
     ],
-    // 2026-10-22 19:08 +03: Task A6, task 596. The add-on's own event (schemas/notifications/events.post.php): the
+    // The add-on's own event (schemas/notifications/events.post.php): the
     // administrator is told
     // when a customer registers on the storefront or at checkout (P2-7). A only. Default OFF.
     'kwtsms.customer_registered' => [
@@ -135,12 +133,12 @@ $schema = [
         'storefront' => 'storefront_id',
         'user_id' => 'user_data.user_id',
         'dedupe' => ['key' => 'registered:{user_data.user_id}:A', 'window' => 0],
-        // 2026-10-22 20:27 +03: Task A6 fix round 1 (P2-R12), task 596. Same antibot rule as the welcome SMS.
+        // Same antibot rule as the welcome SMS.
         'public_form' => 'register',
         'group' => 'kwtsms.templates.group_profile',
         'data_class' => \Tygh\Addons\Kwtsms\Profiles\ProfileSmsData::class,
     ],
-    // 2026-10-22 21:28 +03: Task A7 (SafatMall F5 part, P2-10), task 596. The add-on's own event (also in
+    // The add-on's own event (also in
     // schemas/notifications/events.post.php): a product's stock crossed the low-stock threshold. A is the
     // administrator (marketplace products and every Ultimate product), V the vendor (Multi-Vendor only, its approved
     // number). One SMS per receiver and request: the first product plus {more_count}. No dedupe here: the 24 h key
@@ -152,7 +150,7 @@ $schema = [
         'group' => 'kwtsms.templates.group_products',
         'data_class' => \Tygh\Addons\Kwtsms\Orders\LowStockSmsData::class,
     ],
-    // 2026-10-23 00:14 +03: Task A9 (SafatMall F5 part, R6, R7), task 596. The add-on's own event (also in
+    // The add-on's own event (also in
     // schemas/notifications/events.post.php): the balance crossed the low-balance threshold. A only (the staff phone
     // list, cap_admin_day). One SMS per crossing: the key carries the crossing time (Alerts\LowBalanceSms).
     // Default OFF.
@@ -163,13 +161,13 @@ $schema = [
         'dedupe' => ['key' => 'low_balance:{crossing_at}:{receiver}', 'window' => 0],
         'group' => 'kwtsms.events_group',
     ],
-    // 2026-11-06 22:07 +03: Task M2.11 (P3-41, P3-57), task 596. The add-on's own event (also in
+    // The add-on's own event (also in
     // schemas/notifications/events.post.php): more sends failed within 15 minutes than fail_spike_threshold. A only
     // (the staff phone list, cap_admin_day). One SMS per clock hour: the key carries the hour start (Alerts\FailSpike).
     // Default OFF; the attempts of this event are not counted by the spike check, so it cannot raise itself.
     'kwtsms.send_fail_spike' => [
         'receivers' => ['A'],
-        // 2026-11-07 02:46 +03: Task M2.7 (M2.11 review minor), task 596. The placeholder is window_minutes
+        // The placeholder is window_minutes
         // (data key minutes).
         'placeholders' => ['count' => 'count', 'window_minutes' => 'minutes'],
         'storefront' => 'storefront_id',
@@ -178,7 +176,7 @@ $schema = [
     ],
 ];
 
-// 2026-11-14 05:30 +03: Task M3.2 (B2, P3-62, P3-63, P3-64), task 596. Call request SMS: the staff alert of a call
+// Call request SMS: the staff alert of a call
 // request (call_requests.request_created) and of a "buy with one click" request about a product
 // (call_requests.request_about_product_created). A and V: core's merged notification schema decides which of them an
 // event really has (Ultimate: A; Multi-Vendor: request_created A and V, the product request V only), V only in
@@ -206,7 +204,7 @@ foreach (['call_requests.request_created', 'call_requests.request_about_product_
     ];
 }
 
-// 2026-11-14 09:41 +03: Task M3.3 (B3, P3-63, P3-64, P3-65), task 596. Back in stock: core dispatches
+// Back in stock: core dispatches
 // product.back_in_stock once per company group with the subscribers' E-MAIL addresses only. OrderNotifier hands it
 // to Orders\BackInStockNotifier (after the storefront switch), which looks up the registered, active customer accounts
 // with a phone (one SELECT per 500 e-mails), caps the fan-out at bis_max_recipients (1..500, below the kwtSMS queue
@@ -229,7 +227,7 @@ $schema['product.back_in_stock'] = [
     'group' => 'kwtsms.templates.group_products',
 ];
 
-// 2026-11-12 07:40 +03: Task M3.1 (B1, P3-62, P3-63, P3-64), task 596. RMA return status SMS: one declaration per
+// RMA return status SMS: one declaration per
 // return status, event id rma.status_changed.<status lower case> as core's rma schema names them
 // (rma/schemas/notifications/events.post.php:94 reads the same statuses with the same call at the same time). Only
 // while
@@ -279,7 +277,7 @@ try {
     }
 }
 
-// 2026-11-14 13:26 +03: Task M3.4 (B4, P3-62, P3-63, P3-64), task 596. Gift certificate SMS to the PURCHASER: one
+// Gift certificate SMS to the PURCHASER: one
 // declaration per certificate status, event id gift_certificates.gift_certificate.status_changed.<status lower case> as
 // core's gift_certificates schema names them (gift_certificates/schemas/notifications/events.post.php reads the same
 // statuses with the same call), and gift_certificates.gift_certificate.updated. Only while the gift_certificates
@@ -318,15 +316,15 @@ try {
                 'storefront' => 'kwtsms_ctx.storefront_id',
                 'company_id' => 'kwtsms_ctx.company_id',
                 'dedupe' => [
-                    // 2026-11-14 15:41 +03: no {event}: one admin save fires status_changed then updated with the
-                    // same new status, the second is a duplicate, so the purchaser gets one SMS; task 596 M3.4
+                    // no {event}: one admin save fires status_changed then updated with the
+                    // same new status, the second is a duplicate, so the purchaser gets one SMS M3.4
                     // review I1.
                     'key' => 'gc:{certificate_data.gift_cert_id}:{certificate_data.status}:{receiver}',
                     'window' => 86400,
                     'required' => true,
                 ],
                 'opt_out' => true,
-                // 2026-11-17 00:20 +03: task M3.22 P2 (M3.5 review M3), task 596. The purchaser gets at most 5 such
+                // task M3.22 P2. The purchaser gets at most 5 such
                 // SMS a day (OrderNotifier::CUSTOMER_DAILY_CEILING).
                 'customer_cap' => 'gift',
                 'group' => 'kwtsms.templates.group_gift_certificates',
@@ -350,7 +348,7 @@ try {
     }
 }
 
-// 2026-11-14 17:25 +03: Task M3.5 (B5, P3-62, P3-63, P3-64), task 596. Review, discussion and vendor communication
+// Review, discussion and vendor communication
 // alerts. Event ids are core's: the six discussion.<products|testimonials|orders|categories|pages|vendors>.new_post
 // (vendors only in Multi-Vendor; A, and V where core's merged schema has it), product_reviews.new_post (A, V),
 // vendor_communication.message_received (C, A, V), .order_message_received (C, V) and
@@ -365,13 +363,13 @@ try {
 // vendor thread is a service message, not under the order-SMS opt-out (Open 5), and goes only for a vendor-to-customer
 // thread. Default OFF (no switch row). No add-on function is called here (SchemaFuncPhpGuardTest).
 $community_dedupe = [
-    // 2026-11-14 21:32 +03: task 596 M3.5 review I2. key_company is the vendor for V and C
+    // M3.5 review I2. key_company is the vendor for V and C
     // and 0 for A (one store-wide administrator SMS).
     'key' => 'rev:{event}:{receiver}:{kwtsms_ctx.key_company}:{kwtsms_ctx.scope}:{hour}',
     'window' => 3600,
     'required' => true,
 ];
-// 2026-11-14 21:40 +03: task 596 M3.5 review M4. Core's merged schema has a V receiver on products, orders, pages
+// M3.5 review M4. Core's merged schema has a V receiver on products, orders, pages
 // and vendors only.
 $community_discussions = [
     'products' => ['A', 'V'],
@@ -400,7 +398,7 @@ $schema['product_reviews.new_post'] = [
     'company_id' => 'kwtsms_ctx.company_id',
     'dedupe' => $community_dedupe,
     'group' => 'kwtsms.templates.group_community',
-    // 2026-11-14 21:32 +03: task 596 M3.5 review I1. The V text keeps the 10/day ceiling and the quota
+    // M3.5 review I1. The V text keeps the 10/day ceiling and the quota
     // reserve (no antibot gate).
     'vendor_cap' => 'reviews',
     'data_class' => \Tygh\Addons\Kwtsms\Events\CommunitySmsData::class,
@@ -421,9 +419,9 @@ foreach (
         'storefront' => 'storefront_id',
         'company_id' => 'kwtsms_ctx.company_id',
         'dedupe' => $community_dedupe,
-        // 2026-11-14 21:32 +03: task 596 M3.5 review I1. The V text keeps the 10/day ceiling and the quota reserve.
+        // M3.5 review I1. The V text keeps the 10/day ceiling and the quota reserve.
         'vendor_cap' => 'messages',
-        // 2026-11-17 00:20 +03: task M3.22 P2 (M3.5 review M3), task 596. A customer gets at most 5 vendor reply SMS a
+        // task M3.22 P2. A customer gets at most 5 vendor reply SMS a
         // day (OrderNotifier::CUSTOMER_DAILY_CEILING), over every vendor.
         'customer_cap' => 'messages',
         'group' => 'kwtsms.templates.group_community',
@@ -431,7 +429,7 @@ foreach (
     ];
 }
 
-// 2026-11-15 01:51 +03: task 596 M3.6 (B6). Core's vendor_plans.plan_changed (Multi-Vendor, vendor_plans add-on):
+// M3.6. Core's vendor_plans.plan_changed (Multi-Vendor, vendor_plans add-on):
 // the administrator (A) and the vendor (V) learn the vendor's plan changed. The core payload has only company_id,
 // old_plan_id, lang_code and new_account: VendorPlanSmsData reads the company's current plan id (kwtsms_ctx.plan_id)
 // and computes {plan_name}. One SMS per company, plan and receiver in 24 h (saving the same plan again is a

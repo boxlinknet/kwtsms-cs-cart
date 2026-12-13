@@ -2,12 +2,10 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Notifications/EventConditions.php
- * CREATED:   2026-11-16 12:55 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
- * WHAT:      The SMS conditions of one event, receiver and storefront (P3-68): a minimum order total, a list of
+ * WHAT:      The SMS conditions of one event, receiver and storefront: a minimum order total, a list of
  *            payment methods, a list of shipping methods, and "staff quiet hours" for an admin or vendor alert.
- * WHY:       Task M3.7 (B7): a merchant wants the admin alert only for orders of 5 KWD or more, a vendor alert only
+ * WHY:: a merchant wants the admin alert only for orders of 5 KWD or more, a vendor alert only
  *            for one payment method, or a night alert held until the quiet window ends.
  * USAGE:     $c = Tygh::$app['kwtsms.event_conditions'];
  *            $r = $c->passes('order.status_changed.c', 'C', $storefront_id, $order);
@@ -30,11 +28,11 @@ class EventConditions
     public const REASON_MIN_TOTAL = 'condition_min_total';
     public const REASON_PAYMENT = 'condition_payment';
     public const REASON_SHIPPING = 'condition_shipping';
-    // 2026-11-16 16:40 +03: M3.7 fix round 1, task 596 (M1): a minimum is set but the order has no readable total.
+    // M3.7: a minimum is set but the order has no readable total.
     public const REASON_PLATFORM_MISSING = 'platform_missing';
 
     /** The decimal a minimum total is posted as: up to 10 integer digits and up to 3 fraction digits. */
-    // 2026-11-16 16:40 +03: M3.7 fix round 1, task 596 (M2): the D modifier, so a trailing newline no longer matches.
+    // M3.7: the D modifier, so a trailing newline no longer matches.
     public const DECIMAL = '/^\d{1,10}(\.\d{1,3})?$/D';
 
     /** At most this many ids of one list are stored (a store has far fewer methods; bounds the JSON). */
@@ -45,7 +43,7 @@ class EventConditions
     /** @var array<string,array{min_total:string,payment_ids:int[],shipping_ids:int[],staff_quiet:bool}> */
     private $cache = [];
 
-    /** @var array{payments:array<int,string>,shippings:array<int,string>}|null 2026-11-17 00:50 +03: P4 (task 596) */
+    /** @var array{payments:array<int,string>,shippings:array<int,string>}|null P4 */
     private $active = null;
 
     /**
@@ -60,19 +58,18 @@ class EventConditions
             return $none;
         }
         $cond = $this->effective($event_id, $receiver, max(0, $storefront_id));
-        // 2026-11-16 16:40 +03: M3.7 fix round 1, task 596 (I2): the placed events are exempt from quiet hours (plan
-        // ruling 17), so no staff_quiet for them.
+        // M3.7: the placed events are exempt from quiet hours (plan
         $none['staff_quiet'] = $cond['staff_quiet'] && $receiver !== 'C' && self::supportsQuiet($event_id);
         // Order conditions apply to an event that has an order; any other event ignores them.
         if ((int) ($order['order_id'] ?? 0) > 0) {
-            // 2026-11-17 01:30 +03: task M3.22 fix round 1 (I3, review M3.22), task 596. The stored ids are matched
+            // task M3.22. The stored ids are matched
             // exactly
             // as saved: a list of only inactive methods still refuses (never widens to "any"), a mixed list still
             // matches an old order paid by a method since disabled. The dialog shows the unavailable count only.
             if ($cond['min_total'] !== '') {
                 $total = self::totalOf($order);
                 if ($total === null) {
-                    // 2026-11-16 16:40 +03: M3.7 fix round 1, task 596 (M1): fail closed, but do not blame the order.
+                    // M3.7: fail closed, but do not blame the order.
                     return ['ok' => false, 'reason' => self::REASON_PLATFORM_MISSING, 'staff_quiet' => false];
                 }
                 if (self::compare($total, $cond['min_total']) < 0) {
@@ -138,8 +135,8 @@ class EventConditions
             'kwtsms.conditions.err_shipping',
             $errors
         );
-        // 2026-11-16 16:40 +03: M3.7 fix round 1, task 596 (I2): not for the placed events (exempt from quiet hours,
-        // plan ruling 17).
+        // M3.7: not for the placed events (exempt from quiet hours,
+        // plan).
         $quiet = ($receiver === 'A' || $receiver === 'V') && self::supportsQuiet($event_id)
             && isset($posted['staff_quiet']) && $posted['staff_quiet'] === '1';
         if ($errors !== []) {
@@ -162,7 +159,7 @@ class EventConditions
         if ($json === [] && ($storefront_id === 0 || !$this->hasRow($event_id, $receiver, 0))) {
             $this->deleteRow($event_id, $receiver, $storefront_id);
         } elseif ($json === []) {
-            // 2026-11-16 16:40 +03: M3.7 fix round 1, task 596 (I3): a storefront with an empty form while All
+            // M3.7: a storefront with an empty form while All
             // storefronts has a row stores "{}", an
             // override with no limits (effective() lets a storefront row win even when it is empty).
             $this->writeRow($event_id, $receiver, $storefront_id, '{}');
@@ -175,7 +172,7 @@ class EventConditions
     }
 
     /**
-     * 2026-11-16 16:40 +03: M3.7 fix round 1, task 596 (I3): whether the All storefronts row of this event and
+     * M3.7: whether the All storefronts row of this event and
      * receiver exists.
      */
     public function hasRow(string $event_id, string $receiver, int $storefront_id): bool
@@ -190,7 +187,7 @@ class EventConditions
     }
 
     /**
-     * 2026-11-17 00:50 +03: task M3.22 P4, task 596. How many of the stored ids are not an active method any more
+     * task M3.22 P4. How many of the stored ids are not an active method any more
      * (for the "N unavailable" line of the Conditions dialog).
      *
      * @param int[] $ids
@@ -204,7 +201,7 @@ class EventConditions
             $this->active = ['payments' => $this->activePayments(), 'shippings' => $this->activeShippings()];
         }
         $list = $this->active[$kind === 'shippings' ? 'shippings' : 'payments'];
-        // 2026-11-17 01:30 +03: fix round 1 (I3), task 596. An empty active list (a failed read, or no method on) says
+        // An empty active list (a failed read, or no method on) says
         // nothing about the ids: none is counted unavailable.
         if ($list === []) {
             return 0;
@@ -289,7 +286,7 @@ class EventConditions
             $out['min_total'] = $data['min_total'];
         }
         foreach (['payment_ids', 'shipping_ids'] as $name) {
-            // 2026-11-16 13:08 +03: a JSON object is not a list of ids: dropped, that limit is off (task 596 M3.7).
+            // a JSON object is not a list of ids: dropped, that limit is off.
             if (isset($data[$name]) && is_array($data[$name]) && $data[$name] === array_values($data[$name])) {
                 $ids = [];
                 foreach (array_slice($data[$name], 0, self::MAX_IDS) as $id) {
@@ -332,8 +329,8 @@ class EventConditions
     }
 
     /**
-     * 2026-11-16 16:40 +03: M3.7 fix round 1, task 596 (I2): quiet hours do not apply to kwtsms.order_placed and
-     * kwtsms.order_placed.multi (plan ruling 17).
+     * M3.7: quiet hours do not apply to kwtsms.order_placed and
+     * kwtsms.order_placed.multi.
      */
     public static function supportsQuiet(string $event_id): bool
     {

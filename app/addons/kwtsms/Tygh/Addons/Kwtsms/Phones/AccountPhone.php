@@ -2,13 +2,11 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Phones/AccountPhone.php
- * CREATED:   2026-10-24 15:29 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Helpers about "the account phone" of a customer: which user_data value it is (phone, else b_phone),
  *            whether a posted value changes the stored one (compared in canonical form), which country hint a
  *            phone field gets, and whether a profile form shows a phone field at all.
- * WHY:       Task M1.5 (P3-17, P3-21, PRD 6.3). Only a new or changed phone is checked; a legacy phone that is left
+ * WHY: Only a new or changed phone is checked; a legacy phone that is left
  *            alone must never block a profile save or a checkout, whatever shape it has.
  * USAGE:     AccountPhone::field($user_data);  AccountPhone::changed($posted, $stored, $hint_cc);
  *            AccountPhone::hint('b_phone', $_REQUEST['user_data'], $stored_user, $default_cc);
@@ -27,10 +25,10 @@ final class AccountPhone
     /** Phone field => the country field that decides its default calling code (PRD 6.3). */
     private const COUNTRY_FIELD = ['phone' => 'b_country', 'b_phone' => 'b_country', 's_phone' => 's_country'];
 
-    /** @var array<string,mixed>|null 2026-11-06 07:34 +03: Task M2.5, task 596. Test seam, see useSelection(). */
+    /** @var array<string,mixed>|null. Test seam, see useSelection(). */
     private static $seam_request = null;
 
-    /** @var string[]|null 2026-11-06 07:34 +03: Task M2.5, task 596. Test seam, see useSelection(). */
+    /** @var string[]|null. Test seam, see useSelection(). */
     private static $seam_allowed = null;
 
     /**
@@ -45,7 +43,7 @@ final class AccountPhone
     }
 
     /**
-     * 2026-10-24 17:12 +03: Task M1.6 (P3-27, P3-31), task 596. The canonical form of the account phone of $user_data,
+     * The canonical form of the account phone of $user_data,
      * or '' (no phone, or not a mobile): the field() value read with the calling code of its country field
      * (hint()), $stored being the user data the country may also come from. The profile save (the one index writer)
      * and the backfill both use this, so the same account gets the same index value either way.
@@ -68,7 +66,7 @@ final class AccountPhone
      * True when $posted is a different phone from $stored. Both are compared in canonical form
      * (50123401 and +96550123401 are the same phone); a value that is not a valid mobile compares as its raw
      * trimmed string, so a legacy value that is posted back unchanged is not a change.
-     * 2026-10-24 16:27 +03: example corrected (it named two different numbers), Task M1.5 fix round 1, task 596.
+     * example corrected (it named two different numbers).
      */
     public static function changed(
         string $posted,
@@ -76,7 +74,7 @@ final class AccountPhone
         string $hint_cc,
         ?string $stored_hint_cc = null
     ): bool {
-        // 2026-11-16 23:53 +03: M6 (branch review 1.2.0, task M3.22, task 596): the stored value is read with the
+        // M6: the stored value is read with the
         // calling code of the STORED country ($stored_hint_cc), the posted one with the posted country ($hint_cc).
         // Before, both used the posted hint, so a stored 50123401 (KW) posted back with the country changed to SA
         // compared equal and skipped B5 and C4. null keeps the old single-hint behaviour.
@@ -86,7 +84,7 @@ final class AccountPhone
     }
 
     /**
-     * 2026-11-16 23:53 +03: M6 (task M3.22, task 596). The calling code a STORED phone field is read with: the stored
+     * The calling code a STORED phone field is read with: the stored
      * country of its field, else the store default. Ignores the posted country and the country selector.
      *
      * @param array<string,mixed> $stored the stored user_data (may be [])
@@ -112,7 +110,7 @@ final class AccountPhone
      */
     public static function hint(string $field, array $posted, array $stored, string $default_cc): string
     {
-        // 2026-11-06 07:34 +03: Task M2.5 (C2, P3-55), task 596. A posted kwtsms_cc[<field>] (the storefront country
+        // A posted kwtsms_cc[<field>] (the storefront country
         // selector) that is one of the allowed countries is the first hint; anything else is ignored.
         $selected = self::requestSelection($field);
         if ($selected !== null) {
@@ -134,7 +132,7 @@ final class AccountPhone
     }
 
     /**
-     * 2026-11-06 07:34 +03: Task M2.5 (C2, P3-55), task 596. The calling code the country selector posted for $field,
+     * The calling code the country selector posted for $field,
      * or null: $posted is the kwtsms_cc request array (field => calling code); a value counts only when it is a string
      * of 1 to 4 digits without a leading zero AND one of $allowed (the customer_sms_countries, given only while the
      * selector is active). The browser never decides: the C3 check and the canonical form still run on the result.
@@ -156,7 +154,7 @@ final class AccountPhone
     }
 
     /**
-     * 2026-11-06 07:34 +03: Task M2.5 (C2, P3-55), task 596. Test seam of the request-level selection: $request is
+     * Test seam of the request-level selection: $request is
      * the kwtsms_cc array and $allowed the allowed calling codes; (null, null) is the live behaviour (the request's
      * kwtsms_cc and the allowed list of the add-on settings while the selector is active).
      *
@@ -206,7 +204,7 @@ final class AccountPhone
     }
 
     /**
-     * 2026-10-28 11:07 +03: Task M1.10a (B1), task 596. The name of the phone field the form of $location shows:
+     * The name of the phone field the form of $location shows:
      * 'phone' (preferred, it is the account phone), else 'b_phone', '' when neither. The registration code field
      * posts the phone of this input.
      *
@@ -245,7 +243,7 @@ final class AccountPhone
     }
 
     /**
-     * 2026-10-28 18:52 +03: Task M1.10a fix round 1 (review I5, M1, ruling P3-R12), task 596. The phone of the
+     * The phone of the
      * registration form:
      * 'account' is the store's account phone field (P3-17: phone, or b_phone when no section of the form location
      * has an active phone field), 'shown' is the phone field the form really shows ('' = none). The quick
@@ -292,7 +290,7 @@ final class AccountPhone
     }
 
     /**
-     * 2026-10-28 22:31 +03: Task M1.10b fix round 1 (review M3, P3-17), task 596. The phone input the code field of a
+     * The phone input the code field of a
      * phone change watches: $shown is the phone field of the profile form (formPhoneField()), $stored_users_phone the
      * stored users.phone of the customer. A shown b_phone is the account phone only while users.phone is empty; ''
      * = none.

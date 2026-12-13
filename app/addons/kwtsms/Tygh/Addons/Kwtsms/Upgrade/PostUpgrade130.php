@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Upgrade/PostUpgrade130.php
- * CREATED:   2026-11-04 18:19 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The content step of the 1.3.0 upgrade, run by upgrades/1.3.0/scripts/post.php after the Upgrade Center
  *            copied the files, and by PostUpgrade::selfHeal() for a stored version below 1.3.0: (1) from a stored
@@ -14,7 +12,7 @@
  *            (3) the settings addon.xml declares and the store lacks, created with their defaults while every stored
  *            value and per-storefront override is put back (P2-R6 method), (4) missing default SMS templates, (5)
  *            missing language variables (INSERT IGNORE: an edited value stays), (6) the add-on version 1.3.0 last.
- * WHY:       Milestone 2 (PRD 8 and 13, ruling P3-60). The migration (Kwtsms130) is DDL only because migrations run
+ * WHY:       Milestone 2. The migration (Kwtsms130) is DDL only because migrations run
  *            before the file copy; settings, language files and the version need the 1.3.0 files. This is a NEW class
  *            name on purpose: the Upgrade Center request has the OLD PostUpgrade loaded (the old func.php calls
  *            PostUpgrade::selfHeal() on the admin before_dispatch hook), so new behaviour cannot live there; this class
@@ -47,11 +45,11 @@ class PostUpgrade130
 
     /**
      * Default templates ("event_id|receiver") that must exist before the version is written: the two 1.2.0 ones
-     * (a stale class in the Upgrade Center request can leave them out, ruling P3-R16) and the 1.3.0 ones. The
-     * kwtsms.send_fail_spike row (receiver A) is added with its default text by Task M2.11; seedDefaults() below
+     * and the 1.3.0 ones. The
+     * kwtsms.send_fail_spike row (receiver A) is added with its default text by; seedDefaults() below
      * seeds whatever Templates\Defaults holds, so no change here is needed then except naming it in this list.
      */
-    // 2026-11-06 22:09 +03: Task M2.11 (ruling [M2.11] 2026-11-04 19:02), task 596. kwtsms.send_fail_spike (receiver A)
+    // kwtsms.send_fail_spike (receiver A)
     // joins the list: its default text is seeded by seedDefaults() and checked here before the version is written.
     private const TEMPLATES = ['otp.code|C', 'security.phone_changed|C', 'kwtsms.send_fail_spike|A'];
 
@@ -59,7 +57,7 @@ class PostUpgrade130
      * Language variables whose text changed between 1.2.0 and 1.3.0, with the text 1.2.0 shipped, per language
      * (name => lang => text). A task that rewrites an existing text adds the old one here. ASCII only (\u{} escapes).
      */
-    // 2026-11-11 21:34 +03: task 596. kwtsms.help.upgrade.p3 was rewritten in 43ab975 (the Upgrade Center names the
+    // kwtsms.help.upgrade.p3 was rewritten in 43ab975 (the Upgrade Center names the
     // broken .po file only for a syntax error); without its 1.2.0 text here, INSERT IGNORE kept the old paragraph on a
     // store upgraded from 1.2.0 (found by the 1.3.0 seal run). Texts byte-exact from tag v1.2.0, en and ar .po.
     private const SHIPPED_1_2_0 = [
@@ -306,7 +304,7 @@ class PostUpgrade130
                 throw new \RuntimeException('this CS-Cart has no ' . $core . '()');
             }
         }
-        // 2026-11-08 00:07 +03: M2.10 G7, task 596. A fn_update_addon_settings() with fewer than 4 parameters
+        // M2.10 G7. A fn_update_addon_settings() with fewer than 4 parameters
         // ignores the stored values we pass and rebuilds the section from defaults: the merchant's values would be
         // dropped. Refuse first; the run reports the step and retries.
         self::requireValueRestoringSettingsFunction(
@@ -325,7 +323,7 @@ class PostUpgrade130
     }
 
     /**
-     * 2026-11-08 00:07 +03: M2.10 G7, task 596. fn_update_addon_settings($scheme, $execute, $values, $vendor_values)
+     * M2.10 G7. fn_update_addon_settings($scheme, $execute, $values, $vendor_values)
      * must take all four parameters, or the stored values are not put back.
      *
      * @throws \RuntimeException When the function takes fewer than 4 parameters

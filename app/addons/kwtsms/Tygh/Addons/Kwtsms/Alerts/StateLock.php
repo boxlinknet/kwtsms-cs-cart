@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Alerts/StateLock.php
- * CREATED:   2026-10-23 05:47 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The database lock under which the low-balance crossing key (kwtsms_low_balance_sms) is read, changed
  *            and written: MariaDB GET_LOCK('kwtsms_lbal_<16 hex>', 2), one lock per store database. The same

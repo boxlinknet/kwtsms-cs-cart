@@ -1,11 +1,9 @@
 {*
  * FILE:      design/themes/responsive/templates/addons/kwtsms/views/kwtsms_twofa/profile.tpl
- * CREATED:   2026-11-04 22:48 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The storefront page "SMS code at sign-in": the state (on or off), a form that sends a code to the account
  *            phone (turning on) or to the current 2FA phone (turning off), and a form that takes the code.
- * WHY:       Task M2.2a (SafatMall B3, P3-49). Turning the second step on or off needs a code: the proof that the person
+ * WHY: Turning the second step on or off needs a code: the proof that the person
  *            holds the phone. The number is never typed here.
  * USAGE:     Rendered by controllers/frontend/kwtsms_twofa.php (GET profile). Variable kwtsms_twofa: enabled, masked,
  *            usable_phone, can_disable.
@@ -19,7 +17,7 @@
     {elseif $kwtsms_action == "disable" && !$kwtsms_twofa.can_disable}
         <p id="kwtsms_twofa_required_note">{__("kwtsms.twofa.required")|fn_html_escape}</p>
     {else}
-        <p>{if $kwtsms_action == "enable"}{* 2026-11-07 02:41 +03: Task M2.7 (ruling 22:04), task 596. The masked number (here and in the state line) is a bdi dir=ltr element, not a placeholder with isolate characters. *}{__("kwtsms.twofa.profile_enable_hint")|fn_html_escape} <bdi dir="ltr" class="kwtsms-twofa__number">{$kwtsms_twofa.masked}</bdi>{else}{__("kwtsms.twofa.profile_disable_hint")|fn_html_escape}{/if}</p>
+        <p>{if $kwtsms_action == "enable"}{* The masked number (here and in the state line) is a bdi dir=ltr element, not a placeholder with isolate characters. *}{__("kwtsms.twofa.profile_enable_hint")|fn_html_escape} <bdi dir="ltr" class="kwtsms-twofa__number">{$kwtsms_twofa.masked}</bdi>{else}{__("kwtsms.twofa.profile_disable_hint")|fn_html_escape}{/if}</p>
         <form name="kwtsms_twofa_profile_send" id="kwtsms_twofa_profile_send" action="{""|fn_url}" method="post">
             <input type="hidden" name="profile_action" value="{$kwtsms_action}" />
             {include file="buttons/button.tpl" but_text=__("kwtsms.twofa.profile_send") but_name="dispatch[kwtsms_twofa.profile_send]" but_role="submit" but_meta="ty-btn__primary"}

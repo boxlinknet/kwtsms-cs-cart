@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Sms/MessageCleaner.php
- * CREATED:   2026-10-20 21:20 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Message cleaning for every SMS body (PRD 6.2.1), the Unicode test, UTF-16 unit counting and
  *            page counting (PRD 6.2 step 9), literal escape decoding, and the stricter cleaner for
@@ -17,20 +15,19 @@
  *            hasHtmlLikeSpan() and the CALLER blocks the send (SmsService, outcome rejected, code
  *            LOCAL_HTML, no HTTP call). The page cap is also the caller's check, and the gateway has the
  *            last word on everything else.
- *            2026-10-20 21:41 +03, fix round 1, task 596: this paragraph replaced one that claimed a send
+ *            this paragraph replaced one that claimed a send
  *            "either goes out in a form the gateway accepts or is blocked".
- *            2026-10-20 22:04 +03, fix round 2, task 596: reworded again so it no longer opens by claiming
+ *            reworded again so it no longer opens by claiming
  *            that what is left is always accepted.
  * USAGE:     All methods are static and pure (no state, no CS-Cart calls, no I/O).
  *              MessageCleaner::clean($body)                  -> cleaned body ('' means blocked_empty)
  *              MessageCleaner::cleanForStorage($body)        -> clean() without the escape decoding, for
- *                                                               template bodies (2026-10-20 22:53 +03, ruling
- *                                                               R18, Task 1.8, task 596); clean(cleanForStorage(x))
+ *                                                               template bodies ruling
+ *                                                               R18); clean(cleanForStorage(x))
  *                                                               === clean(x), the escapes decode once, at send
  *              MessageCleaner::dropInvalidUtf8($text)        -> only the invalid UTF-8 bytes removed (2026-10-20
- *                                                               23:59 +03, Task 1.8 fix round 1, task 596)
  *              MessageCleaner::recleanPlaceholderValue($v)   -> cleanPlaceholderValue() without decoding the escapes
- *                                                               again (2026-10-21 00:46 +03, Task 1.8 fix round 2)
+ *                                                               again
  *              MessageCleaner::hasHtmlLikeSpan($cleaned)     -> true when a "<" is followed later by a ">"
  *                                                               (the gateway's ERR027 rule); the caller blocks
  *              MessageCleaner::cleanPlaceholderValue($name)  -> at most 20 characters on one line, no < or >,
@@ -41,11 +38,10 @@
  *              MessageCleaner::pages($body)                  -> GSM 160 / 153, Unicode 70 / 67
  *              MessageCleaner::MAX_PAGES                     -> 7; pages() may return more, the CALLER blocks
  *            Count the CLEANED body: clean() first, then pages(). The JS counter on the Templates page
- *            (Task 1.12) must give the same numbers; tests/fixtures/send-path-cases.json holds both.
+ *            must give the same numbers; tests/fixtures/send-path-cases.json holds both.
  * DEPENDS:   ext-mbstring (mb_convert_encoding, mb_substr, mb_chr), PCRE with UTF-8 support, PHP 7.4 to 8.3, and
  *            PhoneNormalizer::DIGITS_MAP (the 20 Arabic-Indic and Persian digits, one shared table).
- *            mb_chr added 2026-10-21 11:33 +03 with the \uXXXX decoder (ruling R40); this stamp added
- *            2026-10-21 13:03 +03 (review M7), task 596.
+ *            mb_chr added with the \uXXXX decoder; this stamp added
  *
  * UPSTREAM:  Port of kwtsms-php v1.7.1, src/MessageUtils.php (MIT, Copyright (c) 2026 kwtSMS / boxlink net).
  *            Commit  132285b9f39bcfe33925dfbf9ea614026b87240a
@@ -55,7 +51,7 @@
  *            (U+1F000-U+1FAFF, U+20E3, U+E0000-U+E007F, U+2600-U+27BF, U+FE00-U+FE0F), the control
  *            character removal and the digit map.
  *
- * DELIBERATE CHANGES FROM UPSTREAM (2026-10-20 21:20 +03, task 596):
+ * DELIBERATE CHANGES FROM UPSTREAM:
  *   1. API: clean_message() is clean(); added decodeEscapes(), isUnicode(), units(), pages(),
  *      cleanPlaceholderValue() and MAX_PAGES. Namespace and class name changed.
  *   2. PRD 6.2.1 order: invalid UTF-8, html_entity_decode, real tags and HTML comments, literal escapes,
@@ -79,16 +75,16 @@
  *   7. Smart quotes: U+2018 U+2019 U+201A U+201B to ', U+201C U+201D U+201E U+201F to "; U+2026 to "...".
  *   8. Literal escapes: \r\n, \n and \t decode; a doubled backslash collapses to one, so "\\n" is a literal
  *      backslash and n (procedure case 16c). A lone \r is NOT decoded (PRD 6.2.1 lists only the three).
- *      2026-10-21 11:33 +03, ruling R40, task 596: corrected. This item used to end "\uXXXX is NOT decoded; the
+ *      corrected. This item used to end "\uXXXX is NOT decoded; the
  *      gateway decodes \uXXXX itself", which made the local count read 6 ASCII characters where kwtSMS stores and
- *      bills one letter (Task 1.16 carry 14b: 80 A + 10 literal backslash-u0633 counted 1 page, charged 2).
+ *      bills one letter.
  *      \uXXXX is now decoded here, see item 20.
  *   9. Placeholder values (names): cleaned first (so hidden characters, entities and Arabic digits cannot
  *      hide a link), then URLs (scheme://, www., host/path), runs of 6 or more digits removed, then cut to
  *      20 code points, then trimmed. (Extended in change 12.)
  *  10. PHP 7.4 safe: no match, str_contains, named arguments; intdiv() and possessive PCRE quantifiers only.
  *
- * FIX ROUND 1 (2026-10-20 21:41 +03, task 596; review findings and controller rulings R13 and R14):
+ * FIX ROUND 1:
  *  11. Bare domains in placeholder values. A dotted token with a label from URL_TLDS after its first label
  *      (case-insensitive, also written evil[.]com or evil(.)com, with the path or query that follows) is
  *      removed: "evil.com", "bit.ly", "visit evil.com now", "x.com?a=1", "evil.com.Smith". A dotted token
@@ -108,7 +104,7 @@
  *      '"'. One em dash would turn the whole SMS into UCS-2 (70 / 67 per page instead of 160 / 153). U+00AB,
  *      U+00BB and U+2122 are left alone on purpose.
  *
- * FIX ROUND 2 (2026-10-20 22:04 +03, task 596; controller rulings after the round 1 review):
+ * FIX ROUND 2:
  *  16. Domain matching checks each hyphen-separated segment of every label after the first against URL_TLDS,
  *      so "evil.com-x", "evil.com--x", "evil.com-pay" and "evil.pay-com" are removed (an em dash maps to "-"
  *      first). "Jo.Smith-Co" is removed too; that cost is accepted. "Anne.Marie-Claire" stays.
@@ -116,12 +112,12 @@
  *  18. The WHY paragraph no longer claims that what is left is always accepted, and clean() and cleanBody()
  *      carry dated comments for the round 1 edits.
  *
- * CLEANUP BATCH (2026-10-21 08:35 +03, task 596):
+ * CLEANUP BATCH:
  *  19. The WHY paragraph no longer says the page count matches the gateway's count "exactly": it matches the kwtSMS
  *      rules in PRD 6.2 step 9, and the gateway has the last word on the billed count. Comment stamps that were
  *      later than the commit holding them (c908a6f, 21:56) are set to 21:56.
  *
- * TASK 1.16 FIX (2026-10-21 11:33 +03, ruling R40, task 596):
+ * TASK 1.16 FIX:
  *      New public method: MessageCleaner::decodeUnicodeEscapes($text) -> literal \uXXXX decoded the way kwtSMS decodes
  *      them, until none is left ('' when it does not settle); for callers that clean a value without clean().
  *  20. Literal \uXXXX escapes are decoded exactly as the kwtSMS /API/send/ handler decodes them (sendv2_decode_text(),
@@ -144,7 +140,7 @@
  *      "&#" with 1 to 10 digits up to U+10FFFF, the ";" optional (PHP 8.3 mb_decode_numericentity()).
  *      html_entity_decode() leaves "&#1;", "&#128;", "&#55357;" or "&#65534;" alone, so settleMarkup() now also runs
  *      that step (gatewayEntities()); a surrogate is removed. Named entities are not decoded by the gateway.
- *      2026-10-21 12:51 +03, review I1, task 596: corrected. This item said hex references are not decoded either; the
+ *      review I1: corrected. This item said hex references are not decoded either; the
  *      same mb_decode_numericentity() call decodes "&#x" (lowercase x) + 1 to 8 hex digits up to U+10FFFF, ";"
  *      optional, under the same decimal condition, and gatewayEntities() now decodes them too ("&#1114112; &#x80;"
  *      was 6 + 6 ASCII characters here and U+0080 there).
@@ -179,9 +175,9 @@ class MessageCleaner
      * case; matching is case-insensitive): the last label, or any label after the first, and each
      * hyphen-separated segment of such a label counts, so "evil.com-pay" and "evil.pay-com" match too.
      * Anything else, such as "Mr.Smith" or "A.B", is a name.
-     * 2026-10-20 21:41 +03: added with the bare-domain rule, fix round 1, task 596.
-     * 2026-10-20 22:04 +03: the hyphen-segment rule, fix round 2, task 596.
-     * 2026-10-21 08:35 +03: described here, cleanup item 5, task 596.
+     * added with the bare-domain rule.
+     * the hyphen-segment rule.
+     * described here.
      */
     public const URL_TLDS = [
         'com', 'net', 'org', 'info', 'biz', 'xyz', 'top', 'io', 'ly', 'me', 'co', 'app', 'link', 'site',
@@ -194,7 +190,7 @@ class MessageCleaner
 
     /**
      * The kwtSMS decoder's own pattern, verbatim (API/Send.php:57): an escaped surrogate pair (groups 1 and 2), or
-     * any four hex digits (group 3). 2026-10-21 11:33 +03: added, ruling R40, task 596.
+     * any four hex digits (group 3). added.
      */
     public const UNICODE_ESCAPE = '/\\\\u([dD][89abAB][0-9a-fA-F]{2})\\\\u([dD][c-fC-F][0-9a-fA-F]{2})'
         . '|\\\\u([0-9a-fA-F]{4})/';
@@ -209,10 +205,9 @@ class MessageCleaner
 
     /**
      * Smart quotes, dashes, primes and the ellipsis to ASCII.
-     * 2026-10-20 21:41 +03: dashes U+2012-U+2015 and U+2212 to "-", primes U+2032 and U+2033 to ' and ",
-     * ruling R14 (an em dash forces the whole SMS to UCS-2), task 596.
-     * 2026-10-20 22:04 +03: also the hyphen U+2010, the non-breaking hyphen U+2011 and the full-width
-     * hyphen-minus U+FF0D to "-" (same cost, same reason), round 2, task 596.
+     * dashes U+2012-U+2015 and U+2212 to "-", primes U+2032 and U+2033 to ' and ",
+     * also the hyphen U+2010, the non-breaking hyphen U+2011 and the full-width
+     * hyphen-minus U+FF0D to "-" (same cost, same reason).
      */
     private const TYPOGRAPHY = [
         "\u{2010}" => '-',
@@ -261,11 +256,11 @@ class MessageCleaner
      * in front of the run are swallowed ("-evil.com"). Group 1 is the run, group 2 the first character of a
      * path, query or fragment that follows it (looked at, not consumed, so a kept run does not hide a domain
      * in its query: "a.b?q=1x.com"). Possessive, so a long run of "a.a.a." or "a-a-a-" is scanned once.
-     * 2026-10-20 21:41 +03: bare-domain rule, fix round 1, task 596. 21:55: a label cannot be a lone
+     * bare-domain rule. 21:55: a label cannot be a lone
      * hyphen (the em dash maps to "-", so "evil.com.-" must still end the run at com). 21:56: the path is a
      * lookahead. Both found by the fuzz test.
-     * 2026-10-21 08:35 +03: the stamps 22:02 here, 21:58 (removeDomains) and 22:10 (settlePlaceholder)
-     * were later than the commit that holds them (c908a6f, 21:56); set to 21:56, cleanup item 5, task 596.
+     * the stamps 22:02 here, 21:58 (removeDomains) and 22:10 (settlePlaceholder)
+     * were later than the commit that holds them (c908a6f, 21:56); set to 21:56.
      */
     private const HOST_RUN = '~(?<![\p{L}\p{N}-])-*+([\p{L}\p{N}][\p{L}\p{N}-]*+'
         . '(?:(?:\.|\[\.\]|\(\.\))[\p{L}\p{N}][\p{L}\p{N}-]*+)++)(?=([/?#])?)~u';
@@ -278,9 +273,9 @@ class MessageCleaner
 
     /**
      * Hidden and bidi characters, C0 controls except TAB and LF, DEL and the C1 controls.
-     * 2026-10-20 21:41 +03: added U+034F, U+2061-U+2064, U+206A-U+206F, U+3164 and U+FFA0 (invisible
+     * added U+034F, U+2061-U+2064, U+206A-U+206F, U+3164 and U+FFA0 (invisible
      * math operators, deprecated format characters, grapheme joiner and Hangul fillers), so an
-     * invisible-only body is empty and never billed, ruling R13 item 4, task 596.
+     * invisible-only body is empty and never billed item 4.
      */
     private const HIDDEN = '/[\x{0000}-\x{0008}\x{000B}-\x{001F}\x{007F}-\x{009F}\x{00AD}\x{034F}\x{061C}\x{180E}'
         . '\x{200B}-\x{200F}\x{202A}-\x{202E}\x{2060}-\x{2064}\x{2066}-\x{2069}\x{206A}-\x{206F}'
@@ -303,9 +298,8 @@ class MessageCleaner
      */
     public static function clean(string $text): string
     {
-        // 2026-10-20 22:04 +03: the pass loop moved into cleanBody() so cleanPlaceholderValue() can run the
+        // the pass loop moved into cleanBody() so cleanPlaceholderValue() can run the
         // same passes without decoding the literal escapes twice; behaviour of clean() is unchanged
-        // (fix round 1, task 596).
         try {
             return self::cleanBody($text, true);
         } catch (\UnexpectedValueException $e) {
@@ -315,7 +309,7 @@ class MessageCleaner
 
     /**
      * Clean a template body for storage: clean() without the literal-escape decoding step.
-     * 2026-10-20 22:53 +03: added, ruling R18 (cleaning happens once, at send), Task 1.8, task 596.
+     * added (cleaning happens once, at send).
      * A body is stored cleaned (tags, hidden characters, emoji, Arabic digits, smart quotes, line endings,
      * trim) but the escapes an admin typed (backslash-n, backslash-r-backslash-n, backslash-t, doubled
      * backslash) stay as typed, so the full clean() at send time decodes them exactly once.
@@ -331,8 +325,8 @@ class MessageCleaner
     public static function cleanForStorage(string $text): string
     {
         try {
-            // 2026-10-21 11:33 +03: the stored form decodes neither the literal escapes nor \uXXXX (both stay as typed
-            // and clean() decodes them at send), ruling R40, task 596.
+            // the stored form decodes neither the literal escapes nor \uXXXX (both stay as typed
+            // and clean() decodes them at send).
             $stored = self::cleanBody($text, false, false);
             $expected = self::cleanBody($text, true);
             if (self::cleanBody($stored, true) === $expected) {
@@ -351,7 +345,6 @@ class MessageCleaner
      * Remove every byte that is not part of a valid UTF-8 sequence, and nothing else (step 1 of PRD 6.2.1).
      * For callers that must run a /u pattern on text they have not cleaned yet (the template renderer, whose
      * tidy pass throws "PCRE error 4" on malformed input). Fails closed: '' when PCRE fails.
-     * 2026-10-20 23:59 +03: added, Task 1.8 fix round 1 item 3, task 596.
      */
     public static function dropInvalidUtf8(string $text): string
     {
@@ -368,7 +361,6 @@ class MessageCleaner
      * "x < y and 5 > 3" still contains such a span and the gateway rejects it. Call this AFTER clean();
      * when it returns true the caller blocks the send locally (SmsService: outcome rejected, code
      * LOCAL_HTML, no HTTP call) and the Templates page warns on save.
-     * 2026-10-20 21:41 +03: added, controller ruling R13 item 2, task 596.
      */
     public static function hasHtmlLikeSpan(string $text): bool
     {
@@ -383,12 +375,12 @@ class MessageCleaner
      * digits, collapse each run of whitespace (newlines and tabs too) into one space, cut to 20 code points
      * and trim. Anti-smishing: a phone turns a bare domain into a link, a name cannot inject a line break
      * or an HTML-like span. Returns '' when the value cannot be settled (fail closed).
-     * 2026-10-20 21:41 +03: bare domains, brackets and whitespace added, fix round 1, task 596.
+     * bare domains, brackets and whitespace added.
      */
     public static function cleanPlaceholderValue(string $value): string
     {
-        // 2026-10-21 00:46 +03: delegates to placeholderValue() (the escapes decode here, once), Task 1.8 fix round 2
-        // F1, task 596. Comment added 2026-10-21 08:35 +03, cleanup item 6.
+        // delegates to placeholderValue() (the escapes decode here, once)
+        // Comment added.
         return self::placeholderValue($value, true);
     }
 
@@ -397,7 +389,6 @@ class MessageCleaner
      * decoded. TemplateRenderer cleans a value more than once (it removes braces between the passes) and uses this from
      * the second pass on, because a second decode would eat one more layer of backslashes. The public signature of
      * cleanPlaceholderValue() is pinned by MessageCleanerTest, so this is a method of its own.
-     * 2026-10-21 00:46 +03: added, Task 1.8 fix round 2 F1, task 596.
      */
     public static function recleanPlaceholderValue(string $value): string
     {
@@ -406,8 +397,7 @@ class MessageCleaner
 
     /**
      * The one body of cleanPlaceholderValue() ($decode_escapes true) and recleanPlaceholderValue() (false).
-     * 2026-10-21 00:46 +03: added, Task 1.8 fix round 2 F1, task 596.
-     * 2026-10-21 08:35 +03: this docblock added, cleanup item 6, task 596.
+     * this docblock added.
      */
     private static function placeholderValue(string $value, bool $decode_escapes): string
     {
@@ -437,7 +427,6 @@ class MessageCleaner
      * left; '' when the text still holds one after MAX_PASSES rounds (fail closed, like clean()). Only \uXXXX: the
      * other escapes are decodeEscapes(). For callers that clean a value without clean(), such as the shop values of
      * TemplateRenderer.
-     * 2026-10-21 11:33 +03: added, ruling R40, task 596.
      */
     public static function decodeUnicodeEscapes(string $text): string
     {
@@ -488,23 +477,23 @@ class MessageCleaner
      * decoded once, on the first pass, and only when $decodeEscapes is true: a second decode would turn the
      * result of "\\n" into a newline.
      *
-     * 2026-10-21 11:33 +03: $decodeUnicode (default true) decodes \uXXXX in EVERY pass, after the entities and before
+     * $decodeUnicode (default true) decodes \uXXXX in EVERY pass, after the entities and before
      * the literal escapes and the hidden-character, emoji and digit passes, so the settled text holds no \uXXXX; only
-     * cleanForStorage() passes false. Ruling R40, task 596.
+     * cleanForStorage() passes false. Ruling R40.
      *
      * @throws \UnexpectedValueException When the text keeps changing after MAX_PASSES or PCRE fails
      */
     private static function cleanBody(string $text, bool $decodeEscapes, bool $decodeUnicode = true): string
     {
-        // 2026-10-20 22:04 +03: extracted from clean() with the $decodeEscapes switch and a thrown
+        // extracted from clean() with the $decodeEscapes switch and a thrown
         // UnexpectedValueException instead of a silent '' (clean() and cleanPlaceholderValue() catch it and
         // fail closed). Why: the placeholder cleaner re-runs these passes after removing brackets and must
-        // not decode "\\n" a second time. Fix round 1, task 596.
+        // not decode "\\n" a second time. Fix round 1.
         $text = self::stripInvalidUtf8($text);
 
         for ($pass = 0; $pass < self::MAX_PASSES; $pass++) {
             $next = self::settleMarkup($text);
-            // 2026-10-21 11:33 +03: \uXXXX as kwtSMS decodes it, every pass (ruling R40), task 596.
+            // \uXXXX as kwtSMS decodes it, every pass.
             if ($decodeUnicode) {
                 $next = self::decodeUnicode($next);
             }
@@ -525,7 +514,7 @@ class MessageCleaner
 
     /**
      * The placeholder passes of cleanPlaceholderValue(), repeated until a whole pass changes nothing.
-     * 2026-10-20 21:41 +03: added, fix round 1, task 596. 21:56: split out so the "does not settle" branch
+     * 21:56: split out so the "does not settle" branch
      * can be tested with a small $maxPasses.
      *
      * @throws \UnexpectedValueException When the value still changes after $maxPasses or PCRE fails
@@ -561,10 +550,10 @@ class MessageCleaner
      * as a whole: "evil.com-x", "evil.com--x", "evil.com-pay" and "evil.pay-com" are links too (a phone
      * stops the host at the hyphen), and "Jo.Smith-Co" is removed (that cost is accepted). "Mr.Smith",
      * "St.John", "A.B" and "Anne.Marie-Claire" are names and stay.
-     * 2026-10-20 21:41 +03: added, fix round 1, task 596. 21:56: any label after the first, not only the
+     * 21:56: any label after the first, not only the
      * last, found by the fuzz test ("Smith" + "evil.COM" + ".Mr.Smith" built a linkable domain).
-     * 2026-10-20 22:04 +03: the hyphen-segment rule, fix round 2, task 596.
-     * 2026-10-21 08:35 +03: described here, cleanup item 5, task 596.
+     * the hyphen-segment rule.
+     * described here.
      *
      * @throws \UnexpectedValueException When PCRE fails
      */
@@ -577,9 +566,9 @@ class MessageCleaner
                 return self::REMOVED_MARK;
             }
             foreach (array_slice((array) $labels, 1) as $label) {
-                // 2026-10-20 22:04 +03: every hyphen-separated segment of the label is checked, not the label
+                // every hyphen-separated segment of the label is checked, not the label
                 // as a whole: "evil.com-x", "evil.com--x", "evil.com-pay" and "evil.pay-com" are still links
-                // (a phone stops the host at the hyphen). Round 2, task 596.
+                // (a phone stops the host at the hyphen). Round 2.
                 foreach (explode('-', $label) as $segment) {
                     $tld = strtr($segment, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz');
                     if (in_array($tld, self::URL_TLDS, true)) {
@@ -619,8 +608,8 @@ class MessageCleaner
 
     /**
      * Steps 2 and 3: decode entities, then strip HTML comments and real tags, until the text stops changing.
-     * 2026-10-21 11:42 +03: html_entity_decode() is followed by gatewayEntities(), the numeric entities kwtSMS
-     * decodes itself (header, change 21), ruling R40, task 596.
+     * html_entity_decode() is followed by gatewayEntities(), the numeric entities kwtSMS
+     * decodes itself (header, change 21).
      *
      * @throws \UnexpectedValueException When the text is still changing after MAX_PASSES or PCRE fails
      */
@@ -648,12 +637,11 @@ class MessageCleaner
      * range, the surrogates and the noncharacters alone, and the gateway would decode them: "&#128;" is one character
      * above U+007F there (the body turns Unicode) and six ASCII characters here. A surrogate is removed here (the
      * gateway would store a broken byte sequence). See the header, change 21.
-     * 2026-10-21 11:42 +03: added, ruling R40, task 596.
-     * 2026-10-21 12:51 +03: also the hex references the same mb_decode_numericentity() call decodes on PHP 8.3: "&#x"
+     * also the hex references the same mb_decode_numericentity() call decodes on PHP 8.3: "&#x"
      * (lowercase x only, "&#X41;" stays) and 1 to 8 hex digits of either case not followed by another hex digit, the
      * ";" optional, value at most U+10FFFF; a surrogate is removed. Still only under the decimal condition above: after
      * html_entity_decode() the trigger is an out-of-range decimal ("&#1114112;") next to a hex reference it left alone
-     * ("&#x80;"), which the gateway decoded to U+0080 (review I1), task 596.
+     * ("&#x80;"), which the gateway decoded to U+0080.
      *
      * @throws \UnexpectedValueException When PCRE fails
      */
@@ -665,7 +653,7 @@ class MessageCleaner
         $text = self::replace('/&amp;#(\d+);/', '&#$1;', $text);
         $pattern = '/&#(?:([0-9]{1,10})(?![0-9])|x([0-9a-fA-F]{1,8})(?![0-9a-fA-F]));?/';
         $out = preg_replace_callback($pattern, static function (array $m): string {
-            // 2026-10-21 12:51 +03: group 2 is the hex form (review I1), task 596.
+            // group 2 is the hex form.
             $hex = isset($m[2]) && $m[2] !== '';
             $digits = ltrim($hex ? $m[2] : $m[1], '0');
             if (strlen($digits) > ($hex ? 6 : 7)) {
@@ -690,7 +678,6 @@ class MessageCleaner
      * One round is the gateway's own preg_replace_callback (API/Send.php:57-65): left to right, no rescan of what it
      * produced, so backslash-u005c followed by u0041 needs a second round. Each round that changes the text makes
      * it shorter.
-     * 2026-10-21 11:33 +03: added, ruling R40, task 596.
      *
      * @throws \UnexpectedValueException When an escape is still left after MAX_PASSES rounds or PCRE fails
      */

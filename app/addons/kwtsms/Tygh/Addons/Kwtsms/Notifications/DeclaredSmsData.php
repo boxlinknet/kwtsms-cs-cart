@@ -2,12 +2,10 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Notifications/DeclaredSmsData.php
- * CREATED:   2026-10-22 17:11 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The hook of declaration format v2 for computed values: a class named in `data_class` turns the event data
  *            into the placeholders, phone, secret values and TTL that a plain dotted path cannot give.
- * WHY:       Ruling R4, Task A4: tracking-number cleaning (A5), the password-reset link and the b_phone fallback (A6),
+ * WHY:       Ruling R4: tracking-number cleaning, the password-reset link and the b_phone fallback,
  *            the "+N" of the low-stock text (A7) are computed, not read. One mechanism instead of one branch per
  *            event in OrderNotifier.
  * USAGE:     'data_class' => \Acme\ShippedSmsData::class in schemas/kwtsms/events.php. The class has a public
@@ -20,8 +18,8 @@ namespace Tygh\Addons\Kwtsms\Notifications;
 interface DeclaredSmsData
 {
     /**
-     * @param array<string,mixed> $data     The event data the dispatcher handed over. 2026-10-23 05:59 +03: Cleanup
-     *                                      CA1-7, task 596: for receiver C it also holds kwtsms_lang, the language
+     * @param array<string,mixed> $data     The event data the dispatcher handed over. Cleanup
+     *                                      CA1-7: for receiver C it also holds kwtsms_lang, the language
      *                                      the SMS is rendered in (a two-letter code)
      * @param string              $receiver C, A or V
      *

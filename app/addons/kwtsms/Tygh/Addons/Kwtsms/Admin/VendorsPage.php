@@ -2,21 +2,19 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Admin/VendorsPage.php
- * CREATED:   2026-10-22 22:25 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The Vendor SMS page of the kwtsms admin controller (Multi-Vendor only): the vendors with their phone,
  *            the number a root administrator approved, the approval state, and the quota used this month; the Approve
  *            and Revoke buttons; the monthly quota (the default and one limit per vendor plan). Handles
  *            update_vendor_phone (approve | revoke) and update_vendor_quotas.
- * WHY:       Phase 2 Task A8 (SafatMall F4, rulings P2-5 and P2-6). A vendor's SMS go to one number that a root
+ * WHY:       Phase 2 A vendor's SMS go to one number that a root
  *            administrator approved (the vendor types its phone itself, so nobody else can vouch for it), and each
  *            vendor has a monthly number of recipients. The approval shows the kwtSMS /validate/ verdict like Admin
  *            SMS Alerts (PRD 6.6): a number kwtSMS cannot route is a warning next to the approval, never a block. The
  *            controller's gate (Admin\RequestGate) already limits every mode to root administrators on All storefronts
  *            with the manage_kwtsms privilege and a valid security hash; a vendor administrator never reaches this
  *            class.
- *            2026-11-15 20:45 +03: Task M3.18 (G2, P3-75), task 596: also update_vendor_senders (the Sender ID column).
+ *            also update_vendor_senders (the Sender ID column).
  * USAGE:     $page = VendorsPage::fromContainer(Tygh::$app);
  *            $view = $page->viewData($has_privilege, $page_no);          // GET kwtsms.vendors
  *            $page->updatePhone($_POST['kwtsms_vendor'], 'approve', $admin_id);   // POST update_vendor_phone.approve
@@ -34,7 +32,6 @@ use Tygh\Addons\Kwtsms\Settings\ConfigInterface;
 use Tygh\Addons\Kwtsms\Templates\Defaults;
 use Tygh\Addons\Kwtsms\Vendors\VendorPhones;
 use Tygh\Addons\Kwtsms\Vendors\VendorQuota;
-// 2026-11-15 20:45 +03: Task M3.18, task 596
 use Tygh\Addons\Kwtsms\Vendors\VendorSenders;
 
 class VendorsPage
@@ -63,7 +60,7 @@ class VendorsPage
     /** @var callable (string $context): \Tygh\Addons\Kwtsms\Sms\ApiClient */
     private $client_factory;
 
-    /** @var VendorSenders|null 2026-11-15 20:45 +03: Task M3.18, task 596 */
+    /** @var VendorSenders|null */
     private $senders;
 
     public function __construct(
@@ -115,7 +112,7 @@ class VendorsPage
 
         $rows = [];
         $self_verify = $this->config->vendorPhoneSelfVerify();
-        // 2026-11-15 20:45 +03: Task M3.18 (G2), task 596. The Sender ID column: the choices are the synced list only.
+        // The Sender ID column: the choices are the synced list only.
         $sender_options = $this->senders !== null ? $this->senders->options() : [];
         foreach ($this->listVendors(($page - 1) * self::PER_PAGE, self::PER_PAGE) as $vendor) {
             $id = (int) $vendor['company_id'];
@@ -127,7 +124,7 @@ class VendorsPage
                 'active' => (string) $vendor['status'] === VendorPhones::STATUS_ACTIVE,
                 'phone' => $state['raw'],
                 'normalized' => $state['normalized'],
-                // 2026-10-23 08:34 +0300: cleanup CA2-4 (A8 copy), task 596. "Number used": on a phone-changed row it
+                // 00: cleanup CA2-4 (A8 copy). "Number used": on a phone-changed row it
                 // is the number that
                 // was approved (the profile number is not used until it is approved), marked as changed.
                 'number' => $state['status'] === 'changed' ? $state['approved_phone'] : $state['normalized'],
@@ -135,7 +132,7 @@ class VendorsPage
                 'status' => $state['status'],
                 'reason' => $state['reason'],
                 'approved_at' => $state['approved_at'],
-                // 2026-11-15 20:45 +03: Task M3.18, task 596. The stored Sender ID as it is, and whether it is
+                // The stored Sender ID as it is, and whether it is
                 // usable now.
                 'sender' => $this->senders !== null ? $this->senders->stored($id) : '',
                 'sender_usable' => $this->senders !== null && $this->senders->usable($this->senders->stored($id)),
@@ -144,7 +141,7 @@ class VendorsPage
                 'can_approve' => (string) $vendor['status'] === VendorPhones::STATUS_ACTIVE
                     && in_array($state['status'], ['none', 'changed', 'approved'], true),
                 'can_revoke' => $state['status'] === 'approved',
-                // 2026-11-06 18:35 +03: Task M2.6 (SafatMall F4, P3-56), task 596. With vendor_phone_self_verify ON the
+                // With vendor_phone_self_verify ON the
                 // row says who vouched for the number: the vendor's own code (approved_by is a user of type V of this
                 // company) or a root administrator (the override, button "Approve without code").
                 'confirmed_by_vendor' => $self_verify && $state['status'] === 'approved'
@@ -172,10 +169,10 @@ class VendorsPage
             'sms_enabled' => $this->config->enabled(),
             'default_quota' => $this->config->vendorMonthlyQuota(),
             'max_quota' => self::MAX_QUOTA,
-            // 2026-11-06 18:35 +03: Task M2.6 (P3-56), task 596. The page words "Waiting for the vendor's code" and
+            // The page words "Waiting for the vendor's code" and
             // "Approve without code" show only while vendors can confirm their number themselves.
             'self_verify' => $self_verify,
-            // 2026-11-15 20:45 +03: Task M3.18 (G2, P3-75), task 596. Whether the setting is ON and the choices.
+            // Whether the setting is ON and the choices.
             'sender_ids_on' => $this->config->vendorSenderIds(),
             'sender_options' => $sender_options,
             'plans_active' => $active_plans,
@@ -186,7 +183,7 @@ class VendorsPage
                 'placed' => $switches[Defaults::EVENT_PLACED]['V'] ?? null,
                 'low_stock' => $switches[Defaults::EVENT_LOW_STOCK]['V'] ?? null,
             ],
-            // 2026-10-23 08:34 +0300: cleanup CA2-4 (A8 copy), task 596. The "Both are off" note shows only while
+            // 00: cleanup CA2-4 (A8 copy). The "Both are off" note shows only while
             // neither switch is On.
             'switches_all_off' => ($switches[Defaults::EVENT_PLACED]['V'] ?? null) !== true
                 && ($switches[Defaults::EVENT_LOW_STOCK]['V'] ?? null) !== true,
@@ -194,7 +191,7 @@ class VendorsPage
             'prev_url' => $page > 1 ? 'kwtsms.vendors?page=' . ($page - 1) : '',
             'next_url' => $page < $pages ? 'kwtsms.vendors?page=' . ($page + 1) : '',
             'can_open_templates' => call_user_func($has_privilege, 'manage_kwtsms') === true,
-            // 2026-11-16 09:50 +03: M3.18 review round 1 (M8), task 596. The Sender ID form is for the gateway
+            // M3.18 review round 1. The Sender ID form is for the gateway
             // privilege.
             'can_set_sender' => call_user_func($has_privilege, 'manage_kwtsms_gateway') === true,
         ];
@@ -290,7 +287,7 @@ class VendorsPage
     // ================================================================== POST update_vendor_senders
 
     /**
-     * 2026-11-15 20:45 +03: Task M3.18 (G2, P3-75), task 596. Saves one vendor's Sender ID ('' clears it). The gate
+     * Saves one vendor's Sender ID ('' clears it). The gate
      * has already asked for a root administrator with manage_kwtsms_gateway and the security hash.
      *
      * @param mixed $posted kwtsms_vendor of the request: company_id, sender_id
@@ -319,7 +316,7 @@ class VendorsPage
 
             return $result;
         }
-        // 2026-11-16 09:50 +03: M3.18 review round 1 (M1), task 596. A known vendor and no sender_id in the post (the
+        // M3.18 review round 1. A known vendor and no sender_id in the post (the
         // disabled "not usable" option is not submitted): say what to do, not "unknown vendor".
         if ($sender === null) {
             $this->notify('E', $this->text('kwtsms.vendors.sender.pick'), false);
@@ -449,7 +446,7 @@ class VendorsPage
     }
 
     /**
-     * 2026-11-06 18:35 +03: Task M2.6 (P3-56), task 596. True when $user_id is a vendor administrator (user type V) of
+     * True when $user_id is a vendor administrator (user type V) of
      * the company: the vendor confirmed the number with its own code (a root administrator is type A).
      */
     protected function isVendorUserOf(int $user_id, int $company_id): bool

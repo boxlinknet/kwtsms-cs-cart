@@ -2,22 +2,20 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Log/BulkLogStoreInterface.php
- * CREATED:   2026-10-21 01:00 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Optional bulk operations of a log store: many rows in one INSERT, and the abuse-cap counts of many
  *            phone numbers in one grouped query.
- * WHY:       Task 1.6 review (N+1): a send to 1000 numbers made 2000 cap counts and 1000 attempt inserts. A
+ * WHY: review (N+1): a send to 1000 numbers made 2000 cap counts and 1000 attempt inserts. A
  *            separate interface keeps LogStoreInterface (and every test double of it) unchanged; AttemptLog uses
  *            these methods when the store has them and falls back to one statement per row otherwise.
  * USAGE:     if ($store instanceof BulkLogStoreInterface) {
  *                $ids = $store->insertMany(Schema::ATTEMPTS, $rows);   // the new ids, in the order of $rows
- *                // 2026-10-21 01:43 +03: returns the ids (was the first id; the step is the server's
- *                // auto_increment_increment, which a cluster sets above 1), fix round 2, item C, task 596.
+ *                // returns the ids (was the first id; the step is the server's
+ *                // auto_increment_increment, which a cluster sets above 1), item C.
  *                $counts = $store->countAttemptsByPhone($phones, $day_from, $hour_from, $outcomes, $sources);
  *                // ['96550000001' => ['hour' => 1, 'day' => 3, 'day_all' => 4], ...] (phones without rows are absent)
  *                $n = $store->updateMany(Schema::ATTEMPTS, [$attempt_id => $row, ...]);   // rows written in place
- *                // 2026-10-21 12:02 +03: added, the cap reservations are finished in place (ruling R41), task 596.
+ *                // added, the cap reservations are finished in place.
  *            }
  * DEPENDS:   Log\Schema.
  */
@@ -31,7 +29,7 @@ interface BulkLogStoreInterface
      *
      * @param array<int,array<string,mixed>> $rows
      *
-     * @return int[] The new primary keys, in the order of $rows (2026-10-21 01:43 +03: was the first key only)
+     * @return int[] The new primary keys, in the order of $rows
      *
      * @throws \RuntimeException When the rows could not be written
      */
@@ -62,7 +60,7 @@ interface BulkLogStoreInterface
      * columns it lists; a column it does not list keeps its value. All rows of one call list the same columns (the
      * caller passes rows of RowCleaner::clean(), each with the same columns left out, such as created_at). A row whose
      * key no longer exists (a Logs clear in the meantime) is written as a new row with that key.
-     * 2026-10-21 12:02 +03: added, the cap reservations of SmsService are finished in place (ruling R41), task 596.
+     * added, the cap reservations of SmsService are finished in place.
      *
      * @param array<int,array<string,mixed>> $rows primary key => columns
      *

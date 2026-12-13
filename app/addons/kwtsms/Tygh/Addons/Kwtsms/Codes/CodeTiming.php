@@ -2,12 +2,10 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Codes/CodeTiming.php
- * CREATED:   2026-11-04 19:08 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Pads a request to a fixed minimum duration: start() marks the request start, pad($floor_ms) sleeps
  *            whatever is left of the floor, overran() tells whether the work took longer than the floor.
- * WHY:       Task M2.1 (SafatMall B2, ruling P3-43, Open 9). A host without a finish function does the code work in the
+ * WHY: A host without a finish function does the code work in the
  *            request, so a known phone (a real SMS send) would answer slower than an unknown one. Every answer of the
  *            sign-in and recovery code requests is padded to FLOOR_MS from the request start, so response time says
  *            nothing about the number.
@@ -22,7 +20,7 @@ namespace Tygh\Addons\Kwtsms\Codes;
 
 final class CodeTiming
 {
-    /** The floor of every sign-in and recovery code answer on a host without a finish function (P3-43). */
+    /** The floor of every sign-in and recovery code answer on a host without a finish function. */
     public const FLOOR_MS = 3000;
 
     /** @var callable (): int */

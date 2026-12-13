@@ -2,14 +2,12 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Phones/PhoneIndexBackfill.php
- * CREATED:   2026-10-24 17:12 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Fills kwtsms_phone_index from the customers that already exist, in batches in user_id order from a
  *            cursor, and removes index rows whose user no longer exists. The state lives in the storage key
  *            kwtsms_phone_index_state as {"cursor":<user_id>,"done":0|1,"total":<customers>} (plus "indexed", the
  *            customers handled so far, written by run()).
- * WHY:       Task M1.6 (P3-31). Nothing is indexed during an install or upgrade; the index is built only when an admin
+ * WHY: Nothing is indexed during an install or upgrade; the index is built only when an admin
  *            turns on C4, B1 or B5, by the cron job index_phones. Until it is done C4 would miss unindexed phones, so
  *            it does not refuse yet (PhoneIndex::enforcing()).
  * USAGE:     $b = Tygh::$app['kwtsms.phone_index_backfill'];
@@ -122,7 +120,7 @@ class PhoneIndexBackfill
         $batches = 0;
         do {
             $previous = $state['cursor'];
-            // 2026-10-24 18:41 +03: M1.6 fix round 1 (I1), task 596. The time BEFORE the read: a row a live save
+            // M1.6. The time BEFORE the read: a row a live save
             // wrote at or after it is newer than what this batch read and is never changed by the batch write.
             $read_at = $this->now();
             $users = $this->readBatch($previous, $batch);
@@ -194,7 +192,7 @@ class PhoneIndexBackfill
 
     /**
      * Inserts the rows; an existing row keeps its verification when the phone is the same (see PhoneIndex).
-     * 2026-10-24 18:41 +03: M1.6 fix round 1 (I1), task 596. A row whose updated_at is at or after $read_at (the time
+     * M1.6. A row whose updated_at is at or after $read_at (the time
      * before the batch was read) was written by a live save after the read and is left exactly as it is: every
      * assignment keeps its own value for such a row, and updated_at is assigned last.
      *

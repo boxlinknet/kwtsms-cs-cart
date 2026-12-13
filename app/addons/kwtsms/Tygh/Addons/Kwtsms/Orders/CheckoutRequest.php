@@ -2,15 +2,13 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Orders/CheckoutRequest.php
- * CREATED:   2026-11-06 03:03 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
- * WHAT:      Which requests the checkout code (checkout_code, P3-54) never asks: exempt() is a pure decision over a
+ * WHAT:      Which requests the checkout code never asks: exempt() is a pure decision over a
  *            description of the request (env()), the cart, the processor script of a payment and the listed
  *            cash-on-delivery payments. Exempt: the admin order editor, the console, any area but the storefront, an
  *            API call of an administrator or a vendor, and a payment provider returning to the store (controller
  *            payment_notification) for the processor of the cart's OWN payment.
- * WHY:       Task M2.4 fix 1 (security reviews I1, I2). Exempting payment_notification by controller name let a shopper
+ * WHY: fix 1 (security reviews I1, I2). Exempting payment_notification by controller name let a shopper
  *            open payment_notification.return&payment=<any processor that restores a session from sid and calls
  *            fn_place_order()> (core app/addons/paypal/payments/paypal_advanced.php:33-41,
  *            app/payments/skrill_func.php:34-43) and place a cash-on-delivery order with no code;

@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Admin/LogResender.php
- * CREATED:   2026-10-21 05:52 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Resend of one attempt from the Logs detail view: whether it may be resent (verdict), the outbox row behind
  *            a deferred attempt, the resends already made of it, and the resend itself through the one send pipeline.
@@ -15,16 +13,16 @@
  *            sent on a later try, a masked text (an OTP code or reset link is never resent), an OTP source, a number
  *            that is not stored, a text that is no longer stored, and an attempt that was already resent once (its
  *            resend is linked; a resend that failed can itself be resent).
- *            2026-10-21 08:04 +03, Task 1.14 fix round 1: an outbox row that still holds secret values (a held row
+ *            an outbox row that still holds secret values (a held row
  *            is not final, so its OTP is not masked yet) is refused as masked (item 2); a resend of any attempt of
  *            the same outbox row and number counts as "already resent", and a held row of that one number is closed
  *            (expired) on resend so it never expires into another resendable row (item 5); verdicts() decides for
  *            many attempts with two list reads and one read per distinct message or outbox row (item 7).
- *            2026-10-21 16:58 +03, final review M1, task 596: before send() the resend claims the dispatch key
+ *            before send() the resend claims the dispatch key
  *            resend:<attempt_id> for 60 s (Orders\DispatchKeys, one atomic INSERT); a second POST inside the window
  *            (a double click, a second tab) is refused with kwtsms.logs.resend.in_progress and sends nothing; a key
  *            that cannot be written refuses too (no SMS is better than a duplicate).
- *            2026-11-16 23:30 +03, Task M3.11 (B11, P3-72), task 596: resendMany() resends up to BULK_MAX selected
+ *            resendMany() resends up to BULK_MAX selected
  *            attempts through resend() (so every rule above applies to each one), stops at the first sign that the
  *            rest cannot go (daily cap, suspended gateway, request budget) and reports the untried ids; estimate()
  *            counts the rows that may be resent and their credits for the confirm step.
@@ -33,7 +31,7 @@
  *            $resender->verdicts($attempt_rows); // attempt_id => verdict, for a message's recipients
  *            $resender->resend(15, $admin_id, $ip);   // ['ok' => true, 'outcome' => 'test_queued', 'attempt_id' => 16]
  * DEPENDS:   Log\{LogStoreInterface,Schema,Redactor,DebugLog}, Queue\Outbox, Sms\{SmsService,SendResult},
- *            Orders\DispatchKeys (2026-10-21 16:58 +03: final review M1, task 596).
+ *            Orders\DispatchKeys.
  */
 
 namespace Tygh\Addons\Kwtsms\Admin;
@@ -42,15 +40,15 @@ use Tygh\Addons\Kwtsms\Log\DebugLog;
 use Tygh\Addons\Kwtsms\Log\LogStoreInterface;
 use Tygh\Addons\Kwtsms\Log\Redactor;
 use Tygh\Addons\Kwtsms\Log\Schema;
-// 2026-10-21 16:58 +03: the resend claim (final review M1), task 596.
+// the resend claim.
 use Tygh\Addons\Kwtsms\Orders\DispatchKeys;
-use Tygh\Addons\Kwtsms\Orders\OrderNotifier; // 2026-11-17 15:23 +03: FIX-B M5, task 596
+use Tygh\Addons\Kwtsms\Orders\OrderNotifier; // FIX-B M5
 use Tygh\Addons\Kwtsms\Queue\Outbox;
-use Tygh\Addons\Kwtsms\Security\RateLimiter; // 2026-11-17 15:23 +03: FIX-B M5, task 596
+use Tygh\Addons\Kwtsms\Security\RateLimiter; // FIX-B M5
 use Tygh\Addons\Kwtsms\Sms\MessageCleaner;
 use Tygh\Addons\Kwtsms\Sms\SendResult;
 use Tygh\Addons\Kwtsms\Sms\SmsService;
-// 2026-11-16 09:50 +03: M3.18 review round 1 (I1), task 596.
+// M3.18 review round 1.
 use Tygh\Addons\Kwtsms\Vendors\VendorSenders;
 
 class LogResender
@@ -62,23 +60,22 @@ class LogResender
     private const QUEUED = [Outbox::STATUS_PENDING, Outbox::STATUS_SENDING];
 
     /**
-     * 2026-10-21 08:04 +03: how far before an attempt the other attempts of its outbox row can lie (the deferred
-     * attempt is written when the row is queued; quiet hours can hold a row up to a day, plus its expiry), fix round 1
-     * item 5, task 596.
+     * how far before an attempt the other attempts of its outbox row can lie (the deferred
+     * attempt is written when the row is queued; quiet hours can hold a row up to a day, plus its expiry)
      */
     private const SIBLING_WINDOW = 172800;
 
-    /** Window of the resend:<attempt_id> claim (2026-10-21 16:58 +03: final review M1, task 596). */
+    /** Window of the resend:<attempt_id> claim. */
     public const CLAIM_WINDOW = 60;
 
     /**
-     * 2026-11-16 23:30 +03: Task M3.11 (P3-72), task 596. Most attempts one bulk action may carry: a web request
+     * Most attempts one bulk action may carry: a web request
      * has SmsService::REQUEST_BUDGET = 20 API calls, so 15 resends leave room for a probe and other sends.
      */
     public const BULK_MAX = 15;
 
     /**
-     * 2026-11-17 00:05 +03: fix round 1 (I1), Task M3.11, task 596. Outcomes that hold for every following resend
+     * Outcomes that hold for every following resend
      * too (store caps, balance, setup, the SMS switch, the rate limit): the bulk loop stops there.
      */
     public const STOP_OUTCOMES = [
@@ -104,17 +101,17 @@ class LogResender
     /** @var DebugLog */
     private $log;
 
-    /** @var DispatchKeys (2026-10-21 16:58 +03: final review M1, task 596) */
+    /** @var DispatchKeys */
     private $keys;
 
-    /** @var RateLimiter|null 2026-11-17 15:23 +03: FIX-B M5, task 596. The per-customer day buckets of the order notifier. */
+    /** @var RateLimiter|null FIX-B M5. The per-customer day buckets of the order notifier. */
     private $limiter;
 
-    /** @var callable|null 2026-11-17 15:23 +03: FIX-B M5, task 596. (string $event_id): string, the customer_cap family or ''. */
+    /** @var callable|null FIX-B M5. (string $event_id): string, the customer_cap family or ''. */
     private $customer_cap_of;
 
     /**
-     * 2026-10-21 16:58 +03: $keys added (null = new DispatchKeys()), final review M1, task 596.
+     * $keys added (null = new DispatchKeys()).
      */
     public function __construct(
         LogStoreInterface $store,
@@ -125,7 +122,7 @@ class LogResender
         ?RateLimiter $limiter = null,
         ?callable $customer_cap_of = null
     ) {
-        // 2026-11-17 15:23 +03: FIX-B M5, task 596. $limiter and $customer_cap_of: a resend of a customer text of an
+        // $limiter and $customer_cap_of: a resend of a customer text of an
         // event with a customer_cap answers to the same per-customer daily ceiling as the first send (null = none).
         $this->limiter = $limiter;
         $this->customer_cap_of = $customer_cap_of;
@@ -137,7 +134,7 @@ class LogResender
     }
 
     /**
-     * 2026-11-16 09:50 +03: M3.18 review round 1 (I1), task 596. Whether this is a Multi-Vendor store (the unit test
+     * M3.18 review round 1. Whether this is a Multi-Vendor store (the unit test
      * replaces it).
      */
     protected function isMultiVendor(): bool
@@ -146,7 +143,7 @@ class LogResender
     }
 
     /**
-     * The claim key of a resend of this attempt. 2026-10-21 16:58 +03: added, final review M1, task 596.
+     * The claim key of a resend of this attempt. added.
      */
     public static function claimKey(int $attempt_id): string
     {
@@ -163,9 +160,9 @@ class LogResender
             $app['kwtsms.sms'],
             $app['kwtsms.outbox'],
             $app['kwtsms.logs.debug'],
-            // 2026-10-21 16:58 +03: the resend claim (final review M1), task 596.
+            // the resend claim.
             $app['kwtsms.dispatch_keys'],
-            // 2026-11-17 15:23 +03: FIX-B M5, task 596 (M3.22 P2): the customer day buckets and the declared caps.
+            // FIX-B M5: the customer day buckets and the declared caps.
             $app['kwtsms.rate_limiter'],
             static function (string $event_id) use ($app): string {
                 $decls = $app['kwtsms.declared_events_all'];
@@ -186,14 +183,14 @@ class LogResender
      */
     public function verdict(array $attempt): array
     {
-        // 2026-10-21 08:05 +03: one attempt through the batch path, so both always agree (fix round 1), task 596.
+        // one attempt through the batch path, so both always agree.
         return $this->verdicts([$attempt])[(int) $attempt['attempt_id']];
     }
 
     /**
-     * 2026-10-21 08:05 +03: the verdicts of many attempts (the recipients of a message) with a fixed number of reads:
+     * the verdicts of many attempts (the recipients of a message) with a fixed number of reads:
      * one list read for the other attempts of their outbox rows (only when there are such rows), one for the resends,
-     * and one row read per distinct message and outbox row (fix round 1, item 7), task 596. Same order of checks as
+     * and one row read per distinct message and outbox row. Same order of checks as
      * before: outcome, OTP source, number, already resent, then the text (queued, sent later, masked, none).
      *
      * @param array<int,array<string,mixed>> $attempts Attempt rows
@@ -214,7 +211,7 @@ class LogResender
                 $candidates[$id] = $attempt;
             }
         }
-        // 2026-11-17 15:25 +03: FIX-A (branch review 1.4.0 security M1), task 596. The owner gate and the vendor state
+        // The owner gate and the vendor state
         // apply to a Resend too: a row of an event whose owning add-on is off, or of a vendor that is not active,
         // is not resent.
         foreach ($candidates as $id => $attempt) {
@@ -237,7 +234,7 @@ class LogResender
     }
 
     /**
-     * 2026-11-17 15:25 +03: FIX-A (security M1), task 596. True when the attempt's event is declared by an add-on that
+     * FIX-A (security M1). True when the attempt's event is declared by an add-on that
      * is not active now, or when it is a V attempt of a vendor that is not active (Multi-Vendor).
      *
      * @param array<string,mixed> $attempt
@@ -254,7 +251,7 @@ class LogResender
     }
 
     /**
-     * 2026-11-17 15:25 +03: FIX-A (security M1), task 596. Declared (kwtsms.declared_events_all) but not in the active
+     * FIX-A (security M1). Declared (kwtsms.declared_events_all) but not in the active
      * schema (kwtsms.declared_events): the owning add-on is off. Unreadable = not gated. Test seam.
      */
     protected function eventOwnerInactive(string $event_id): bool
@@ -272,7 +269,7 @@ class LogResender
         }
     }
 
-    /** 2026-11-17 15:25 +03: FIX-A (security M1), task 596. companies.status other than A. Test seam. */
+    /** FIX-A (security M1). companies.status other than A. Test seam. */
     protected function vendorInactive(int $company_id): bool
     {
         try {
@@ -298,7 +295,7 @@ class LogResender
         if (!in_array((string) $attempt['outcome'], self::RESENDABLE, true)) {
             return 'not_allowed';
         }
-        // 2026-11-04 12:32 +03: Task RC2, task 596. otp_code is the add-on's own code SMS, masked like otp.
+        // otp_code is the add-on's own code SMS, masked like otp.
         if (in_array((string) $attempt['source'], ['otp', 'otp_code'], true)) {
             return 'masked';
         }
@@ -310,9 +307,9 @@ class LogResender
     }
 
     /**
-     * 2026-10-21 08:05 +03: attempt_id => the newest resend that covers it: a resend of the attempt itself, or of
+     * attempt_id => the newest resend that covers it: a resend of the attempt itself, or of
      * another attempt of the same outbox row to the same number (the same SMS: its deferred and its expired attempt),
-     * fix round 1 item 5, task 596. Both reads use the (phone, created_at) index.
+     * Both reads use the (phone, created_at) index.
      *
      * @param array<int,array<string,mixed>> $candidates attempt_id => attempt row
      *
@@ -418,7 +415,7 @@ class LogResender
     }
 
     /**
-     * 2026-11-17 15:23 +03: FIX-B M5, task 596. The per-customer day bucket of an attempt ('' = none): a customer (C)
+     * The per-customer day bucket of an attempt ('' = none): a customer (C)
      * text of a signed-in user, of an event whose declaration has a customer_cap (the order notifier's bucket).
      *
      * @param array<string,mixed> $attempt
@@ -437,8 +434,8 @@ class LogResender
     /**
      * Resends one attempt through the full pipeline. Never throws.
      *
-     * 2026-11-16 23:30 +03: new_reason (the reason of the new attempt row, e.g. request_overflow) added for the bulk
-     * loop, Task M3.11, task 596.
+     * new_reason (the reason of the new attempt row, e.g. request_overflow) added for the bulk
+     * loop.
      *
      * @return array{ok:bool,reason:string,outcome:string,attempt_id:int,status:string,original:int,new_reason:string}
      */
@@ -461,7 +458,7 @@ class LogResender
 
                 return $out;
             }
-            // 2026-11-17 15:23 +03: FIX-B M5, task 596 (M3.22 P2). The per-customer daily ceiling of a customer text of
+            // The per-customer daily ceiling of a customer text of
             // an event with a customer_cap: read before the claim (a refusal burns nothing), hit after the send.
             $customer_bucket = $this->customerBucket($attempt);
             if ($customer_bucket !== '') {
@@ -475,8 +472,7 @@ class LogResender
                     return $out;
                 }
             }
-            // 2026-10-21 16:58 +03: one resend per attempt per 60 s, claimed before anything is sent (final review
-            // M1), task 596.
+            // one resend per attempt per 60 s, claimed before anything is sent (final review
             if (!$this->keys->claim(self::claimKey($attempt_id), self::CLAIM_WINDOW)) {
                 $out['reason'] = 'kwtsms.logs.resend.in_progress';
                 $this->log->log('info', 'logs.resend_refused', 'Resend of attempt ' . $attempt_id . ' is claimed', [
@@ -501,11 +497,11 @@ class LogResender
                 'interactive' => true,
                 'ip' => $ip,
                 'retry_of' => $attempt_id,
-                // 2026-10-23 08:23 +03: Task CA1 fix round 1 (minor 2), task 596. The vendor gate excludes the held
+                // The vendor gate excludes the held
                 // outbox row being resent from the vendor's queued count (it would count itself).
                 'resend_outbox_id' => (int) ($attempt['outbox_id'] ?? 0),
             ];
-            // 2026-11-16 09:50 +03: M3.18 review round 1 (I1), task 596. A resend of a vendor SMS goes out under the
+            // M3.18 review round 1. A resend of a vendor SMS goes out under the
             // same Sender ID as the first try: the same rule as the order notifier; the service
             // still checks the switch.
             if (
@@ -548,7 +544,7 @@ class LogResender
     }
 
     /**
-     * 2026-11-16 23:30 +03: Task M3.11 (B11, P3-72), task 596. Resends the selected attempts, one resend() each (no
+     * Resends the selected attempts, one resend() each (no
      * second verdict(): resend() decides once), so the vendor Sender ID, the claim, every gate and the budgets apply
      * to each. More than BULK_MAX ids (after dropping duplicates and bad ids) are refused whole, nothing is sent. The
      * loop stops at the first outcome that says the rest cannot go either (STOP_OUTCOMES, refused for that id; a
@@ -576,7 +572,7 @@ class LogResender
                 $out['refused'][$id] = $r['reason'] !== '' ? $r['reason'] : 'kwtsms.logs.resend.failed';
                 continue;
             }
-            // 2026-11-17 00:05 +03: fix round 1 (I1), Task M3.11, task 596. Only a real accepted send counts as sent
+            // Only a real accepted send counts as sent
             // (SendResult::ACCEPTED_OUTCOMES: accepted, test_queued, partial_accept). A deferral is queued. Every
             // other outcome is a refusal reported with its reason (kwtsms.logs.outcome.<outcome>), and the account-wide
             // ones stop the loop: the rest could only meet the same block.
@@ -603,11 +599,11 @@ class LogResender
     }
 
     /**
-     * 2026-11-16 23:30 +03: Task M3.11, task 596. What a bulk resend would do, for the confirm step: how many of the
+     * What a bulk resend would do, for the confirm step: how many of the
      * selected attempts may be resent (verdicts()) and the credits their texts need (MessageCleaner::pages() of the
      * stored text: Arabic is 1 page up to 70 characters then 67 per page, GSM 160 then 153; the text sent may be
      * cleaned, so it is an estimate).
-     * 2026-11-17 00:05 +03: fix round 1 (I2): attempts of one message to one number count once.
+     * attempts of one message to one number count once.
      *
      * @param int[] $attempt_ids
      *
@@ -632,7 +628,7 @@ class LogResender
             if (!$verdicts[(int) $row['attempt_id']]['ok']) {
                 continue;
             }
-            // 2026-11-17 00:05 +03: the siblings of one message or outbox row to one number are one resend (the
+            // the siblings of one message or outbox row to one number are one resend (the
             // second is refused as already resent at send time).
             $keys = [];
             if ((int) ($row['outbox_id'] ?? 0) > 0) {
@@ -657,12 +653,12 @@ class LogResender
     }
 
     /**
-     * 2026-11-17 00:25 +03: fix round 1 (I3), Task M3.11, task 596. How long a bulk resend waits for its confirmation.
+     * How long a bulk resend waits for its confirmation.
      */
     public const PENDING_TTL = 900;
 
     /**
-     * 2026-11-17 00:25 +03: fix round 1 (I3), task 596. Whether the pending entry of step 1 (ids, token, at) is well
+     * Whether the pending entry of step 1 (ids, token, at) is well
      * formed and still fresh.
      *
      * @param mixed $pending
@@ -675,7 +671,7 @@ class LogResender
     }
 
     /**
-     * 2026-11-17 00:25 +03: fix round 1 (I3), task 596. The ids of a pending entry when the posted token matches and
+     * The ids of a pending entry when the posted token matches and
      * the entry is fresh, else null. The ids are the ones of step 1, never of the confirming request.
      *
      * @param mixed $pending
@@ -722,8 +718,7 @@ class LogResender
     private function text(array $attempt): array
     {
         $out = ['text' => '', 'lang' => '', 'why' => ''];
-        // 2026-10-21 08:06 +03: each message and outbox row is read once per verdicts() call (fix round 1, item 7),
-        // task 596.
+        // each message and outbox row is read once per verdicts() call,
         $message = $this->messageRow((int) $attempt['message_id']);
         if ($message !== null) {
             $out['lang'] = (string) $message['lang_code'];
@@ -740,9 +735,8 @@ class LogResender
 
                 return $out;
             }
-            // 2026-10-21 08:06 +03: a row that still holds secret values (a held row is not final, so its OTP or
-            // reset link is not masked yet) is never resent, and its text never reaches a log (fix round 1, item 2),
-            // task 596.
+            // a row that still holds secret values (a held row is not final, so its OTP or
+            // reset link is not masked yet) is never resent, and its text never reaches a log,
             if (isset($row['context']['secret_values']) && $row['context']['secret_values'] !== []) {
                 $out['why'] = 'masked';
 
@@ -770,7 +764,7 @@ class LogResender
     }
 
     /**
-     * 2026-10-21 08:06 +03: a message row, read once per verdicts() call (fix round 1, item 7), task 596.
+     * a message row, read once per verdicts() call.
      *
      * @return array<string,mixed>|null
      */
@@ -787,7 +781,7 @@ class LogResender
     }
 
     /**
-     * 2026-10-21 08:06 +03: an outbox row, read once per verdicts() call (fix round 1, item 7), task 596.
+     * an outbox row, read once per verdicts() call.
      *
      * @return array<string,mixed>|null
      */
@@ -804,10 +798,10 @@ class LogResender
     }
 
     /**
-     * 2026-10-21 08:06 +03: after a resend, a held row that holds only this number is closed (expired), so reap()
+     * after a resend, a held row that holds only this number is closed (expired), so reap()
      * never turns it into an "expired" attempt that could be resent again. A held row of several numbers stays: its
      * other numbers still get their own expiry, and its later attempt for this number counts as already resent
-     * (resentAs()). Fix round 1, item 5, task 596.
+     * (resentAs()). Fix round 1.
      *
      * @param array<string,mixed> $attempt
      */

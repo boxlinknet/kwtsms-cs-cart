@@ -2,13 +2,11 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Auth/TwoFactorFlow.php
- * CREATED:   2026-11-04 22:44 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The logic behind the controllers kwtsms_twofa of both areas: the code page of a held sign-in (challenge,
  *            sendFirstCode, resend, submit, cancel) and the opt-in / opt-out of a logged-in account (profileInfo,
  *            profileSend, profileConfirm).
- * WHY:       Task M2.2a (SafatMall B3, P3-47, P3-49, P3-51). One place, two thin controllers. Every refusal fails
+ * WHY: One place, two thin controllers. Every refusal fails
  *            closed
  *            for the user who needs a code: nothing logs anybody in except a correct code of the pending state of this
  *            session, for the same account (status A, same password change time, still needing a code), after which the
@@ -36,7 +34,7 @@
  *            core
  *            fn_login_user(), db_get_row().
  *
- * 2026-11-05 07:27 +03: Task M2.2b (P3-52 (3), P3-49), task 596. Backup codes for administrators and vendor
+ * Backup codes for administrators and vendor
  * administrators:
  * submitBackup($typed) signs in with a backup code instead of the SMS code (same pending-state rules, same
  * wrong-attempt
@@ -61,7 +59,7 @@ use Tygh\Addons\Kwtsms\Settings\ConfigInterface;
 
 class TwoFactorFlow
 {
-    /** Seconds the done mark of a completed code lets the one fn_login_user() through the hook (P3-51). */
+    /** Seconds the done mark of a completed code lets the one fn_login_user() through the hook. */
     public const DONE_SECONDS = 300;
 
     /** @var ConfigInterface */
@@ -101,15 +99,15 @@ class TwoFactorFlow
     private $account_phone;
 
     /**
-     * 2026-11-05 11:18 +03: Task M2.2b fix 1 (review I2), task 596. The purpose (bucket name) of backup-code attempts:
+     * The purpose (bucket name) of backup-code attempts:
      * not the SMS code's, so SMS failures never block the backup path.
      */
     public const PURPOSE_BACKUP = '2fa_backup';
 
-    /** @var BackupCodes|null 2026-11-05 07:27 +03: Task M2.2b, task 596 */
+    /** @var BackupCodes|null */
     private $backup;
 
-    /** @var BackupFailureWatch|null 2026-11-05 11:18 +03: Task M2.2b fix 1 (review I2), task 596. null = no alert */
+    /** @var BackupFailureWatch|null fix 1. null = no alert */
     private $watch;
 
     public function __construct(
@@ -145,7 +143,7 @@ class TwoFactorFlow
     }
 
     /**
-     * 2026-11-04 23:15 +03: Task M2.2a, task 596. The masked phone inside a left-to-right isolate (U+2066 ... U+2069,
+     * The masked phone inside a left-to-right isolate (U+2066 ... U+2069,
      * written as
      * escapes), so it reads +965****3402 inside an Arabic sentence too. Callers escape it with fn_html_escape.
      */
@@ -155,7 +153,7 @@ class TwoFactorFlow
     }
 
     /**
-     * 2026-11-05 02:24 +03: Task M2.2a fix 1 (C1), task 596. The key of a 2FA code in the engine: the account and the
+     * The key of a 2FA code in the engine: the account and the
      * phone. Cancel-all, the resend step, the wrong-attempt buckets and the lockout are all keyed by it, so another
      * account that saved the same number shares none of them. At most 11 + 16 characters (the column holds 32).
      */
@@ -193,7 +191,7 @@ class TwoFactorFlow
         try {
             $user = $this->readUser((int) $state['user_id']);
             $phone = $user === [] ? '' : $this->phoneFor($user, (string) $state['requirement']);
-            // 2026-11-05 07:34 +03: Task M2.2b, task 596. The link "Use a backup code instead" only for an enrolled
+            // The link "Use a backup code instead" only for an enrolled
             // staff account.
             $backup_available = $user !== [] && (string) $state['requirement'] === TwoFactorPolicy::CODE
                 && $this->hasBackupCodes($user);
@@ -284,7 +282,7 @@ class TwoFactorFlow
 
                 return $this->answer('changed');
             }
-            // 2026-11-05 02:28 +03: Task M2.2a fix 1 (M1), task 596. A pending state belongs to the area that started
+            // A pending state belongs to the area that started
             // it: a code typed
             // on the other area's page does not complete it (and is not used up).
             if ((string) $state['area'] !== (string) $this->environment()['area']) {
@@ -312,7 +310,7 @@ class TwoFactorFlow
             $result = $this->otp->verify(CodeRequest::PURPOSE_2FA, $subject, $raw_code, $uid, $env['hash'], $env['ip']);
             $refused = $result->status !== OtpResult::OK && $result->status !== OtpResult::MALFORMED;
             if ($refused && $count >= PendingLogin::MAX_SUBMISSIONS) {
-                // 2026-11-04 23:00 +03: Task M2.2a (P3-51), task 596. The fifth submission that is not accepted ends
+                // The fifth submission that is not accepted ends
                 // the pending
                 // state, whatever the engine said (wrong, locked, expired): the password is asked again.
                 $this->pending->clear();
@@ -348,7 +346,7 @@ class TwoFactorFlow
     }
 
     /**
-     * 2026-11-05 07:27 +03: Task M2.2b (P3-52 (3)), task 596. A backup code typed on the code page instead of the SMS
+     * A backup code typed on the code page instead of the SMS
      * code. Only an
      * administrator or vendor administrator whose second step is an enrolled row has backup codes (never a customer,
      * never
@@ -405,7 +403,7 @@ class TwoFactorFlow
                 self::subject($uid, $phone),
                 $code,
                 $env['ip'],
-                // 2026-11-05 11:25 +03: Task M2.2b fix 1 (review M4), task 596: the code is kept out of stack traces.
+                // fix 1: the code is kept out of stack traces.
                 static function (
                     #[\SensitiveParameter]
                     string $normalized
@@ -416,7 +414,7 @@ class TwoFactorFlow
                     return $backup->use($uid, $normalized);
                 }
             );
-            // 2026-11-05 11:18 +03: review I2: a wrong or refused backup code counts toward the guessing alert.
+            // review I2: a wrong or refused backup code counts toward the guessing alert.
             $failed = $result->status === OtpResult::WRONG || $result->status === OtpResult::LOCKED;
             if ($failed && $this->watch !== null) {
                 $this->watch->failed($uid);
@@ -454,7 +452,7 @@ class TwoFactorFlow
     }
 
     /**
-     * 2026-11-05 07:27 +03: Task M2.2b, task 596. True for an administrator or vendor administrator (the types that
+     * True for an administrator or vendor administrator (the types that
      * have backup codes).
      *
      * @param array<string,mixed> $user
@@ -475,7 +473,7 @@ class TwoFactorFlow
     }
 
     /**
-     * 2026-11-05 07:27 +03: Task M2.2b (P3-49), task 596. A root administrator (user_type A, is_root Y, company 0,
+     * A root administrator (user_type A, is_root Y, company 0,
      * status A) clears the
      * second step of ANOTHER account: its row and backup codes and any code in the engine. Never the own account from
      * here (the web); the controller checks the privilege and the security hash before calling.
@@ -523,7 +521,7 @@ class TwoFactorFlow
         $none = ['available' => false, 'enabled' => false, 'masked' => '', 'usable_phone' => false,
             'can_disable' => false, 'type' => '', 'backup_available' => false, 'backup_remaining' => 0];
         try {
-            // 2026-11-07 19:04 +03: branch review M2 of 1.3.0, task 596. The settings first: with every switch off the
+            // branch review M2 of 1.3.0. The settings first: with every switch off the
             // users table is not read (no new query on the profile page).
             if (!$this->policy->anyOn()) {
                 return $none;
@@ -546,7 +544,7 @@ class TwoFactorFlow
                 'usable_phone' => $account !== '',
                 'can_disable' => $this->policy->typeSwitch($user) !== 'required',
                 'type' => (string) $user['user_type'],
-                // 2026-11-05 07:27 +03: Task M2.2b, task 596. Backup codes exist for an enrolled administrator or
+                // Backup codes exist for an enrolled administrator or
                 // vendor administrator.
                 'backup_available' => $enabled && $this->backup !== null && $this->staffType($user),
                 'backup_remaining' => $enabled && $this->backup !== null && $this->staffType($user)
@@ -630,7 +628,7 @@ class TwoFactorFlow
             }
             $user = $this->readUser($user_id);
             if ($action === 'backup') {
-                // 2026-11-05 07:27 +03: Task M2.2b, task 596. The old set stops working the moment the new one exists.
+                // The old set stops working the moment the new one exists.
                 $out['backup_codes'] = $this->backup === null ? [] : $this->backup->generate($user_id);
                 $this->info('twofa.backup_regenerated', ['user_id' => $user_id]);
                 $out['status'] = 'ok';
@@ -640,11 +638,11 @@ class TwoFactorFlow
             if ($action === 'enable') {
                 $this->store->enable($user_id, $phone);
                 if ($this->staffType($user) && $this->backup !== null) {
-                    // 2026-11-05 07:27 +03: Task M2.2b, task 596. Shown once, right now, by the caller.
+                    // Shown once, right now, by the caller.
                     $out['backup_codes'] = $this->backup->generate($user_id);
                 }
                 if ((string) $user['user_type'] === 'C') {
-                    // The proof of possession also verifies the number in the index (P3-49).
+                    // The proof of possession also verifies the number in the index.
                     $this->index->upsert($user_id, $phone, true);
                 }
                 $this->info('twofa.enrolled', ['user_id' => $user_id, 'type' => (string) $user['user_type']]);
@@ -688,7 +686,7 @@ class TwoFactorFlow
         $row = $this->store->row($user_id);
         $enabled = $row !== null && (string) $row['enabled'] === 'Y';
         if ($action === 'backup') {
-            // 2026-11-05 07:27 +03: Task M2.2b, task 596. New backup codes are proved with a code to the enrolled
+            // New backup codes are proved with a code to the enrolled
             // phone.
             if (!$enabled || !$this->staffType($user) || $this->backup === null) {
                 $refusal = 'off';
@@ -723,7 +721,7 @@ class TwoFactorFlow
 
             return '';
         }
-        // 2026-11-05 02:24 +03: Task M2.2a fix 1 (C1), task 596. Whoever the account is, a number that another account
+        // Whoever the account is, a number that another account
         // already uses for its second step (an enrolled 2FA phone) or that belongs to an administrator or a vendor is
         // refused with the same neutral answer as a number in use: nobody enrols somebody else's number.
         if ($this->store->phoneHeldByAnother($user_id, $phone, $this->config->defaultCountryCode())) {
@@ -746,12 +744,12 @@ class TwoFactorFlow
         $uid = (int) $user['user_id'];
         $codes = [];
         if ($need === TwoFactorPolicy::ENROLL) {
-            // Required, no row yet: the first correct code proves the number and enrols it (P3-49).
+            // Required, no row yet: the first correct code proves the number and enrols it.
             $this->store->enable($uid, $phone);
             $this->info('twofa.enrolled', [
                 'user_id' => $uid, 'type' => (string) $user['user_type'], 'path' => 'login',
             ]);
-            // 2026-11-05 07:27 +03: Task M2.2b, task 596. An administrator or vendor administrator is shown the backup
+            // An administrator or vendor administrator is shown the backup
             // codes once.
             if ($this->staffType($user) && $this->backup !== null) {
                 $codes = $this->backup->generate($uid);
@@ -814,7 +812,7 @@ class TwoFactorFlow
     }
 
     /**
-     * Administrators and vendors: users.phone. Customers: the account phone as the profile reads it (P3-17).
+     * Administrators and vendors: users.phone. Customers: the account phone as the profile reads it.
      *
      * @param array<string,mixed> $user
      */
@@ -944,7 +942,7 @@ class TwoFactorFlow
         ];
     }
 
-    /** 2026-11-05 02:28 +03: Task M2.2a fix 1 (M1), task 596. The current area: C (storefront), A (admin) or V (vendor panel). */
+    /** The current area: C (storefront), A (admin) or V (vendor panel). */
     private function area(): string
     {
         return defined('AREA') ? (string) AREA : '';

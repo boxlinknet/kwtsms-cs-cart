@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Log/ReportsFailures.php
- * CREATED:   2026-10-20 21:35 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      Trait for the log classes: writes one line to the PHP error log when a log write fails.
  * WHY:       A log that cannot be written must never break a send, checkout or admin page, but it must not
@@ -31,8 +29,8 @@ trait ReportsFailures
     }
 
     /**
-     * 2026-10-20 22:22 +03: the logged message is cut at 300 characters and loses everything a database error
-     * carries besides its reason (Task 1.4 fix round 1, task 596). CS-Cart's DatabaseException message is
+     * the logged message is cut at 300 characters and loses everything a database error
+     * carries besides its reason. CS-Cart's DatabaseException message is
      * "<reason> <b>(code)</b><p><the whole query></p>", and a query of these logs holds phone numbers and SMS
      * text. Removed: from the "<p>" or the first INSERT INTO / REPLACE INTO / DELETE FROM / SELECT / UPDATE, then
      * every tag, whitespace runs become one space, and runs of seven or more digits become "[n]" (phone lists).

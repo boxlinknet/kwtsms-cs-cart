@@ -2,15 +2,13 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Events/CallRequestSmsData.php
- * CREATED:   2026-11-14 05:30 +03
- * TASK:      596 M3.2
  * AUTHOR:    kwtSMS
  * WHAT:      The data_class of the call_requests.request_created and call_requests.request_about_product_created
  *            declarations (schemas/kwtsms/events.php). enrich() adds kwtsms_ctx.company_id (the int company of the
  *            request, 0 when empty) and fails closed without a request id; values() computes {customer_phone} (the
  *            digits of the normalized requester number, '' when it is not a valid number) and {product_name} (the
  *            catalog name in the language of the SMS, cleaned and cut). Nothing else is returned.
- * WHY:       Task M3.2 (B2, P3-63, P3-64). The core payload has the company but not under a path the dedupe key may
+ * WHY: The core payload has the company but not under a path the dedupe key may
  *            rely on as an int, and the product name needs the catalog. The requester name and notes are typed by a
  *            visitor of a public form and never become text, a key or a placeholder; the phone is text only (the staff
  *            member needs it to call back), never part of a dispatch key.

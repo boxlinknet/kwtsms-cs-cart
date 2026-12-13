@@ -2,8 +2,6 @@
 
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Privacy/GdprUserData.php
- * CREATED:   2026-10-21 05:54 +03
- * TASK:      596
  * AUTHOR:    kwtSMS
  * WHAT:      The add-on's part of the core GDPR personal data (schemas/gdpr/user_data.post.php): collect() finds the
  *            SMS
@@ -13,30 +11,30 @@
  *            text and the raw request and reply become "[anonymized]", the IP address is cleared, and an outbox row
  *            that
  *            was still waiting is closed (expired) so the anonymized text is never sent.
- * WHY:       PRD 6.8 (GDPR) and ruling R28 (outbox rows too). The token is an HMAC-SHA256 of the number under a random
+ * WHY:       PRD 6.8 (GDPR) and (outbox rows too). The token is an HMAC-SHA256 of the number under a random
  *            key that exists only for one anonymize() call, so it cannot be turned back into the number, yet one number
  *            keeps one token across the rows of that customer. Numbers that are not the customer's (the admin alert
  *            numbers on the admin SMS of the customer's orders) are kept. Core calls collect() when it shows or exports
  *            a user's data and anonymize() from the "Anonymize" action of a customer profile.
- *            2026-10-21 08:09 +03, Task 1.14 fix round 1 (items 3 and 4): every collected row also carries sms_phone
+ *            every collected row also carries sms_phone
  *            (the customer's own numbers on it) and sms_text (its text when it went to one of those numbers),
  *            HTML-escaped because core's view prints them without escaping; schemas/gdpr/user_data.post.php lists
  *            them in fields_list (FIELDS), so core's personal-data view and XML export show them, while core's
  *            anonymizer, which only rewrites fields it knows (email, phone, ...), passes the rows to anonymize()
  *            unchanged. collectForCore() turns a failed read into the FAILED marker and updateFromCore() refuses it
  *            (and a failed anonymize), so the caller raises kwtsms.gdpr.failed instead of reporting nothing.
- *            2026-10-21 08:38 +03, fix round 2: the text of a waiting outbox row (pending, sending, held: not final, so
+ *            the text of a waiting outbox row (pending, sending, held: not final, so
  *            its OTP or reset link is still in clear) is masked with the row's secret_values, which never enter the
  *            collected data (rule D7); the FAILED marker carries an sms_text line (failedMarker()), so core's view
  *            and export say the SMS data could not be read.
- *            2026-10-22 22:23 +03, Task A8, task 596: NOT APPLICABLE to vendors. A vendor is a company, not a user
+ *            NOT APPLICABLE to vendors. A vendor is a company, not a user
  *            account: the approved vendor number (kwtsms_vendor_phones), the vendor V messages and attempts belong to
  *            the company (company_id) and are removed with it (delete_company hook), never through this personal data
  *            path, which finds rows by user id, the customer's orders and the customer's own numbers.
- *            2026-10-23 15:14 +03, Task M1.1a, task 596: collect() also lists the account's rows of
+ *            collect() also lists the account's rows of
  *            kwtsms_phone_index ('phone_index') and kwtsms_otp_codes ('codes', without code_hash, salt and
- *            session_hash); anonymize() deletes both by the exact user id (P3-31).
- *            2026-11-04 18:21 +03, Task M2.0 (1.3.0), task 596: collect() also lists the account's two-step sign-in
+ *            session_hash); anonymize() deletes both by the exact user id.
+ *            (1.3.0): collect() also lists the account's two-step sign-in
  *            row ('twofa': user_id, enabled, the 2FA phone, enrolled_at, updated_at) and the number of backup codes
  *            ('backup_codes': total and unused counts, NEVER a hash or a salt); anonymize() deletes both tables'
  *            rows by the exact user id.
@@ -51,7 +49,7 @@
 namespace Tygh\Addons\Kwtsms\Privacy;
 
 use Tygh\Addons\Kwtsms\Log\DebugLog;
-// 2026-10-21 08:37 +03: Redactor::mask() for the waiting outbox rows (fix round 2, item 1), task 596.
+// Redactor::mask() for the waiting outbox rows.
 use Tygh\Addons\Kwtsms\Log\Redactor;
 use Tygh\Addons\Kwtsms\Settings\ConfigInterface;
 use Tygh\Addons\Kwtsms\Sms\PhoneNormalizer;
@@ -64,14 +62,14 @@ class GdprUserData
     public const TOKEN_PREFIX = 'anon-';
 
     /**
-     * 2026-10-21 08:09 +03: the keys core's extractors show (fields_list); not in core's anonymizer schema, so its
-     * anonymizer leaves them and the raw rows as they are (fix round 1, item 3), task 596.
+     * the keys core's extractors show (fields_list); not in core's anonymizer schema, so its
+     * anonymizer leaves them and the raw rows as they are.
      */
     public const FIELDS = ['sms_phone', 'sms_text'];
 
     /**
-     * 2026-10-21 08:09 +03: collectForCore() returns [FAILED => 'Y'] when the rows could not be read, so the update
-     * reports it instead of anonymizing nothing (fix round 1, item 4), task 596.
+     * collectForCore() returns [FAILED => 'Y'] when the rows could not be read, so the update
+     * reports it instead of anonymizing nothing.
      */
     public const FAILED = 'kwtsms_collect_failed';
 
@@ -120,28 +118,28 @@ class GdprUserData
         $out = [
             'user_id' => $user_id, 'phones' => $phones, 'order_ids' => $order_ids,
             'messages' => [], 'attempts' => [], 'outbox' => [], 'prefs' => [],
-            // 2026-10-23 15:14 +03: Task M1.1a (P3-31), task 596. The account's phone index row and code rows.
+            // The account's phone index row and code rows.
             'phone_index' => [], 'codes' => [],
-            // 2026-11-04 18:21 +03: Task M2.0 (1.3.0), task 596. The 2FA row and the backup code counts.
+            // (1.3.0). The 2FA row and the backup code counts.
             'twofa' => [], 'backup_codes' => [],
         ];
         if ($user_id < 1) {
             return $out;
         }
-        // 2026-10-23 00:56 +03: Task A10 (SafatMall F6), task 596. The customer's SMS preference row (empty when none).
+        // The customer's SMS preference row (empty when none).
         $out['prefs'] = $this->prefs($user_id);
-        // 2026-10-23 15:14 +03: Task M1.1a, task 596. The index row (the phone tied to the account) and the code rows
+        // The index row (the phone tied to the account) and the code rows
         // of the account (never the code hash, the salt or the session hash).
         $out['phone_index'] = $this->phoneIndex($user_id);
         $out['codes'] = $this->codes($user_id);
-        // 2026-11-04 18:21 +03: Task M2.0, task 596. The 2FA phone and the counts of backup codes (never the hashes).
+        // The 2FA phone and the counts of backup codes (never the hashes).
         $out['twofa'] = $this->twofa($user_id);
         $out['backup_codes'] = $this->backupCodeCounts($user_id);
         $out['messages'] = $this->messages($user_id, $order_ids, $phones);
         $out['attempts'] = $this->attempts($user_id, $order_ids, $phones);
         $out['outbox'] = $this->outbox($user_id, $order_ids, $phones);
-        // 2026-10-21 08:37 +03: rule D7: the text of a waiting outbox row is masked with its own secret values, which
-        // then leave the collected data (fix round 2, item 1), task 596.
+        // rule D7: the text of a waiting outbox row is masked with its own secret values, which
+        // then leave the collected data.
         foreach ($out['outbox'] as $i => $row) {
             $secrets = isset($row['secret_values']) && is_array($row['secret_values']) ? $row['secret_values'] : [];
             unset($row['secret_values']);
@@ -150,7 +148,7 @@ class GdprUserData
             }
             $out['outbox'][$i] = $row;
         }
-        // 2026-10-21 08:09 +03: what core's view and export show of each row (fix round 1, item 3), task 596.
+        // what core's view and export show of each row.
         $hint = $this->config->defaultCountryCode();
         $columns_of = [
             'messages' => ['recipients', 'message'], 'attempts' => ['phone', ''], 'outbox' => ['phones', 'message'],
@@ -165,9 +163,9 @@ class GdprUserData
     }
 
     /**
-     * 2026-10-21 08:09 +03: sms_phone (the customer's numbers among the row's numbers) and sms_text (the row's text
+     * sms_phone (the customer's numbers among the row's numbers) and sms_text (the row's text
      * when it went to one of them; a staff alert about their order is not shown), escaped for core's view, which
-     * prints these values without escaping. Fix round 1, item 3, task 596.
+     * prints these values without escaping. Fix round 1.
      *
      * @param array<string,mixed> $row
      * @param string[]            $phones the customer's numbers
@@ -198,8 +196,8 @@ class GdprUserData
     }
 
     /**
-     * 2026-10-21 08:09 +03: collect() for core's collector: a failed read is logged and returned as the FAILED
-     * marker, never as "no rows" (fix round 1, item 4), task 596.
+     * collect() for core's collector: a failed read is logged and returned as the FAILED
+     * marker, never as "no rows".
      *
      * @param array<string,mixed> $user
      *
@@ -217,8 +215,8 @@ class GdprUserData
     }
 
     /**
-     * 2026-10-21 08:37 +03: the FAILED marker with an sms_text line, so core's view and XML export show that the SMS
-     * data could not be read instead of an empty section (fix round 2, item 4), task 596.
+     * the FAILED marker with an sms_text line, so core's view and XML export show that the SMS
+     * data could not be read instead of an empty section.
      *
      * @return array{kwtsms_collect_failed:string,sms_text:string}
      */
@@ -233,8 +231,8 @@ class GdprUserData
     }
 
     /**
-     * 2026-10-21 08:09 +03: anonymize() for core's updater. False when the data is the FAILED marker or the
-     * anonymize failed: the caller tells the administrator (kwtsms.gdpr.failed). Fix round 1, item 4, task 596.
+     * anonymize() for core's updater. False when the data is the FAILED marker or the
+     * anonymize failed: the caller tells the administrator (kwtsms.gdpr.failed). Fix round 1.
      *
      * @param array<string,mixed> $data
      */
@@ -348,13 +346,13 @@ class GdprUserData
             $changed = (int) db_query('UPDATE ?:kwtsms_outbox SET ?u WHERE outbox_id = ?i', $set, $id);
             $done['outbox'] += $changed > 0 ? 1 : 0;
         }
-        // 2026-10-23 00:56 +03: Task A10 (SafatMall F6), task 596. The opt-out row of the account goes with the rest
+        // The opt-out row of the account goes with the rest
         // of its SMS data.
         $this->deletePrefs((int) ($data['user_id'] ?? 0));
-        // 2026-10-23 15:14 +03: Task M1.1a (P3-31), task 596. The phone index row and the code rows of the account,
+        // The phone index row and the code rows of the account,
         // by the exact user id (user 0 is a guest and never matches).
         $this->deletePhoneIndexAndCodes((int) ($data['user_id'] ?? 0));
-        // 2026-11-04 18:21 +03: Task M2.0, task 596. The 2FA row and the backup codes, by the exact user id.
+        // The 2FA row and the backup codes, by the exact user id.
         $this->deleteTwofa((int) ($data['user_id'] ?? 0));
         $this->log->log('info', 'gdpr.anonymized', 'SMS rows of a customer anonymized', [
             'user_id' => (int) ($data['user_id'] ?? 0), 'numbers' => count($tokens),
@@ -430,7 +428,7 @@ class GdprUserData
     // ================================================================== database (protected: tests replace them)
 
     /**
-     * 2026-10-23 00:56 +03: Task A10, task 596. The customer's row of kwtsms_customer_prefs (user_id, order_sms,
+     * The customer's row of kwtsms_customer_prefs (user_id, order_sms,
      * updated_at), or [].
      *
      * @return array<string,mixed>
@@ -446,7 +444,7 @@ class GdprUserData
     }
 
     /**
-     * 2026-10-23 15:14 +03: Task M1.1a, task 596. The account's row of kwtsms_phone_index.
+     * The account's row of kwtsms_phone_index.
      *
      * @return array<int,array<string,mixed>>
      */
@@ -462,7 +460,7 @@ class GdprUserData
     }
 
     /**
-     * 2026-10-23 15:14 +03: Task M1.1a, task 596. The account's rows of kwtsms_otp_codes. Named columns, so code_hash,
+     * The account's rows of kwtsms_otp_codes. Named columns, so code_hash,
      * salt and session_hash never leave the database.
      *
      * @return array<int,array<string,mixed>>
@@ -479,7 +477,7 @@ class GdprUserData
     }
 
     /**
-     * 2026-11-04 18:21 +03: Task M2.0, task 596. The account's two-step sign-in row (the 2FA phone is personal data).
+     * The account's two-step sign-in row (the 2FA phone is personal data).
      *
      * @return array<int,array<string,mixed>>
      */
@@ -494,7 +492,7 @@ class GdprUserData
     }
 
     /**
-     * 2026-11-04 18:21 +03: Task M2.0, task 596. How many backup codes the account holds and how many are unused:
+     * How many backup codes the account holds and how many are unused:
      * counts only, code_hash and salt are never selected.
      *
      * @return array{total:int,unused:int}
@@ -511,7 +509,7 @@ class GdprUserData
         return ['total' => (int) ($row['total'] ?? 0), 'unused' => (int) ($row['unused'] ?? 0)];
     }
 
-    /** 2026-11-04 18:21 +03: Task M2.0, task 596. Deletes the account's 2FA row and backup codes (exact user id; 0 is a guest). */
+    /** Deletes the account's 2FA row and backup codes (exact user id; 0 is a guest). */
     protected function deleteTwofa(int $user_id): void
     {
         if ($user_id > 0) {
@@ -520,7 +518,7 @@ class GdprUserData
         }
     }
 
-    /** 2026-10-23 15:14 +03: Task M1.1a, task 596. Deletes both tables' rows of one account (exact user id). */
+    /** Deletes both tables' rows of one account (exact user id). */
     protected function deletePhoneIndexAndCodes(int $user_id): void
     {
         if ($user_id > 0) {
@@ -529,7 +527,7 @@ class GdprUserData
         }
     }
 
-    /** 2026-10-23 00:56 +03: Task A10, task 596. Removes the account's opt-out row (exact user id). */
+    /** Removes the account's opt-out row (exact user id). */
     protected function deletePrefs(int $user_id): void
     {
         if ($user_id > 0) {
@@ -685,8 +683,8 @@ class GdprUserData
                     'status' => (string) $row['status'],
                     'phones' => is_array($list) ? implode(',', array_map('strval', $list)) : '',
                     'message' => is_string($message) ? $message : '',
-                    // 2026-10-21 08:37 +03: a waiting row still holds its OTP or reset link in clear; collect() masks
-                    // the text with these and drops them (rule D7, fix round 2 item 1), task 596.
+                    // a waiting row still holds its OTP or reset link in clear; collect() masks
+                    // the text with these and drops them.
                     'secret_values' => isset($context['secret_values']) && is_array($context['secret_values'])
                         ? array_values($context['secret_values'])
                         : [],
