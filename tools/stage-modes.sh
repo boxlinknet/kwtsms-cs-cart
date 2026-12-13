@@ -12,6 +12,8 @@
 # USAGE:     tar -cf - -C <src> -T <files> + a member ".modes" ("<octal mode> <path>" per line) | sh -c "$(cat tools/stage-modes.sh)"
 #            (the tar archive is the standard input; tools/package-gates.sh builds and pipes it).
 # DEPENDS:   POSIX sh, GNU tar and find, mktemp.
+# Directories are not in the tar and get their mode from the umask: fix it, a container may run with umask 0000.
+umask 022
 st="$(mktemp -d /tmp/kwtsms-stage.XXXX)" || { echo "cannot create the stage"; exit 3; }
 case "$st" in /tmp/kwtsms-stage.*) ;; *) echo "unexpected stage path"; exit 3 ;; esac
 tar -xf - -C "$st" --no-same-permissions || { rm -rf "$st"; echo "cannot unpack the stage"; exit 3; }
