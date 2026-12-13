@@ -1,7 +1,5 @@
 <!--
 FILE:      CHANGELOG.md
-CREATED:   2026-10-20 13:27 +03
-TASK:      596
 AUTHOR:    kwtSMS
 WHAT:      Release history of the kwtSMS CS-Cart add-on.
 WHY:       Marketplace packages and GitHub releases need a human-readable list of changes.
@@ -15,15 +13,11 @@ All notable changes to this project are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html), as the CS-Cart Marketplace requires.
 
-<!-- 2026-11-17 15:01 +03: M3.15, task 596. The [Unreleased] entries became the 1.4.0 section; the date stays <date> until the publish day -->
 ## [Unreleased]
 
 ### Changed
 - Help page: the FAQ link opens the public kwtSMS FAQ page.
 
-<!-- 2026-11-29 01:58 +03: 1.4.2 entry, date TBD until the publish day, task 596 -->
-<!-- 2026-11-29 11:00 +03: 1.4.1 was never published; its entries are merged into 1.4.2 (Boss 2026-11-29: publish 1.4.2, skip 1.4.1), task 596 -->
-<!-- 2026-11-30 23:36 +03: release date set to the publish day (Boss 2026-11-30: release now), task 596 -->
 ## [1.4.2] - 2026-11-30
 
 Supports CS-Cart and Multi-Vendor 4.22.1, and fixes the admin layout in Arabic and on phones. No new feature, setting or
@@ -49,7 +43,6 @@ A fresh install uses `kwtsms-1.4.2.zip`.
 - Dashboard on a phone: the Messages counters table fits the screen, so "30 days" and the Test columns can be read without
   scrolling sideways.
 
-<!-- 2026-11-26 16:23 +03: release date set to the publish day (Boss 2026-11-26: publish 1.4.0 now, SafatMall did not reply); CHANGELOG is not in the package, task 596 -->
 ## [1.4.0] - 2026-11-26
 
 Upgrading from 1.3.0, 1.2.0, 1.1.0 or 1.0.0: download `kwtsms-upgrade-1.3.0-1.4.0.zip`, `kwtsms-upgrade-1.2.0-1.4.0.zip`,
@@ -58,7 +51,6 @@ Administration > Upgrade Center > Upload upgrade package (the Upgrade Center tak
 A fresh install uses `kwtsms-1.4.0.zip`. An upgrade keeps your credentials, settings, switches and edited texts and starts
 no new SMS: every new event, and every new option below, is off until you turn it on.
 
-<!-- 2026-11-18 06:34 +03: release prep, the 1.4.0 entry written from the merged work, task 596 -->
 ### Added
 
 - SMS for the events of other CS-Cart add-ons, each with its own switches, English and Arabic templates and Logs rows,
@@ -100,7 +92,6 @@ no new SMS: every new event, and every new option below, is off until you turn i
 
 ### Changed
 
-<!-- 2026-11-18 11:59 +03: fixF, task 596 -->
 - The example phone number in texts and placeholders (Settings, Logs, Templates, error and Help texts, English and
   Arabic) is 50000000 (96550000000 with the country code). An upgrade refreshes the unedited old texts and keeps an
   edited one.
@@ -124,9 +115,6 @@ no new SMS: every new event, and every new option below, is off until you turn i
 - Tested on CS-Cart 4.21.2. The new add-on events (returns, call requests, back in stock, gift certificates, reviews, discussion, vendor messages, vendor plans) are tested on CS-Cart 4.21.2; 4.20.1 support for them is not yet verified.
 - Upgrading from 1.0.0, 1.1.0, 1.2.0 or 1.3.0 goes through the Upgrade Center with the upgrade package for your version; the two new tables start empty, every new setting starts at its default and the new events start off.
 
-<!-- 2026-11-08 05:38 +03: the Unreleased entries became the 1.3.0 release (the date is the build date; the controller sets the publish date), Task M2.9, task 596 -->
-<!-- 2026-11-11 20:44 +03: release date set to 2026-11-11, the day 1.3.0 was rebuilt and sealed for publishing, task 596 -->
-<!-- 2026-11-15 11:00 +03: release date set to the publish day (Boss: publish Sunday 2026-11-15 11:00); CHANGELOG is not in the package, so the sealed zips are unchanged, task 596 -->
 ## [1.3.0] - 2026-11-15
 
 Upgrading from 1.2.0, 1.1.0 or 1.0.0: download `kwtsms-upgrade-1.2.0-1.3.0.zip`, `kwtsms-upgrade-1.1.0-1.3.0.zip` or
@@ -135,15 +123,13 @@ upgrade package (the Upgrade Center takes the package id from the file name). A 
 An upgrade keeps your credentials, settings, switches and edited texts, holds nobody at sign-in and starts no new SMS:
 every sign-in, two-step, recovery and checkout code feature stays off until you turn it on.
 
-<!-- 2026-11-04 21:20 +03: review fixes of Task M2.1 (sign-in with a phone and an SMS code), task 596 -->
 ### Added
 
 - Sign-in with a verified phone number and an SMS code (off until you turn it on under Settings > Sign-in and
   security). Whether a number has an account is never revealed: the request answers the same for every number, the
   CAPTCHA asks for a token on the same schedule for every number, and the answer takes the same time.
 
-- <!-- 2026-11-05 16:44 +03: Task M2.3 (account recovery by an SMS code), task 596 -->
-  Account recovery by an SMS code (off until you turn it on under Settings > Sign-in and security). The login form gets
+- Account recovery by an SMS code (off until you turn it on under Settings > Sign-in and security). The login form gets
   a link "Forgot your password? Use your mobile number"; a customer with a number verified by a code asks for a code,
   types it, and presses Continue; the store then signs them in on the profile page to choose a new password, through
   core's own recovery key (one key, used once, valid only in the browser session that proved the number, never in a
@@ -151,12 +137,8 @@ every sign-in, two-step, recovery and checkout code feature stays off until you 
   e-mail recovery and the recovery link by SMS are unchanged. A customer with a two-step sign-in meets the code step
   again unless the recovery number is the two-step number. With a different two-step number the recovery key is used
   up and the customer signs in with the password and a code to the two-step number instead (Help says so).
-  <!-- 2026-11-05 20:43 +03: M2.3-fix (security review Minors), task 596. The recovery key guard refuses a bound key
-  when core cannot read it, the key limit is checked before the code is used up, and no key is minted without a
-  session id. -->
 
-- <!-- 2026-11-05 21:04 +03: Task M2.4 (SMS code before an order is placed), task 596 -->
-  SMS code before an order is placed (off until you choose a mode under Settings > Sign-in and security): every
+- SMS code before an order is placed (off until you choose a mode under Settings > Sign-in and security): every
   order, the orders of guests, or the orders paid with the cash on delivery payments you tick. The customer asks for a
   code on the mobile number of the order and types it on the checkout page ("SMS code for this order"). A code works
   for that number, that browser session and one order. A signed-in customer whose account number a code already
@@ -169,24 +151,21 @@ every sign-in, two-step, recovery and checkout code feature stays off until you 
   is entered (the number the courier calls). After a verified guest order the "create account" block of the order page
   creates the account with that verified number. Texts in English and Arabic.
 
-- <!-- 2026-11-06 07:52 +03: Task M2.5 (country selector on phone fields), task 596 -->
-  Country selector on the phone fields (off until you turn it on under Settings > Phone and codes; it needs "Check
+- Country selector on the phone fields (off until you turn it on under Settings > Phone and codes; it needs "Check
   customer phone numbers"). Registration, the account page, checkout and the code sign-in and recovery forms offer only
   the countries you allow, with the default country preselected: the core country list is filtered in the "phone
   number with country selection" mode, and a compact select is added in the "international format" and "any digits"
   modes. The server still decides: the chosen calling code is only the first hint for a number typed without one, it is
   ignored when the country is not allowed, and every number is checked and saved in the +965... form as before.
 
-- <!-- 2026-11-06 18:48 +03: Task M2.6 (vendors confirm their SMS number with a code), task 596 -->
-  Multi-Vendor: vendors confirm their own SMS number with a code (off until you turn it on under Settings > Phone and
+- Multi-Vendor: vendors confirm their own SMS number with a code (off until you turn it on under Settings > Phone and
   codes). A vendor administrator opens Settings > Confirm SMS number in the vendor panel, asks for a code to the
   company phone and types it; the company then receives its order SMS. The company comes from the signed-in vendor, never
   from the request, and the code is bound to that company, its phone and the browser session. Root approval on the Vendor
   SMS page stays as an override ("Approve without code"); the page shows "Waiting for the vendor's code" and
   "Confirmed by the vendor's code on [date]". A changed company phone still has to be confirmed again.
 
-- <!-- 2026-11-06 22:25 +03: Task M2.11 (send-failure spike alert, P3-41), task 596 -->
-  Alert when SMS sends start failing (off until you turn it on under Settings > Send failure alert). When more sends
+- Alert when SMS sends start failing (off until you turn it on under Settings > Send failure alert). When more sends
   fail within 15 minutes than the number you set (10 by default), the add-on raises a notice in the admin bell and sends
   an e-mail, at most once an hour, with the count and nothing else (no phone number, no reason). An SMS to the Admin SMS
   alerts numbers is available too under Administration > Notifications ("Send failure alert", off by default). The SMS
@@ -200,10 +179,8 @@ every sign-in, two-step, recovery and checkout code feature stays off until you 
   `php admin.php --dispatch=kwtsms_twofa.cli_reset --user_id=<id>` (one account) or `--types=admins|vendors|customers`
   (one switch off) on the server; the command fails with a non-zero status on a bad option or an unknown account.
 
-<!-- 2026-11-05 08:11 +03: Task M2.2b, task 596 -->
 - Backup codes for administrators and vendor administrators: ten one-time codes, shown once, stored only as salted
   hashes, replaced as a set after a code. They sign in an enrolled administrator while the code SMS cannot be sent.
-  <!-- 2026-11-05 11:38 +03: Task M2.2b fix 1 (review I2, M1, M3), task 596 -->
   Wrong backup codes are counted in a limit of their own (per address and account), so SMS-code failures never block
   them; ten wrong backup codes for one account within an hour raise the bell alert twofa_backup_guessing. The root
   administrator who saves Required is enrolled on the phone the code proved and is shown ten backup codes at once.
@@ -213,13 +190,11 @@ every sign-in, two-step, recovery and checkout code feature stays off until you 
   the password only and an alert (twofa_degraded). The alerts twofa_disabled_by_config and twofa_reset, and a "Reset the
   second step" button for a root administrator on another account's profile, were added.
 - A second-step code to an administrator or vendor is no longer blocked by the list of allowed customer countries.
-<!-- 2026-11-05 11:38 +03: Task M2.2b fix 1 (review I1, M2, M3), task 596 -->
 - Core's add-on settings form and the REST settings entity can no longer change the three two-step switches; only the
   guarded save on the kwtSMS Settings page does. Saving Required for vendors lists the vendor administrators without a
   mobile number (name and company) and needs a tick. The console reset raises the twofa_reset alert (bell and e-mail)
   like the web reset.
 
-<!-- 2026-11-07 02:46 +03: Task M2.7 (Help, Integrations, Dashboard, languages for 1.3.0), task 596 -->
 - Integrations: the "Coming in 1.3" list is now a live "Sign-in and security" section. One row each for sign-in by
   code (state, sign-ins with a code today), two-step sign-in (the switch for customers, administrators and, in
   Multi-Vendor, vendor administrators; accounts with two-step on by type; a warning with the number of administrators
@@ -234,7 +209,6 @@ every sign-in, two-step, recovery and checkout code feature stays off until you 
 - Dashboard: the go-live list gets "Backup codes saved" while two-step sign-in is on for administrators. It is done when
   an administrator is enrolled and every enrolled administrator has 3 or more backup codes left.
 
-<!-- 2026-11-07 19:10 +03: whole-branch review of 1.3.0 (fix round 1), task 596: the entries the earlier lists missed -->
 - Upgrade to 1.3.0 from 1.0.0, 1.1.0 and 1.2.0 (including the 1.2.0 release candidates): two new tables (the two-step
   sign-in row of an account, and its backup codes) and the new hidden settings, all of them off. The upgrade keeps
   every stored value, edited text and switch, turns nothing on, enrols no account and sends no SMS.
@@ -245,7 +219,6 @@ every sign-in, two-step, recovery and checkout code feature stays off until you 
   against the shared per-number hourly limit only after the company has confirmed a number once, and approving a
   number approves only the number the code was verified for.
 
-<!-- 2026-11-08 00:10 +03: M2.10 CS-Cart 4.20.1 compatibility guards, task 596 -->
 - Compatibility guards for CS-Cart 4.20.1 (checked by feature, never by version number). A security feature is refused
   with a red note on the Settings page, and stays off, when this CS-Cart can't carry it: two-step sign-in without a
   `login_user_pre` hook that passes the user by reference (or without the password sign-in functions), recovery by
@@ -259,7 +232,6 @@ every sign-in, two-step, recovery and checkout code feature stays off until you 
 
 ### Changed
 
-<!-- 2026-11-07 19:10 +03: whole-branch review of 1.3.0 (fix round 1), task 596 -->
 - The two-step code no longer shares the hourly limit of codes per phone number (5 by default) with sign-in, recovery,
   checkout and sign-up codes. Before this change, anyone could ask for recovery or checkout codes to a customer's number
   and then keep that customer waiting at the second step for up to an hour. The two-step code now has a limit for
@@ -271,14 +243,11 @@ every sign-in, two-step, recovery and checkout code feature stays off until you 
   the last 15 minutes before that switch is turned off works like an e-mail recovery key (core still needs its secret).
 - Help (English and Arabic): codes to one number share its hourly limit; one account per phone number is recommended
   with sign-in by code and recovery by code (with it off, a number saved on two accounts gets no code for either).
-<!-- 2026-11-11 17:10 +03: task 596, the Upgrade Center language note was wrong for a header mismatch -->
 - Help (English and Arabic), Upgrade: when the Upgrade Center marks a language FAILED, CS-Cart's red notice names the
   broken .po file only for a syntax error. Help now says so and tells you to look for a .po file whose `Language:`
   header doesn't match its folder (it said the error always names the file).
-  <!-- 2026-11-11 21:36 +03: task 596, the 1.3.0 seal run found the old paragraph kept on stores upgraded from 1.2.0 -->
   An upgrade from 1.2.0 replaces the old paragraph with the new one in both languages, unless you edited it.
 
-<!-- 2026-11-07 02:46 +03: Task M2.7, task 596 -->
 - The SMS about failing SMS (Administration > Notifications, "Send failure alert") uses the placeholder {window_minutes}
   for its 15 minutes instead of {minutes}, with its own label ("Minutes of the failure window") and preview sample (15);
   {minutes} stays the lifetime of a code. A text you edited before this release keeps working only if it uses
@@ -291,13 +260,11 @@ every sign-in, two-step, recovery and checkout code feature stays off until you 
 
 ### Notes
 
-<!-- 2026-11-07 19:10 +03: whole-branch review of 1.3.0 (fix round 1), task 596 -->
 - When an account is deleted, the add-on's own `post_delete_user` hook (after core's delete) removes its two-step row
   and backup codes whatever the switches say, and its phone index row and code rows while a phone feature is on. The
   two-step cleanup is deliberate: the table is empty on a store that never enrolled, and no row of an account that no
   longer exists may stay.
 
-<!-- 2026-11-05 02:38 +03: review fix 1 of Task M2.2a, task 596 -->
 - Two-step sign-in: a code and its wrong-attempt count belong to one account, so another account that saved the same
   number can no longer cancel the code of an administrator or lock the administrator out. A number that another account
   uses for its second step, or that belongs to an administrator or vendor account, is refused at opt-in.
@@ -307,14 +274,12 @@ every sign-in, two-step, recovery and checkout code feature stays off until you 
 - An administrator who opted in under Optional signs in with a backup code while the code SMS cannot be sent; Help
   and README name the break-glass constant and command.
 
-<!-- 2026-11-04 23:19 +03: Task M2.2a, task 596. The code sign-in now asks the one two-step policy. -->
 - Sign-in by code asks the same two-step policy as the password sign-in: an account that must use the second step
   (it opted in, or its type requires it) cannot sign in by code. A third-party add-on's own two-step sign-in is still
   not consulted.
 - With one account per phone on, the code to create an account still answers "already in use" for a number that
   another account has (the 1.2.0 behaviour). It is a known, accepted path; set a CAPTCHA provider to slow probing.
 
-<!-- 2026-10-29 18:29 +03: the Unreleased entries became the 1.2.0 release, Task M1.13b, task 596 -->
 ## [1.2.0] - 2026-10-29
 
 Upgrading from 1.1.0 or 1.0.0: download `kwtsms-upgrade-1.1.0-1.2.0.zip` or `kwtsms-upgrade-1.0.0-1.2.0.zip`, rename it
@@ -323,7 +288,6 @@ the package id from the file name). A fresh install uses `kwtsms-1.2.0.zip`. An 
 settings, switches and edited texts, indexes no phone number and starts no new SMS: every phone rule and code feature
 stays off until you turn it on. Release candidate pre-release: v1.2.0-rc.1.
 
-<!-- 2026-10-29 04:16 +03: Task M1.12 (1.2.0 Added and Changed entries), task 596 -->
 ### Added
 
 - Phone rules (Settings > Phone and codes), each off until you turn it on: a country check that accepts only mobile
@@ -338,21 +302,17 @@ stays off until you turn it on. Release candidate pre-release: v1.2.0-rc.1.
   per-address limits and an account gets at most 1 such SMS an hour.
 - Per-address limits on code requests (with trusted proxies for Cloudflare and load balancers), a store hourly cap, and
   a CAPTCHA provider for code requests: Cloudflare Turnstile, or the core reCAPTCHA add-on.
-<!-- 2026-11-04 12:36 +03: Task RC2 item 1 (1.2.0-rc.2), task 596: the cap counts only this add-on's own code SMS -->
 - A store-wide daily cap for code SMS this add-on sends (default 300, in Settings), checked before the shared daily
   cap so a flood of code requests cannot use up the order SMS budget. Codes that other add-ons send through the SMS
   interface (source `otp`) are not counted and not capped by it. A code request refused by any limit is never let through under
   "When SMS codes can't be sent: Continue".
-<!-- 2026-11-04 14:41 +03: Task RC2 fix1 item 7, task 596 -->
 - Release candidate testers only: on the day a store moves from 1.2.0-rc.1 to 1.2.0-rc.2, code SMS sent under rc.1
   are not counted by the daily code cap (rc.1 stored them as `otp`); the count is right from the next day.
-<!-- 2026-11-04 12:40 +03: Task RC2 item 2 (1.2.0-rc.2), task 596 -->
 - A documented public interface for other add-ons: `Tygh::$app['kwtsms.sms']->send($phones, $message, $context)`
   returns a `SendResult`. README "For developers" lists the number formats, every context key, the sources (including
   what `otp` does), the result accessors and test mode. **Stability promise:** changes to this interface are
   announced in the release notes and in this CHANGELOG, and a contract test fails when the signature, the result
   accessors or the context keys change.
-<!-- 2026-11-04 12:45 +03: Task RC2 item 3 (1.2.0-rc.2), task 596 -->
 - Any active CAPTCHA provider counts. Settings, Integrations and the Dashboard now read the active antibot driver: a
   CAPTCHA add-on that registers with CS-Cart's image verification protects the SMS code form (validated through its
   driver on every request, fail closed), is named in the CAPTCHA row with its driver class, and the red "no CAPTCHA"
@@ -365,7 +325,6 @@ stays off until you turn it on. Release candidate pre-release: v1.2.0-rc.1.
   is on. Help gains sections for SMS codes, phone numbers, limits and proxies, CAPTCHA, when SMS cannot be sent, and
   upgrading, in English and Arabic.
 
-<!-- 2026-10-29 00:16 +03: Task M1.11s (SafatMall test notes on 1.1.0-rc.1), task 596 -->
 ### Upgrade notes
 
 - The Upgrade Center requests its own restore script over HTTP before it installs a package. A store behind a login
@@ -391,7 +350,6 @@ stays off until you turn it on. Release candidate pre-release: v1.2.0-rc.1.
 - If you use Turnstile, allow `https://challenges.cloudflare.com` in `script-src` and `frame-src` of your
   Content-Security-Policy header.
 
-<!-- 2026-10-23 14:11 +03: the Unreleased entries became the 1.1.0 release, Task A15, task 596 -->
 ## [1.1.0] - 2026-10-23
 
 Upgrading from 1.0.0: download `kwtsms-upgrade-1.0.0-1.1.0.zip`, rename it to `kwtsms.zip`, and upload it in
@@ -399,7 +357,6 @@ Administration > Upgrade Center > Upload upgrade package (the Upgrade Center tak
 A fresh install uses `kwtsms-1.1.0.zip`. An upgrade keeps your credentials, settings, switches and edited texts, and
 starts no new SMS: every new event stays off until you turn it on. Release candidate pre-release: v1.1.0-rc.1.
 
-<!-- 2026-10-23 04:26 +03: the 1.1.0 entries, Task A13, task 596 -->
 ### Added
 
 - Per-storefront SMS: a storefront can turn an event off for itself, have its own Sender ID and its own texts. A
@@ -427,8 +384,6 @@ starts no new SMS: every new event stays off until you turn it on. Release candi
 - Every new event is off until you turn it on. Upgrading never switches a message on, and never changes an edited
   text, switch, or setting.
 
-<!-- 2026-10-21 16:34 +03: the Unreleased entries became the 1.0.0 release, Task 1.17, task 596 -->
-<!-- 2026-10-22 23:08 +03: release date set to the tag date; 4.20.1 merchant test recorded, task 596 -->
 ## [1.0.0] - 2026-10-22
 
 First release. Verified on CS-Cart 4.21.2 and CS-Cart Multi-Vendor 4.21.2 (fresh installs of the packaged zip, an
@@ -438,11 +393,9 @@ tested the release candidate on CS-Cart Multi-Vendor Plus 4.20.1 (Arabic and Eng
 ### Added
 
 - Repository scaffolding: README, SECURITY, CHANGELOG, .gitignore, .gitattributes, .editorconfig.
-<!-- 2026-10-21 23:15 +03: GitHub community files listed, task 596 -->
 - GitHub community files: CONTRIBUTING, issue forms, pull request template, Dependabot, CI (php -l on PHP 7.4 to 8.3,
   phpcs, package build), CodeQL and stale workflows.
 - MIT license.
-<!-- 2026-10-20 21:57 +03: entries for the settings, gateway state and log services (Task 1.4), task 596 -->
 - Typed settings with one allow-listed save mode per admin form; the API password is stored encrypted with a
   version prefix and a changed crypt key reads as "log in again" instead of sending a wrong password.
 - Cached gateway state (balance, Sender IDs, coverage, suspension, transport-failure breaker) and the
@@ -450,7 +403,6 @@ tested the release candidate on CS-Cart Multi-Vendor Plus 4.20.1 (Arabic and Eng
 - Message, attempt and debug logs: credentials never stored in any encoding, one-time codes and reset links
   masked, 4-byte characters removed for the 3-byte database connection, newest-first lists read straight off
   the created_at index.
-<!-- 2026-10-20 22:52 +03: entries for the transport, the API guard and the API client (Task 1.5), task 596 -->
 - Own hardened HTTPS client for the kwtSMS API: certificate and host name verified, TLS 1.2 or newer, HTTPS only,
   no redirects, hard connect and total timeouts, no request logging. The core HTTP client is not used because it
   turns certificate checks off and writes request bodies, with the API password, into the core logs.
@@ -460,9 +412,7 @@ tested the release candidate on CS-Cart Multi-Vendor Plus 4.20.1 (Arabic and Eng
   serialized object.
 - One 5-requests-per-second slot clock for each store database, and a circuit breaker: after a failed connection
   the rest of the request is deferred, three failing requests in a row pause sending for 5 minutes.
-<!-- 2026-10-20 23:20 +03: fix round 1 of Task 1.5 (R19: per database; M8: the breaker opening is logged), task 596 -->
 - Plain-language reasons for every kwtSMS error code and for the add-on's own failures, in English and Arabic.
-<!-- 2026-10-21 00:40 +03: entries for the send pipeline, the outbox and the service wiring (Task 1.6), task 596 -->
 - One send pipeline for every SMS: global switch, configured account, suspension, abuse caps (per number and
   store-wide per day), number checks, duplicates, allowed countries, coverage, one cleaning of the final text,
   length, credits (one live balance check at most every 10 minutes), pilot mode, quiet hours and a budget of 20
@@ -473,7 +423,6 @@ tested the release candidate on CS-Cart Multi-Vendor Plus 4.20.1 (Arabic and Eng
 - Admin notice and e-mail when the store-wide daily SMS limit is reached (once per day), when the balance drops
   under the alert level, and when the account is suspended.
 - `fn_kwtsms_send()` for other add-ons, with the hooks `kwtsms_send_pre` (edit or cancel) and `kwtsms_send_post`.
-<!-- 2026-10-21 01:37 +03: entries for login, sync, suspension and the cron (Task 1.7), task 596 -->
 - Login to kwtSMS with one `/balance/` call: the username and the encrypted password are saved only when it is OK,
   and a wrong password, a blocked account or an unreachable gateway each get their own plain message. Changing to
   another account forgets everything cached for the old one.
@@ -488,10 +437,8 @@ tested the release candidate on CS-Cart Multi-Vendor Plus 4.20.1 (Arabic and Eng
   zero-balance, suspension and Sender ID notices daily. One run at a time (core lock). The URL mode takes POST only,
   needs the cron key in a header or the POST body (a GET with the right key gets 405), and the answer is only
   `{"ok":true}`; its outbox drain has no page-request call budget and uses the command-line timeouts.
-<!-- 2026-10-21 02:04 +03: fix round 1 of Task 1.7 (POST only, outbox prune, drain context, ban lifted on a new sender), task 596 -->
 - A banned Sender ID is forgiven as soon as another one is saved; changing the account clears the selected Sender ID
   of the old account; an unreachable suspended account is retried once per quarter hour, not on every cron run.
-<!-- 2026-10-21 02:56 +03: entries for the admin controller and the Settings page (Task 1.10), task 596 -->
 - Admin pages under Add-ons > kwtSMS for root administrators only. Every page checks, before any work: GET or POST
   only (anything else gets 405), a known page or action answering its own method, no storefront or vendor selected,
   the page's own privilege, and on every POST the form's security hash, also when the store's CSRF protection is
@@ -504,7 +451,6 @@ tested the release candidate on CS-Cart Multi-Vendor Plus 4.20.1 (Arabic and Eng
   limits and "Resume sending", quiet hours, log detail and retention, the crontab line and the cron key, and a test
   SMS form (at most 10 an hour per administrator) whose result shows the number, the outcome, the message ID, the
   credits, the balance after and, in test mode, how to get the credits back. English and Arabic, 1280 and 768 px.
-<!-- 2026-10-21 03:18 +03: entries for the SMS notification transport and the order events (Task 1.9), task 596 -->
 - SMS is a notification transport of the store: Administration > Notifications shows a kwtSMS column for every
   order status (custom statuses included) and for the new event "New order placed", for customers and
   administrators, and the store's own Notify customer / Notify orders department boxes apply. Every SMS switch is
@@ -523,7 +469,6 @@ tested the release candidate on CS-Cart Multi-Vendor Plus 4.20.1 (Arabic and Eng
 - Third-party add-ons get SMS for their own notification events by declaring them in
   `schemas/kwtsms/events.post.php` (receivers, placeholders, phone).
 - Storefront order SMS go out after the page has been sent, so a checkout never waits for the SMS gateway.
-<!-- 2026-10-21 04:38 +03: entries for the Templates page (Task 1.12), task 596 -->
 - Templates page: one row for each order status and receiver (custom statuses included), the text of each row per
   language with a badge (edited, default text, uses the generic text, "Using English text" only when the text really
   is the default-language text, no text), its length as an SMS with sample data, and the SMS switch of the row. The
@@ -536,7 +481,6 @@ tested the release candidate on CS-Cart Multi-Vendor Plus 4.20.1 (Arabic and Eng
 - Saving a text: a customer text must keep {store_name}; an unknown placeholder needs "Save anyway"; the characters
   cleaning removed are listed; text between angle brackets, touching placeholders, "&", "#" or ";" next to a
   placeholder and promotional wording get a warning. "Reset to default text" and "Load default texts for <language>".
-<!-- 2026-10-21 05:25 +03: entries for the Templates page fix round 1 (Task 1.12), task 596 -->
 - Template editor: "Send a test of this template" sends the typed text, filled with the sample data, to one number
   through the same send pipeline and the same limit (10 test SMS an hour for each administrator) as the Settings test
   SMS; it needs the gateway permission, and the result shows next to the editor.
@@ -549,7 +493,6 @@ tested the release candidate on CS-Cart Multi-Vendor Plus 4.20.1 (Arabic and Eng
   HTML entities itself. A refused save no longer creates an empty template row, and every field of a save is read from
   the POST body only. The Multi-Vendor checkout text that falls back to the single "Order placed" text says so, and the
   worst-case estimate counts the long name of a custom status.
-<!-- 2026-10-21 04:57 +03: entries for the Dashboard and the add-on's own health alerts (Task 1.11), task 596 -->
 - Dashboard (Add-ons > kwtSMS): the setup checklist and the go-live checklist with the state of every step; SMS, connection
   (naming what fails), test mode, pilot mode, Sender ID, balance with the days it lasts, last sync, cron and outbox;
   counters for today, 7 and 30 days, live and test apart; problems of the last 7 days by result, kwtSMS code and country,
@@ -562,7 +505,6 @@ tested the release candidate on CS-Cart Multi-Vendor Plus 4.20.1 (Arabic and Eng
   kwtSMS error ERR010 and when a refresh finds it; a refresh that finds the balance under the alert level raises the
   low-balance alert once per crossing.
 - Attempt log rows carry the test flag of their send, so skipped and deferred messages count under live or test.
-<!-- 2026-10-21 05:58 +03: entries for the Dashboard fix round 1 (Task 1.11), task 596 -->
 - Dashboard setup checklist: "Default country", "SMS brand name" and "Review the SMS switches" have a "Mark as done" button
   (needs the template permission), and the default country starts as to do; saving the Settings form with a country, or
   marking it, finishes that step. The checklist counts as complete, and goes away, once every step is done or SMS are on,
@@ -575,10 +517,8 @@ tested the release candidate on CS-Cart Multi-Vendor Plus 4.20.1 (Arabic and Eng
   "0 test messages hold about 0 credits". The weak encryption key warning says that changing the key makes encrypted
   values, including the saved API password, unreadable. Last 10 shows "Accepted by kwtSMS" with the note that delivery
   is not reported back.
-<!-- 2026-10-21 06:22 +03: entry for the Dashboard fix round 2 (Task 1.11), task 596 -->
 - The sync the Dashboard runs when it is opened with a stale last sync uses the short web timeouts (3 seconds to connect,
   8 seconds in all for each call) instead of the admin ones, so a slow gateway holds the page back less.
-<!-- 2026-10-21 04:50 +03: entries for the Admin SMS alerts and Integrations pages (Task 1.13), task 596 -->
 - Admin SMS alerts page: up to 10 administrator numbers, each checked on its own with the reason when one is refused
   (one typo no longer costs the other nine), the alert language, and the kwtSMS verdict for each number as a warning
   ("kwtSMS cannot route this number", "Could not check with kwtSMS now"), also when kwtSMS can't be reached. "Check
@@ -590,7 +530,6 @@ tested the release candidate on CS-Cart Multi-Vendor Plus 4.20.1 (Arabic and Eng
   the statuses that count as a new order, the default country (read-only), the Multi-Vendor settings (Multi-Vendor
   only, with "Vendor SMS: not included in 1.0, planned for 1.1"), a warning when the core SMS notifications
   (Clickatell) add-on is active, and a recommendation to turn on CAPTCHA at checkout.
-<!-- 2026-10-21 04:50 +03: entries for the Help page (Task 1.15), task 596 -->
 - Help page in English and Arabic: what the add-on does, the kwtSMS account (the API user is not the account mobile
   number), transactional and promotional Sender IDs with their fees and about 5 working days, international sending and
   its fraud risk and daily limit (ERR035), setup step by step, the go-live checklist, SMS switches against the Notify
@@ -600,7 +539,6 @@ tested the release candidate on CS-Cart Multi-Vendor Plus 4.20.1 (Arabic and Eng
 - The Help page shows the exact crontab line of this store, built from its folder and its admin script name; the URL
   mode (POST only, the key in a header, a 504 from a 60-second proxy is not always a failure); and a warning when the
   core lock backend is "dummy", which gives no mutual exclusion between two cron runs.
-<!-- 2026-10-21 06:44 +03: entries for the Logs page, the order SMS tab, export and GDPR (Task 1.14), task 596 -->
 - Logs page with Messages, Attempts and Debug tabs: store time and kwtSMS time (Kuwait) on every row, a TEST badge and a
   Live or test filter, one canonical list of outcome labels ("Accepted by kwtSMS", never "Delivered"), filters by date,
   status, event, receiver, order (with its parent), storefront, vendor, phone (50000000 finds 96550000000) and text (3
@@ -620,7 +558,6 @@ tested the release candidate on CS-Cart Multi-Vendor Plus 4.20.1 (Arabic and Eng
 - GDPR: a customer's SMS rows (messages, attempts and queued SMS) are part of their personal data, and anonymizing the
   customer replaces their numbers with one-way tokens, the texts with "[anonymized]" and clears the IP address.
 - Indexes for the msg-id lookup, the recipients of a message, index-only Dashboard counters and the Debug log by action.
-<!-- 2026-10-21 07:12 +03: entry for the Admin SMS alerts, Integrations and Help fix round 1 (Tasks 1.13 and 1.15), task 596 -->
 - Admin SMS alerts: the kwtSMS verdict is also shown as a warning notice ("kwtSMS cannot route 3 numbers", "Could not check
   with kwtSMS now") next to the badge in the table, and Check numbers never says "Not saved" (it saves nothing).
 - Integrations: the readiness labels use the names core gives its own setting ("Supported phone numbers", "International
@@ -628,8 +565,6 @@ tested the release candidate on CS-Cart Multi-Vendor Plus 4.20.1 (Arabic and Eng
   block manager in edit mode.
 - Muted text on the Admin SMS alerts, Integrations and Help pages meets the 4.5:1 contrast of WCAG AA.
 - Settings and Help build the crontab line with one helper, so a path with a space is quoted the same way on both pages.
-<!-- 2026-10-21 17:42 +03: the "Fixed" section of things never released is folded in here (Task 1.17 review Minor 5), and the
-     final fix round entries added, task 596 -->
 - Uninstalling removes everything the add-on wrote, the admin bell notices it raised included, and deletes only its own
   storage keys by name (another add-on's keys survive).
 - Order SMS of a storefront request go out after the page is sent under PHP-FPM and LiteSpeed; on other servers they wait

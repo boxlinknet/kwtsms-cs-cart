@@ -1,7 +1,5 @@
 <!--
 FILE:      .github/PULL_REQUEST_TEMPLATE.md
-CREATED:   2026-10-21 23:15 +03
-TASK:      596
 AUTHOR:    kwtSMS
 WHAT:      Pull request description template for the kwtSMS CS-Cart add-on.
 WHY:       Every PR states what it changes, how it was tested and that no secret or banned character slipped in.

@@ -1,14 +1,10 @@
 <!--
 FILE:      CONTRIBUTING.md
-CREATED:   2026-10-21 23:15 +03
-TASK:      596
 AUTHOR:    kwtSMS
 WHAT:      How to set up, check, package and submit changes to the kwtSMS CS-Cart add-on.
 WHY:       Public repository: contributors need the checks a pull request must pass before review.
 USAGE:     Linked by GitHub from the new issue and new pull request pages.
 DEPENDS:   composer.json, .phpcs.xml.dist, tools/build-package.sh. Layout follows the kwtSMS WordPress CONTRIBUTING.md.
-CHANGED:   2026-10-22 12:45 +03: Releasing names the release-candidate tag and the notes from tools/release-notes.sh,
-           task 596.
 -->
 
 # Contributing to kwtSMS for CS-Cart
@@ -93,14 +89,14 @@ screenshot that shows the API password, the cron key or a customer phone number.
 5. GitHub Actions builds the package and publishes the release with `kwtsms-X.Y.Z.zip`, `kwtsms-X.Y.Z.tgz` and
    `SHA256SUMS`. The notes come from `tools/release-notes.sh` (the README's Features, Requirements, Installation and
    Configuration sections plus a CHANGELOG link).
-6. <!-- 2026-11-04 12:47 +03: Task RC2 item 4, task 596 -->Upgrade packages and `SHA256SUMS` (controller step, after
+6. Upgrade packages and `SHA256SUMS` (controller step, after
    the workflow has published the release; CI builds only the full package because the upgrade builder needs the
    old release tags and the released-zips table). `SHA256SUMS` must list the full zip, the tgz AND every upgrade zip:
    ```
    bash tools/build-package.sh
    bash tools/build-upgrade-package.sh --from 1.1.0 --to X.Y.Z     # once per supported older version
    bash tools/build-upgrade-package.sh --from 1.0.0 --to X.Y.Z
-   # 2026-11-04 14:40 +03: Task RC2-refresh, task 596. Only for a release candidate that SafatMall (or anyone) runs under
+   # Only for a release candidate that someone runs under
    # the SAME version: a refresh package, 1.2.0 -> 1.2.0, files and language texts only, no migration. It needs the
    # explicit --from-ref and a line for that tag in tools/released-zips.txt.
    bash tools/build-upgrade-package.sh --from X.Y.Z --to X.Y.Z --from-ref vX.Y.Z-rc.N    # dist/kwtsms-upgrade-X.Y.Z-rc.N-X.Y.Z.zip

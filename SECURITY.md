@@ -1,7 +1,5 @@
 <!--
 FILE:      SECURITY.md
-CREATED:   2026-10-20 13:27 +03
-TASK:      596
 AUTHOR:    kwtSMS
 WHAT:      Security policy and vulnerability reporting process for the kwtSMS CS-Cart add-on.
 WHY:       Public repository and marketplace listing need a private disclosure channel.
@@ -20,7 +18,6 @@ DEPENDS:   Nothing.
 2. **Email** **support@kwtsms.com** with the subject line `Security: kwtSMS CS-Cart add-on`.
    Support portal: https://www.kwtsms.com/support.html
 
-<!-- 2026-10-21 23:15 +03: GitHub private advisory added as the preferred channel, as kwtsms-php and kwtsms-rust do; task 596 -->
 Never put the API password or the cron key in a report.
 
 Please include:

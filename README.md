@@ -1,18 +1,10 @@
 <!--
 FILE:      README.md
-CREATED:   2026-10-20 13:27 +03
-TASK:      596
 AUTHOR:    kwtSMS
 WHAT:      Project overview of the kwtSMS add-on for CS-Cart and Multi-Vendor.
 WHY:       Entry point for store owners, reviewers and contributors on GitHub.
 USAGE:     Rendered by GitHub.
 DEPENDS:   SECURITY.md, CHANGELOG.md, CONTRIBUTING.md.
-CHANGED:   2026-10-21 23:15 +03: restructured to the layout of the kwtSMS WHMCS README (badge row, About kwtSMS, Features,
-           Requirements, Installation, Configuration, Support, License); every fact kept, task 596.
-           2026-10-22 12:39 +03: release badge (as the Joomla README has, pre-releases included), status line names the
-           v1.0.0-rc.1 pre-release, Installation no longer mentions a Marketplace listing, task 596.
-           2026-10-22 23:08 +03: status line names the v1.0.0 release; Requirements records the merchant test of the
-           rc.1 build on Multi-Vendor Plus 4.20.1, task 596.
 -->
 
 # kwtSMS for CS-Cart and Multi-Vendor
@@ -33,16 +25,6 @@ Send automated SMS notifications to your CS-Cart and Multi-Vendor customers and 
 
 [Sign up for a kwtSMS account](https://www.kwtsms.com/signup/) to get started. SMS credits are bought from kwtSMS.
 
-<!-- 2026-10-21 16:36 +03: status for 1.0.0, Task 1.17, task 596 -->
-<!-- 2026-10-21 23:17 +03: status line no longer promises a Marketplace listing (not decided); GitHub Releases is
-     the download channel from the first tag, task 596. -->
-<!-- 2026-10-22 23:08 +03: v1.0.0 released (Boss 23:01), the rc.1 build passed a merchant test on 4.20.1, task 596 -->
-<!-- 2026-10-23 14:11 +03: status for 1.1.0 release candidate, Task A15, task 596 -->
-<!-- 2026-10-29 18:29 +03: status for 1.2.0 release candidate, Task M1.13b, task 596 -->
-<!-- 2026-11-17 15:01 +03: status for 1.4.0, Task M3.15, task 596 -->
-<!-- 2026-11-26 16:23 +03: status for the published 1.4.0, task 596 -->
-<!-- 2026-11-27 05:43 +03: status for 1.4.1 (CS-Cart 4.22.1 support), task 596 -->
-<!-- 2026-11-29 01:58 +03: status for 1.4.2 (admin layout fixes), task 596 -->
 > **Status:** version 1.4.2. The installable zip is on
 > [GitHub Releases](https://github.com/boxlinknet/kwtsms-cs-cart/releases/latest). The new add-on events (returns, call requests,
 > back in stock, gift certificates, reviews, discussion, vendor messages, vendor plans) are tested on CS-Cart 4.21.2 and 4.22.1;
@@ -59,21 +41,16 @@ including order status changes and Multi-Vendor vendor events.
 - Editable message templates in English and Arabic with placeholders such as `{order_id}`
 - Gateway login with live balance, approved Sender IDs and country coverage
 - Test mode (messages are queued at kwtSMS but never delivered)
-<!-- 2026-10-23 04:26 +03: 1.1.0 features, Task A13, task 596 -->
 - SMS for order updates and shipments, new customers, password recovery (reset link masked in the logs), low stock, and low kwtSMS balance
 - Per-storefront switches, Sender ID and texts
 - Vendor SMS in Multi-Vendor with approved phones and a monthly quota per vendor
-<!-- 2026-11-06 18:49 +03: Task M2.6 (vendors confirm their number with a code), task 596 -->
 - Vendors confirm their own SMS number with a code in the vendor panel (off until you turn it on); root approval stays as an override
 - Customer opt-out of order SMS, and a manual SMS from the order page
-<!-- 2026-11-06 22:25 +03: Task M2.11 (send-failure spike alert), task 596 -->
 - Alert in the admin bell and by e-mail (and optionally SMS) when sends start failing in bulk (off until you turn it on)
-<!-- 2026-10-29 04:17 +03: Task M1.12, task 596. The 1.2.0 features. -->
 - Phone rules: a country check and one account per phone, each off until you turn it on
 - SMS codes to create an account and to change the account phone number, with limits per phone number and per
   address, a daily cap for code SMS, trusted proxies, a Cloudflare Turnstile or reCAPTCHA check, and a rate-limited
   SMS to the old number after a change
-<!-- 2026-11-07 02:46 +03: Task M2.7 (1.3.0 features), task 596 -->
 - Sign-in with a verified phone number and an SMS code, and password recovery by code (1.3.0, each off until you turn it
   on); neither reveals whether a number has an account
 - Two-step sign-in with an SMS code for customers, administrators and vendor administrators (1.3.0, off by default):
@@ -81,7 +58,6 @@ including order status changes and Multi-Vendor vendor events.
   (a config constant and a command line)
 - An optional SMS code before an order (all orders, guests only, or cash on delivery only), a country selector on phone
   fields, and Integrations rows and a Dashboard line for all of them (1.3.0, off by default)
-<!-- 2026-11-17 07:29 +03: Task M3.13 (1.4.0 features), task 596 -->
 - SMS for returns (RMA), call requests, back in stock, gift certificates, product reviews, discussion posts and vendor
   messages (1.4.0, every switch off until you turn it on), with throttles on the public forms, order conditions, one
   combined SMS per order, template export and import, bulk resend from the Logs, and an Integrations page that shows
@@ -90,10 +66,6 @@ including order status changes and Multi-Vendor vendor events.
 - A full send log, an attempt log and an optional debug log
 - A daily sync of balance, Sender IDs and coverage, run by a cron job
 
-<!-- 2026-10-23 05:33 +03: Task A13 fix round 1: only what is still planned after 1.1.0, task 596 -->
-<!-- 2026-10-29 05:14 +03: Task M1.12 fix round 1 (I2), task 596. 1.2.0 ships the country check, registration and phone change codes and Turnstile; they leave this list. -->
-<!-- 2026-11-07 02:46 +03: Task M2.7, task 596. 1.3.0 ships sign-in by code, two-step sign-in, recovery by code, the code at checkout and the country selector; they leave this list. -->
-<!-- 2026-11-17 07:29 +03: Task M3.13, task 596. 1.4.0 ships returns, call requests, back in stock, gift certificates, reviews, discussion and vendor messages; they leave this list. -->
 Planned for later releases: abandoned cart reminders, bulk SMS (sending to groups) and scheduled SMS. Bulk resend of failed log rows is already shipped.
 
 ## Requirements
@@ -102,17 +74,11 @@ Planned for later releases: abandoned cart reminders, bulk SMS (sending to group
   CS-Cart (Ultimate) and Multi-Vendor. 4.20.1 is the lowest version the add-on allows; a merchant tested the release
   candidate on CS-Cart Multi-Vendor Plus 4.20.1 (Arabic and English) with no issues. The add-on does not claim any version
   below 4.20.1.
-  <!-- 2026-10-22 23:08 +03: 4.20.1 merchant test of the rc.1 build recorded, task 596 -->
 - PHP 7.4 to 8.3 (the code is linted on 7.4, 8.0, 8.1, 8.2 and 8.3), with the `curl`, `json` and `mbstring` extensions
 - A kwtSMS account with API access and an approved Sender ID: https://www.kwtsms.com
 
 ## Installation
 
-<!-- 2026-10-23 14:11 +03: zip name 1.1.0, Task A15, task 596 -->
-<!-- 2026-10-29 18:30 +03: zip name 1.2.0, Task M1.13b, task 596 -->
-<!-- 2026-11-17 15:01 +03: zip name 1.4.0, Task M3.15, task 596 -->
-<!-- 2026-11-27 05:43 +03: zip name 1.4.1, task 596 -->
-<!-- 2026-11-29 01:58 +03: zip name 1.4.2, task 596 -->
 1. Download `kwtsms-1.4.2.zip` from [GitHub Releases](https://github.com/boxlinknet/kwtsms-cs-cart/releases).
 2. Manual installation: Administration > Add-ons > Manage add-ons > the gear icon > Manual installation > Local > pick the zip > Upload & install.
 
@@ -128,7 +94,6 @@ admin notices.
 
 The Help page inside the add-on has the full setup guide.
 
-<!-- 2026-11-04 12:37 +03: Task RC2 item 2 (1.2.0-rc.2), task 596. The public send interface, documented as stable. -->
 ## For developers
 
 Other add-ons can send SMS through the add-on's own pipeline, so their texts pass the same switches, limits, number
@@ -218,7 +183,6 @@ cancel the send. Only install add-ons you trust; the context you pass is a reque
 ### Test mode
 
 While Test mode is on in Settings, every call goes to kwtSMS with `test=1`: the outcome is `test_queued`, `isTest()` is
-<!-- 2026-11-12 06:59 +03: M3.17 (P3-74), task 596: the monthly automatic purge, no day or age named -->
 true, nothing is delivered, and the message waits in the kwtSMS queue until you delete it there or it's purged
 automatically once a month (credits are held until then). Your code does not need to know: the same call works in both modes.
 
@@ -267,18 +231,15 @@ Turnstile steps aside only when reCAPTCHA has its keys saved, as before.)
 
 ### Security notes for phones and SMS codes
 
-<!-- 2026-11-04 21:20 +03: review fixes M2 and M5 of Task M2.1, task 596 -->
 - Sign-in with a phone and an SMS code (1.3.0, off until you turn it on under Settings > Sign-in and security) consults
   only this add-on's own two-step sign-in. A customer with a two-step sign-in from this add-on is refused the code
   sign-in, silently; the two-step sign-in of a third-party add-on is not consulted, so with such an add-on active the
   code sign-in can bypass it. Turn the code sign-in off if a third-party two-step add-on must always apply.
-<!-- 2026-11-05 16:44 +03: Task M2.3 (account recovery by an SMS code), task 596 -->
 - Account recovery by an SMS code (1.3.0, off until you turn it on under Settings > Sign-in and security) hands the
   customer core's own recovery key in a form on the answer page, never in a link. The key is valid once, for the
   recovery time core sets, and only in the browser session that proved the number; the e-mail key is unchanged. A
   customer with this add-on's two-step sign-in passes the code step only when the recovery number is the two-step
   number. Like the code sign-in, it does not consult a third-party two-step add-on.
-<!-- 2026-11-05 21:05 +03: Task M2.4 (SMS code before an order is placed), task 596 -->
 - The SMS code before an order (1.3.0, off until you choose a mode under Settings > Sign-in and security) is checked
   when the storefront checkout places an order (`checkout.place_order`, and any other storefront code that calls
   `fn_place_order()`, such as a one-click buy add-on, which has no code box and is refused while the mode applies to
@@ -295,7 +256,6 @@ Turnstile steps aside only when reCAPTCHA has its keys saved, as before.)
   parent order and its child orders. In the cash on delivery mode the number the courier calls is the shipping phone,
   so when the customer enters a shipping phone (a valid mobile) the code is bound to that number, not to the account
   phone; with no shipping phone, or the same one, it is the account phone.
-<!-- 2026-11-06 07:52 +03: Task M2.5 (country selector on phone fields), task 596 -->
 - The country selector (1.3.0, off until you turn it on; Settings refuses it while "Check customer phone numbers" is
   off) loads `js/addons/kwtsms/phone_country.js` and a JSON block (allowed countries with their names in the page
   language, the default calling code, the core phone mode) in the page head. In the core mode "phone number with
@@ -307,11 +267,9 @@ Turnstile steps aside only when reCAPTCHA has its keys saved, as before.)
   unchanged, so a Saudi number is refused when only Kuwait is allowed even if the option is forced into the page. Country
   names come from core's country descriptions of the page language; where a store has only English names the select
   shows English names.
-<!-- 2026-11-07 02:46 +03: Task M2.7 (M2.5 review minor), task 596 -->
 - In the "international format" mode there is no real country picker: the field already holds the number with its own
   country code, so the select changes only the placeholder and follows the code the customer types; it does not write
   the prefix into the field. The select has an `aria-label` and points at its phone input with `aria-describedby`.
-<!-- 2026-11-05 20:43 +03: M2.3-fix item 4 (security review Minor), task 596 -->
 - A customer whose two-step number differs from the number they recovered with: core uses the recovery key up and the
   customer lands on the code page for the two-step number, with no way back to the key. They sign in with the password
   and a code instead. Recovering the account of a two-step customer with the same number as the two-step number counts
@@ -321,7 +279,6 @@ Turnstile steps aside only when reCAPTCHA has its keys saved, as before.)
   has to learn to sign in instead of creating a second account. To slow a bot that probes numbers, set a CAPTCHA
   provider (Cloudflare Turnstile or the core reCAPTCHA add-on) and keep the per-network limits. The sign-in and
   recovery code requests answer the same for every number and do not have this path.
-<!-- 2026-11-05 02:38 +03: review fix 1 of Task M2.2a (M3, I2, C1), task 596 -->
 - Two-step sign-in with an SMS code after the password (1.3.0, off until you turn it on). Every code belongs to one
   account and one number, so another account that saved the same number cannot cancel, replace or lock the code of an
   administrator. A number that another account uses for its second step, or that belongs to an administrator or vendor
@@ -330,10 +287,10 @@ Turnstile steps aside only when reCAPTCHA has its keys saved, as before.)
   `php admin.php --dispatch=kwtsms_twofa.cli_reset --user_id=ID` on the server (`--types=admins|vendors|customers`
   turns one switch off). The command prints one line per change and exits non-zero on a bad option or an unknown
   account; on the web the mode answers 404 whatever the session.
-- Backup codes (administrators and vendor administrators; 2026-11-05 08:11 +03, task 596): ten one-time codes are shown once when the
+- Backup codes (administrators and vendor administrators): ten one-time codes are shown once when the
   second step is turned on, stored only as salted hashes, and
   replaced as a set from the own two-step page after a code. Wrong backup codes have a limit of their own (per address
-  and account; 2026-11-05 11:38 +03, review I2): SMS-code failures never block them, and ten wrong ones for one account
+  and account): SMS-code failures never block them, and ten wrong ones for one account
   within an hour raise the bell alert twofa_backup_guessing. An enrolled administrator signs in with one while the code
   SMS cannot be sent (empty balance, gateway down).
 - "Required for administrators" asks for a code sent to your own mobile number and a tick when administrators without a
@@ -344,7 +301,7 @@ Turnstile steps aside only when reCAPTCHA has its keys saved, as before.)
   refuses (401) an account that needs a second step when commerceml is installed. The REST API (e-mail and API key,
   a separate secret) is not held for a code. The commerceml add-on exists only from CS-Cart 4.21.1, so this refusal
   applies from that version.
-- Red notes on the Settings page (2026-11-08 00:10 +03, task 596): a feature whose note is red can't be carried by
+- Red notes on the Settings page: a feature whose note is red can't be carried by
   this CS-Cart and stays off. Two-step sign-in needs the `login_user_pre` hook and the password sign-in functions.
   Recovery by code needs `fn_generate_ekey` with its data parameter and the recovery key functions. The checkout code
   needs the hooks `pre_place_order` and `place_order`. The checkout code and sign-in by code also need template hooks
@@ -366,7 +323,6 @@ any gate fails. See [CONTRIBUTING.md](CONTRIBUTING.md).
 - Security issues: see [SECURITY.md](SECURITY.md)
 - Release history: [CHANGELOG.md](CHANGELOG.md)
 
-<!-- 2026-10-20 18:14 +03: licence section added after Boss chose MIT; task 596 -->
 ## License
 
 MIT. See [LICENSE](LICENSE).
