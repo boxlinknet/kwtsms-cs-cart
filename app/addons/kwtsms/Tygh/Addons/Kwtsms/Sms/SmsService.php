@@ -733,8 +733,7 @@ class SmsService
 
     /**
      * A row queued for after the response that expires with no
-     * attempt at all (attempts 0, reason after_response) means nothing drained the outbox before it expired (2026-10-23
-     * 04:14 +03,
+     * attempt at all (attempts 0, reason after_response) means nothing drained the outbox before it expired (
      * no fixed duration, a ttl row expires sooner than 30 minutes): bell and
      * e-mail, once per hour. Never throws.
      *

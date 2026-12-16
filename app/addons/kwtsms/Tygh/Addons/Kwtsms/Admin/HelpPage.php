@@ -31,8 +31,8 @@ use Tygh\Addons\Kwtsms\Templates\Defaults;
 class HelpPage
 {
     /**
-     * The kwtSMS pages the help text links to: PRD 6.10's list and the API documentation PDF. Each answered HTTP 200 on
-     * 2026-10-21. External links carry rel="noopener noreferrer" in the template.
+     * The kwtSMS pages the help text links to: PRD 6.10's list and the API documentation PDF. External links carry
+     * rel="noopener noreferrer" in the template.
      *
      * @var array<string,string>
      */

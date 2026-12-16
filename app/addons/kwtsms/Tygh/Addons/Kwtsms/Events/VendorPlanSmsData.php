@@ -12,7 +12,7 @@
  * WHY: The core payload has only company_id, old_plan_id, lang_code and new_account: no
  *            new plan id and no plan name. vendor_plans dispatches the event from its update_company hook, after the
  *            UPDATE of ?:companies (core fn_update_company writes the row at fn.companies.php:1020 and calls the hook
- *            at :1052), so the column already holds the NEW plan when this runs (spike 2026-11-15). The dedupe key
+ *            at :1052), so the column already holds the NEW plan when this runs. The dedupe key
  *            plan:{company_id}:{kwtsms_ctx.plan_id}:{receiver} needs that id.
  * USAGE:     'data_class' => \Tygh\Addons\Kwtsms\Events\VendorPlanSmsData::class; OrderNotifier builds it with no
  *            arguments, calls enrich() before the declaration is read, then values($data, $receiver). A unit test

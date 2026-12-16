@@ -25,7 +25,7 @@
  *                                                               template bodies ruling
  *                                                               R18); clean(cleanForStorage(x))
  *                                                               === clean(x), the escapes decode once, at send
- *              MessageCleaner::dropInvalidUtf8($text)        -> only the invalid UTF-8 bytes removed (2026-10-20
+ *              MessageCleaner::dropInvalidUtf8($text)        -> only the invalid UTF-8 bytes removed
  *              MessageCleaner::recleanPlaceholderValue($v)   -> cleanPlaceholderValue() without decoding the escapes
  *                                                               again
  *              MessageCleaner::hasHtmlLikeSpan($cleaned)     -> true when a "<" is followed later by a ">"

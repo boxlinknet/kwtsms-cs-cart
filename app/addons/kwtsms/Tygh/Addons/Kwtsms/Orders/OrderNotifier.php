@@ -217,8 +217,7 @@ class OrderNotifier
 
     /**
      * @param array<mixed,mixed> $declared       The kwtsms events schema (fn_get_schema('kwtsms', 'events'))
-     * @param callable|null      $after_response (array $actor): string|bool; null = sendsAfterResponse() (2026-10-21
-     *                                           03:11 +03 scenario 14). an
+     * @param callable|null      $after_response (array $actor): string|bool; null = sendsAfterResponse(); an
      *                                           AfterResponse mode (fpm, litespeed, cron, inline) or a bool (true =
      *                                           fpm).
      */
