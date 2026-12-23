@@ -15,6 +15,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+
+- Arabic: test mode and the Sending Queue use the same words as the kwtSMS account.
+
 ## [1.4.3] - 2026-12-16
 
 Upgrading from 1.4.2, 1.4.0, 1.3.0, 1.2.0, 1.1.0 or 1.0.0: download `kwtsms-upgrade-1.4.2-1.4.3.zip` (or the one named
