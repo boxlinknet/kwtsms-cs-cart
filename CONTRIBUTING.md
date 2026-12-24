@@ -19,7 +19,7 @@ DEPENDS:   composer.json, .phpcs.xml.dist, tools/build-package.sh. Layout follow
 ## Setup
 
 ```bash
-git clone https://github.com/boxlinknet/kwtsms-cs-cart.git
+git clone https://github.com/kwtsms/kwtsms-cs-cart.git
 cd kwtsms-cs-cart
 composer install
 ```

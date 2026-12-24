@@ -9,13 +9,13 @@ DEPENDS:   SECURITY.md, CHANGELOG.md, CONTRIBUTING.md.
 
 # kwtSMS for CS-Cart and Multi-Vendor
 
-[![CI](https://github.com/boxlinknet/kwtsms-cs-cart/actions/workflows/ci.yml/badge.svg)](https://github.com/boxlinknet/kwtsms-cs-cart/actions/workflows/ci.yml)
-[![Latest Release](https://img.shields.io/github/v/release/boxlinknet/kwtsms-cs-cart?include_prereleases)](https://github.com/boxlinknet/kwtsms-cs-cart/releases)
+[![CI](https://github.com/kwtsms/kwtsms-cs-cart/actions/workflows/ci.yml/badge.svg)](https://github.com/kwtsms/kwtsms-cs-cart/actions/workflows/ci.yml)
+[![Latest Release](https://img.shields.io/github/v/release/kwtsms/kwtsms-cs-cart?include_prereleases)](https://github.com/kwtsms/kwtsms-cs-cart/releases)
 [![PHP 7.4 to 8.3](https://img.shields.io/badge/PHP-7.4%20to%208.3-777BB4?logo=php&logoColor=white)](https://php.net)
 [![CS-Cart 4.20.1 to 4.22.1](https://img.shields.io/badge/CS--Cart-4.20.1%20to%204.22.1-4a9ed6)](https://www.cs-cart.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![kwtSMS API](https://img.shields.io/badge/kwtSMS-API%20v4.1-FFA200?logo=data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHRleHQgeD0iNCIgeT0iMTgiIGZvbnQtc2l6ZT0iMTYiIGZpbGw9IndoaXRlIj5TTVk8L3RleHQ+PC9zdmc+)](https://www.kwtsms.com)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/boxlinknet/kwtsms-cs-cart/pulls)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/kwtsms/kwtsms-cs-cart/pulls)
 
 Send automated SMS notifications to your CS-Cart and Multi-Vendor customers and administrators through kwtSMS. Free and open source.
 
@@ -26,7 +26,7 @@ Send automated SMS notifications to your CS-Cart and Multi-Vendor customers and 
 [Sign up for a kwtSMS account](https://www.kwtsms.com/signup/) to get started. SMS credits are bought from kwtSMS.
 
 > **Status:** version 1.4.3. The installable zip is on
-> [GitHub Releases](https://github.com/boxlinknet/kwtsms-cs-cart/releases/latest). The new add-on events (returns, call requests,
+> [GitHub Releases](https://github.com/kwtsms/kwtsms-cs-cart/releases/latest). The new add-on events (returns, call requests,
 > back in stock, gift certificates, reviews, discussion, vendor messages, vendor plans) are tested on CS-Cart 4.21.2 and 4.22.1;
 > 4.20.1 support for them is not yet verified.
 
@@ -79,7 +79,7 @@ Planned for later releases: abandoned cart reminders, bulk SMS (sending to group
 
 ## Installation
 
-1. Download `kwtsms-1.4.3.zip` from [GitHub Releases](https://github.com/boxlinknet/kwtsms-cs-cart/releases).
+1. Download `kwtsms-1.4.3.zip` from [GitHub Releases](https://github.com/kwtsms/kwtsms-cs-cart/releases).
 2. Manual installation: Administration > Add-ons > Manage add-ons > the gear icon > Manual installation > Local > pick the zip > Upload & install.
 
 Uninstalling (Add-ons > kwtSMS > Uninstall) removes the add-on's tables, settings, language variables, privileges and
@@ -319,7 +319,7 @@ any gate fails. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 - Help and FAQ: https://www.kwtsms.com/support.html
 - Other integrations: https://www.kwtsms.com/integrations.html
-- Bugs and feature requests: [GitHub issues](https://github.com/boxlinknet/kwtsms-cs-cart/issues)
+- Bugs and feature requests: [GitHub issues](https://github.com/kwtsms/kwtsms-cs-cart/issues)
 - Security issues: see [SECURITY.md](SECURITY.md)
 - Release history: [CHANGELOG.md](CHANGELOG.md)
 

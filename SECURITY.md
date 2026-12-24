@@ -13,7 +13,7 @@ DEPENDS:   Nothing.
 
 **Do not open a public GitHub issue for security vulnerabilities.** Report privately, either way:
 
-1. **GitHub Security Advisory** (preferred): [create a private advisory](https://github.com/boxlinknet/kwtsms-cs-cart/security/advisories/new)
+1. **GitHub Security Advisory** (preferred): [create a private advisory](https://github.com/kwtsms/kwtsms-cs-cart/security/advisories/new)
    on the Security tab of this repository.
 2. **Email** **support@kwtsms.com** with the subject line `Security: kwtSMS CS-Cart add-on`.
    Support portal: https://www.kwtsms.com/support.html

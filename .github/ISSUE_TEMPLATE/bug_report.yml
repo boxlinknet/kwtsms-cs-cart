@@ -16,7 +16,7 @@ body:
       value: |
         **Never paste your kwtSMS API password, your cron key or customers' phone numbers** into this form,
         into logs or into screenshots. Mask them first. Security problems go through the
-        [private advisory form](https://github.com/boxlinknet/kwtsms-cs-cart/security/advisories/new)
+        [private advisory form](https://github.com/kwtsms/kwtsms-cs-cart/security/advisories/new)
         or support@kwtsms.com, not a public issue.
 
   - type: dropdown
