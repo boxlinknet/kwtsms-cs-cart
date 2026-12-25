@@ -2106,7 +2106,7 @@ msgstr "معرف الاختبار"
 
 msgctxt "Languages::kwtsms.dash.sender_type.transactional"
 msgid "Transactional"
-msgstr "للمعاملات"
+msgstr "إشعارات"
 
 msgctxt "Languages::kwtsms.dash.sender_type.promotional"
 msgid "Promotional"
@@ -2285,7 +2285,7 @@ msgstr "تحقق من هذه البنود قبل أن يتلقى العملاء 
 
 msgctxt "Languages::kwtsms.dash.golive.sender_ordered"
 msgid "Order a transactional Sender ID (about 5 working days)"
-msgstr "اطلب اسم مرسل للمعاملات (نحو 5 أيام عمل)"
+msgstr "اطلب اسم مرسل (إشعارات)، خلال نحو 5 أيام عمل"
 
 msgctxt "Languages::kwtsms.dash.golive.sender_ordered.link"
 msgid "How to order"
