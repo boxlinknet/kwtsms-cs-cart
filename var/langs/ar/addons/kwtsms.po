@@ -69,11 +69,11 @@ msgstr "الحد الأقصى لصفحات الرسالة في الإشعار ا
 
 msgctxt "SettingsOptions::kwtsms::api_username"
 msgid "API username"
-msgstr "اسم مستخدم API"
+msgstr "اسم المستخدم لبوابة الإرسال"
 
 msgctxt "SettingsOptions::kwtsms::api_password"
 msgid "API password"
-msgstr "كلمة مرور API"
+msgstr "كلمة السر لبوابة الإرسال"
 
 msgctxt "SettingsOptions::kwtsms::sender_id"
 msgid "Sender ID"
@@ -315,7 +315,7 @@ msgstr "أبلغت kwtSMS عن معامل مفقود. هذا خطأ في الإ�
 
 msgctxt "Languages::kwtsms.err.ERR003"
 msgid "Wrong API username or password. Use the API user from kwtsms.com > Account > API, not your account mobile number or website login."
-msgstr "اسم مستخدم API أو كلمة المرور غير صحيحة. استخدم مستخدم API من kwtsms.com > الحساب > API، وليس رقم جوال الحساب أو بيانات دخول الموقع."
+msgstr "اسم المستخدم أو كلمة السر لبوابة الإرسال غير صحيحة. استخدم اسم المستخدم لبوابة الإرسال من kwtsms.com > الحساب > API، وليس رقم جوال الحساب أو بيانات دخول الموقع."
 
 msgctxt "Languages::kwtsms.err.ERR004"
 msgid "This kwtSMS account has no API access. Contact kwtSMS support to enable it."
@@ -811,7 +811,7 @@ msgstr "تم تسجيل الدخول إلى kwtSMS."
 
 msgctxt "Languages::kwtsms.login.empty"
 msgid "Enter both the API username and the API password."
-msgstr "أدخل اسم مستخدم API وكلمة مرور API معا."
+msgstr "أدخل اسم المستخدم وكلمة السر لبوابة الإرسال معا."
 
 msgctxt "Languages::kwtsms.login.unreachable"
 msgid "Could not reach kwtSMS. Check that this server can open https://www.kwtsms.com, then try again."
@@ -823,15 +823,15 @@ msgstr "قبلت kwtSMS بيانات الدخول لكن تعذر حفظها. ر
 
 msgctxt "Languages::kwtsms.login.warn_username_long"
 msgid "The API username is longer than 15 characters. Check that you copied the API user and nothing else."
-msgstr "اسم مستخدم API أطول من 15 حرفا. تأكد من أنك نسخت مستخدم API فقط."
+msgstr "اسم المستخدم لبوابة الإرسال أطول من 15 حرفا. تأكد من أنك نسخت اسم المستخدم فقط."
 
 msgctxt "Languages::kwtsms.login.warn_password_long"
 msgid "The API password is longer than 30 characters. Check that you copied the API password and nothing else."
-msgstr "كلمة مرور API أطول من 30 حرفا. تأكد من أنك نسخت كلمة مرور API فقط."
+msgstr "كلمة السر لبوابة الإرسال أطول من 30 حرفا. تأكد من أنك نسخت كلمة السر فقط."
 
 msgctxt "Languages::kwtsms.login.warn_username_digits"
 msgid "The API username is all digits. It is usually not your mobile number. Use the API user from kwtsms.com > Account > API."
-msgstr "اسم مستخدم API كله أرقام. غالبا لا يكون رقم جوالك. استخدم مستخدم API من kwtsms.com > الحساب > API."
+msgstr "اسم المستخدم لبوابة الإرسال كله أرقام. غالبا لا يكون رقم جوالك. استخدم اسم المستخدم لبوابة الإرسال من kwtsms.com > الحساب > API."
 
 msgctxt "Languages::kwtsms.cron.failed"
 msgid "kwtSMS cron run failed: [details]"
@@ -1479,7 +1479,7 @@ msgstr "أعد المحاولة الآن"
 
 msgctxt "Languages::kwtsms.settings.relogin"
 msgid "The saved API password can't be read, so sending is paused. Log in again."
-msgstr "تعذرت قراءة كلمة مرور API المحفوظة، لذلك توقف الإرسال. سجل الدخول مرة أخرى."
+msgstr "تعذرت قراءة كلمة السر لبوابة الإرسال المحفوظة، لذلك توقف الإرسال. سجل الدخول مرة أخرى."
 
 msgctxt "Languages::kwtsms.settings.daily_cap_tripped"
 msgid "The daily SMS limit stopped sending today."
@@ -1535,7 +1535,7 @@ msgstr "تغيير الحساب"
 
 msgctxt "Languages::kwtsms.settings.change_account_help"
 msgid "Log in with another API user. The current account stays connected until the new login works."
-msgstr "سجل الدخول بمستخدم API آخر. يبقى الحساب الحالي متصلا حتى ينجح تسجيل الدخول الجديد."
+msgstr "سجل الدخول باسم مستخدم آخر لبوابة الإرسال. يبقى الحساب الحالي متصلا حتى ينجح تسجيل الدخول الجديد."
 
 msgctxt "Languages::kwtsms.settings.disconnect"
 msgid "Disconnect"
@@ -1547,15 +1547,15 @@ msgstr "قطع الاتصال بـ kwtSMS؟ تتوقف جميع الرسائل �
 
 msgctxt "Languages::kwtsms.settings.api_username"
 msgid "API username"
-msgstr "اسم مستخدم API"
+msgstr "اسم المستخدم لبوابة الإرسال"
 
 msgctxt "Languages::kwtsms.settings.api_password"
 msgid "API password"
-msgstr "كلمة مرور API"
+msgstr "كلمة السر لبوابة الإرسال"
 
 msgctxt "Languages::kwtsms.settings.api_user_help"
 msgid "Use the API user from kwtsms.com > Account > API, not your account mobile number or website login."
-msgstr "استخدم مستخدم API من kwtsms.com > الحساب > API، وليس رقم جوال الحساب أو بيانات دخول الموقع."
+msgstr "استخدم اسم المستخدم لبوابة الإرسال من kwtsms.com > الحساب > API، وليس رقم جوال الحساب أو بيانات دخول الموقع."
 
 msgctxt "Languages::kwtsms.settings.login"
 msgid "Log in"
@@ -2589,7 +2589,7 @@ msgstr "الإرسال متوقف مؤقتا. [reason]"
 
 msgctxt "Languages::kwtsms.dash.warn.relogin"
 msgid "The saved API password can't be read, so sending is paused. Log in again."
-msgstr "تعذرت قراءة كلمة مرور API المحفوظة، لذلك توقف الإرسال. سجل الدخول مرة أخرى."
+msgstr "تعذرت قراءة كلمة السر لبوابة الإرسال المحفوظة، لذلك توقف الإرسال. سجل الدخول مرة أخرى."
 
 msgctxt "Languages::kwtsms.dash.warn.balance_zero"
 msgid "Customer SMS have stopped. Your kwtSMS balance is zero."
@@ -2623,7 +2623,7 @@ msgstr "فشلت آخر مزامنة مع kwtSMS. تستمر الرسائل با
 
 msgctxt "Languages::kwtsms.dash.warn.weak_crypt_key"
 msgid "The store's encryption key is short or still the default, so the saved API password is weakly protected. Set a long random crypt_key in config.local.php. Changing crypt_key makes every encrypted value unreadable, including the saved API password, so log in to kwtSMS again afterwards."
-msgstr "مفتاح التشفير في المتجر قصير أو ما زال الافتراضي، لذلك كلمة مرور API المحفوظة محمية بضعف. عيّن crypt_key عشوائيا وطويلا في config.local.php. تغيير crypt_key يجعل كل القيم المشفرة غير قابلة للقراءة، ومنها كلمة مرور API المحفوظة، لذلك سجل الدخول إلى kwtSMS مرة أخرى بعد ذلك."
+msgstr "مفتاح التشفير في المتجر قصير أو ما زال الافتراضي، لذلك كلمة السر لبوابة الإرسال المحفوظة محمية بضعف. عيّن crypt_key عشوائيا وطويلا في config.local.php. تغيير crypt_key يجعل كل القيم المشفرة غير قابلة للقراءة، ومنها كلمة السر لبوابة الإرسال المحفوظة، لذلك سجل الدخول إلى kwtSMS مرة أخرى بعد ذلك."
 
 msgctxt "Languages::kwtsms.dash.action.retry_gateway"
 msgid "Retry now"
@@ -3293,7 +3293,7 @@ msgstr "أنشئ حسابا في موقع kwtSMS واشترِ نقاطا. تدف
 
 msgctxt "Languages::kwtsms.help.account.p2"
 msgid "Then turn on API access in your kwtSMS account and create an API username and password. The add-on signs in with them. The API username is not your account mobile number, and the API password is not your store password."
-msgstr "بعد ذلك فعّل الوصول عبر API في حسابك في kwtSMS وأنشئ اسم مستخدم وكلمة مرور لـ API. تسجّل الإضافة الدخول بهما. اسم مستخدم API ليس رقم جوال حسابك، وكلمة مرور API ليست كلمة مرور متجرك."
+msgstr "بعد ذلك فعّل الوصول عبر API في حسابك في kwtSMS وأنشئ اسم مستخدم وكلمة سر لبوابة الإرسال. تسجّل الإضافة الدخول بهما. اسم المستخدم لبوابة الإرسال ليس رقم جوال حسابك، وكلمة السر لبوابة الإرسال ليست كلمة مرور متجرك."
 
 msgctxt "Languages::kwtsms.help.account.sender_title"
 msgid "Sender ID"
@@ -3341,7 +3341,7 @@ msgstr "اتبع هذه الخطوات بالترتيب. تعرض لوحة ال�
 
 msgctxt "Languages::kwtsms.help.setup.s1"
 msgid "Log in. On Settings, enter your API username and password."
-msgstr "سجّل الدخول. في صفحة الإعدادات، أدخل اسم مستخدم API وكلمة المرور."
+msgstr "سجّل الدخول. في صفحة الإعدادات، أدخل اسم المستخدم وكلمة السر لبوابة الإرسال."
 
 msgctxt "Languages::kwtsms.help.setup.s2"
 msgid "Choose a Sender ID from the list. Don't keep KWT-SMS on a live store."
@@ -3671,7 +3671,7 @@ msgstr "إذا لم تنفع الخطوات أعلاه فتواصل مع دعم 
 
 msgctxt "Languages::kwtsms.help.support.p2"
 msgid "It holds what support asks for: your API username, the message ID, the Kuwait date and time, the Sender ID, the numbers, the text, the test flag, and the error code. It never holds your password."
-msgstr "يحتوي على ما يطلبه الدعم: اسم مستخدم API ومعرف الرسالة وتاريخ ووقت الكويت واسم المرسل والأرقام والنص وعلامة الاختبار ورمز الخطأ. ولا يحتوي أبدا على كلمة مرورك."
+msgstr "يحتوي على ما يطلبه الدعم: اسم المستخدم لبوابة الإرسال ومعرف الرسالة وتاريخ ووقت الكويت واسم المرسل والأرقام والنص وعلامة الاختبار ورمز الخطأ. ولا يحتوي أبدا على كلمة مرورك."
 
 msgctxt "Languages::kwtsms.help.links.title"
 msgid "Links"
@@ -4493,7 +4493,7 @@ msgstr "تفاصيل رسالة kwtSMS"
 
 msgctxt "Languages::kwtsms.logs.support.username"
 msgid "API username"
-msgstr "اسم مستخدم API"
+msgstr "اسم المستخدم لبوابة الإرسال"
 
 msgctxt "Languages::kwtsms.logs.support.msg_id"
 msgid "msg-id"
