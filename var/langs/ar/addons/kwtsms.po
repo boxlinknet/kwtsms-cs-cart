@@ -1583,7 +1583,7 @@ msgstr "KWT-SMS هو مرسل الاختبار في kwtSMS. يتأخر التس�
 
 msgctxt "Languages::kwtsms.settings.sender_type_transactional"
 msgid "Transactional"
-msgstr "تشغيلي"
+msgstr "إشعارات"
 
 msgctxt "Languages::kwtsms.settings.sender_type_promotional"
 msgid "Promotional"
@@ -1591,7 +1591,7 @@ msgstr "إعلاني"
 
 msgctxt "Languages::kwtsms.settings.sender_type_help"
 msgid "Order messages need a transactional Sender ID."
-msgstr "رسائل الطلبات تحتاج إلى اسم مرسل تشغيلي."
+msgstr "رسائل الطلبات تحتاج إلى اسم مرسل (إشعارات)."
 
 msgctxt "Languages::kwtsms.settings.promotional_warning"
 msgid "A promotional Sender ID doesn't reach numbers on the do-not-disturb (DND) list, so some customers won't get their order SMS."
@@ -3305,7 +3305,7 @@ msgstr "اسم المرسل هو الاسم الذي يراه العميل كم�
 
 msgctxt "Languages::kwtsms.help.account.sender_transactional"
 msgid "Transactional: for order confirmations and status updates sent to one customer. It reaches numbers on the Do Not Disturb (DND) list. One-time fee: 15 KD."
-msgstr "تشغيلي: لتأكيدات الطلبات وتحديثات الحالة التي تُرسل إلى عميل واحد. يصل إلى الأرقام المسجلة في قائمة عدم الإزعاج (DND). رسم لمرة واحدة: 15 دينارا."
+msgstr "إشعارات: لتأكيدات الطلبات وتحديثات الحالة التي تُرسل إلى عميل واحد. يصل إلى الأرقام المسجلة في قائمة عدم الإزعاج (DND). رسم لمرة واحدة: 15 دينارا."
 
 msgctxt "Languages::kwtsms.help.account.sender_promotional"
 msgid "Promotional: for offers sent to many people. Messages to DND numbers are blocked, and the credits are still spent. One-time fee: 10 KD."
@@ -3313,7 +3313,7 @@ msgstr "إعلاني: للعروض التي تُرسل إلى عدد كبير م
 
 msgctxt "Languages::kwtsms.help.account.sender_p2"
 msgid "Use a transactional Sender ID for order SMS. kwtSMS registers a Sender ID in about 5 working days. The fees above were right when this page was written. The Sender ID help page has the current ones."
-msgstr "استخدم اسم مرسل تشغيليا لرسائل الطلبات. يستغرق تسجيل اسم المرسل في kwtSMS نحو 5 أيام عمل. الرسوم أعلاه صحيحة وقت كتابة هذه الصفحة، وتجد الرسوم الحالية في صفحة مساعدة اسم المرسل."
+msgstr "استخدم اسم مرسل (إشعارات) لرسائل الطلبات. يستغرق تسجيل اسم المرسل في kwtSMS نحو 5 أيام عمل. الرسوم أعلاه صحيحة وقت كتابة هذه الصفحة، وتجد الرسوم الحالية في صفحة مساعدة اسم المرسل."
 
 msgctxt "Languages::kwtsms.help.account.intl_title"
 msgid "Sending outside Kuwait"
@@ -6152,7 +6152,7 @@ msgstr "الإرسال التجريبي: لا يتلقى العملاء أي ر�
 # Warning: a storefront uses KWT-SMS with a code feature on. [names] = storefront names.
 msgctxt "Languages::kwtsms.settings.warn_kwt_sender"
 msgid "Sender ID KWT-SMS is used by: [names]. Codes are refused there outside test mode. Choose a private transactional Sender ID."
-msgstr "اسم المرسل KWT-SMS مستخدم في: [names]. تُرفض الرموز هناك خارج الإرسال التجريبي. اختر اسم مرسل خاصًا بالرسائل التعاملية."
+msgstr "اسم المرسل KWT-SMS مستخدم في: [names]. تُرفض الرموز هناك خارج الإرسال التجريبي. اختر اسم مرسل (إشعارات) خاصا بك."
 
 # Name used for the whole store when it has no storefront list.
 msgctxt "Languages::kwtsms.settings.warn_main_sender"
@@ -6198,7 +6198,7 @@ msgstr "حد CAPTCHA حسب طلبات IP ([after]) ليس أقل من الحد 
 # Always-visible notice on the section.
 msgctxt "Languages::kwtsms.settings.notice_transactional"
 msgid "Codes need a private transactional Sender ID. Promotional Sender IDs are filtered for numbers on DND and are still charged. KWT-SMS is refused outside test mode."
-msgstr "تحتاج الرموز إلى اسم مرسل خاص بالرسائل التعاملية. تُصفّى أسماء المرسل الإعلانية للأرقام المسجلة في خدمة عدم الإزعاج (DND) وتُحتسب رسومها مع ذلك. يُرفض KWT-SMS خارج الإرسال التجريبي."
+msgstr "تحتاج الرموز إلى اسم مرسل (إشعارات) خاص بك. تُصفّى أسماء المرسل الإعلانية للأرقام المسجلة في خدمة عدم الإزعاج (DND) وتُحتسب رسومها مع ذلك. يُرفض KWT-SMS خارج الإرسال التجريبي."
 
 # Link text.
 msgctxt "Languages::kwtsms.settings.link_appearance"
@@ -6491,7 +6491,7 @@ msgstr "افتراضيا ينتظر العميل 60 ثانية للرمز الث
 # Help page, 1.2.0 sections and carry-forward lines.
 msgctxt "Languages::kwtsms.help.codes.p4"
 msgid "Codes need a private transactional Sender ID. kwtSMS filters promotional Sender IDs for numbers on the Do Not Disturb (DND) list, and still charges for those messages. The shared KWT-SMS Sender ID is refused for codes unless test mode is on."
-msgstr "تحتاج الرموز إلى اسم مرسل تشغيلي خاص. تقوم kwtSMS بتصفية أسماء المرسل الإعلانية للأرقام المسجلة في قائمة عدم الإزعاج (DND)، وتحاسب على تلك الرسائل مع ذلك. يُرفض اسم المرسل المشترك KWT-SMS للرموز ما لم يكن الإرسال التجريبي مفعلا."
+msgstr "تحتاج الرموز إلى اسم مرسل (إشعارات) خاص بك. تقوم kwtSMS بتصفية أسماء المرسل الإعلانية للأرقام المسجلة في قائمة عدم الإزعاج (DND)، وتحاسب على تلك الرسائل مع ذلك. يُرفض اسم المرسل العام (KWT-SMS) للرموز ما لم يكن الإرسال التجريبي مفعلا."
 
 # Help page, 1.2.0 sections and carry-forward lines.
 msgctxt "Languages::kwtsms.help.codes.p5"

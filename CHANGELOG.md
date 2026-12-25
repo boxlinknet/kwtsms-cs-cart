@@ -17,7 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Changed
 
-- Arabic: test mode and the Sending Queue use the same words as the kwtSMS account.
+- Arabic: test mode, the Sending Queue and the Sender ID types use the same words as the kwtSMS account.
 
 ## [1.4.3] - 2026-12-16
 
