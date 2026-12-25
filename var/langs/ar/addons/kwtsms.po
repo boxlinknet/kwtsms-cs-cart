@@ -37,7 +37,7 @@ msgstr "وضع التجربة"
 
 msgctxt "SettingsOptions::kwtsms::pilot_mode"
 msgid "Pilot mode (administrator numbers only)"
-msgstr "الوضع التجريبي المحدود (أرقام المسؤولين فقط)"
+msgstr "وضع أرقام المدير فقط"
 
 msgctxt "SettingsOptions::kwtsms::default_country_code"
 msgid "Default country"
@@ -703,7 +703,7 @@ msgstr "رصيد kwtSMS غير كاف. اشحن حسابك في kwtSMS."
 
 msgctxt "Languages::kwtsms.outcome.blocked_pilot"
 msgid "Pilot mode is on, so only the admin alert numbers get SMS."
-msgstr "الوضع التجريبي مفعل، لذلك تصل الرسائل لأرقام تنبيهات الإدارة فقط."
+msgstr "وضع أرقام المدير فقط مفعل، لذلك تصل الرسائل لأرقام تنبيهات الإدارة فقط."
 
 msgctxt "Languages::kwtsms.outcome.blocked_daily_cap"
 msgid "The store reached its daily SMS limit. Sending resumes tomorrow or when you resume it."
@@ -1628,7 +1628,7 @@ msgstr "أفهم أن KWT-SMS يؤخر التسليم ولا يصل إلى أر�
 
 msgctxt "Languages::kwtsms.settings.pilot_mode_label"
 msgid "Send real SMS only to the admin numbers"
-msgstr "إرسال رسائل حقيقية إلى أرقام المدير فقط"
+msgstr "رسائل فعلية تصل إلى أرقام المدير فقط"
 
 msgctxt "Languages::kwtsms.settings.pilot_mode_help"
 msgid "Use it for a first live run. Messages to anyone else are logged and not sent."
@@ -1744,7 +1744,7 @@ msgstr "الإرسال التجريبي"
 
 msgctxt "Languages::kwtsms.settings.field.pilot_mode"
 msgid "Pilot mode"
-msgstr "الوضع التجريبي"
+msgstr "وضع أرقام المدير فقط"
 
 msgctxt "Languages::kwtsms.settings.field.default_country_code"
 msgid "Default country"
@@ -2070,7 +2070,7 @@ msgstr "الإرسال التجريبي"
 
 msgctxt "Languages::kwtsms.dash.card.pilot_mode"
 msgid "Pilot mode"
-msgstr "الوضع التجريبي"
+msgstr "وضع أرقام المدير فقط"
 
 msgctxt "Languages::kwtsms.dash.card.sender"
 msgid "Sender ID"
@@ -3272,7 +3272,7 @@ msgstr "مفتاح لكل رسالة، فلا يُرسل شيء حتى تشغّ�
 
 msgctxt "Languages::kwtsms.help.overview.li3"
 msgid "Test mode, pilot mode, daily limits, and quiet hours to keep cost and noise under control."
-msgstr "الإرسال التجريبي والوضع التجريبي وحدود يومية وساعات هدوء، لتضبط التكلفة وعدد الرسائل."
+msgstr "الإرسال التجريبي، ووضع أرقام المدير فقط، وحدود يومية وساعات هدوء، لتضبط التكلفة وعدد الرسائل."
 
 msgctxt "Languages::kwtsms.help.overview.li4"
 msgid "A dashboard, a log of every message, and a list of administrator numbers for order alerts."
@@ -3393,7 +3393,7 @@ msgstr "أُضيفت أرقام المدراء في صفحة تنبيهات ال
 
 msgctxt "Languages::kwtsms.help.golive.g4"
 msgid "A pilot run with your own numbers worked. Pilot mode sends real SMS only to the administrator numbers and logs the rest."
-msgstr "نجحت تجربة بأرقامك أنت. يرسل الوضع التجريبي رسائل حقيقية إلى أرقام المدير فقط ويسجل ما سواها."
+msgstr "نجحت تجربة بأرقامك أنت. يرسل وضع أرقام المدير فقط رسائل فعلية إلى هذه الأرقام، ويسجل ما سواها."
 
 # M3.17. Wording only: credits stay held until the merchant deletes the test message or kwtSMS purges it automatically once a month; no day or age named.
 msgctxt "Languages::kwtsms.help.golive.g5"
@@ -3815,7 +3815,7 @@ msgstr "لا يوجد رصيد"
 
 msgctxt "Languages::kwtsms.logs.outcome.blocked_pilot"
 msgid "Pilot mode"
-msgstr "وضع التجربة المحدودة"
+msgstr "وضع أرقام المدير فقط"
 
 msgctxt "Languages::kwtsms.logs.outcome.blocked_daily_cap"
 msgid "Daily limit reached"
@@ -5663,7 +5663,7 @@ msgstr "الرصيد أقل من رصيد واحد"
 
 msgctxt "Languages::kwtsms.alert.otp_unavailable.reason.pilot"
 msgid "pilot mode is on"
-msgstr "الوضع التجريبي مفعل"
+msgstr "وضع أرقام المدير فقط مفعل"
 
 msgctxt "Languages::kwtsms.alert.otp_unavailable.reason.sender"
 msgid "the Sender ID is KWT-SMS and test mode is off"
@@ -5696,7 +5696,7 @@ msgstr "متابعة: الحفظ دون رقم جوال موثق"
 
 msgctxt "Languages::kwtsms.settings.otp_unreachable_help"
 msgid "Applies when SMS sending is off-line: kwtSMS unreachable or suspended, balance under 1 credit, pilot mode, or the KWT-SMS Sender ID with test mode off. Pause tells the customer that SMS codes are unavailable and to try again in a few minutes. Continue lets the form go through with the phone unverified. Both raise an alert. A problem with one number never continues."
-msgstr "تُطبق عند تعذر إرسال الرسائل: تعذر الوصول إلى kwtSMS أو إيقافه، أو رصيد أقل من رصيد واحد، أو الوضع التجريبي، أو اسم المرسل KWT-SMS مع تعطيل الإرسال التجريبي. الإيقاف يخبر العميل أن رموز التحقق غير متاحة ويطلب منه المحاولة بعد دقائق. المتابعة تسمح بإتمام النموذج بلا توثيق الجوال. كلاهما ينشئ تنبيها. ولا تتم المتابعة أبدا بسبب مشكلة في رقم واحد."
+msgstr "تُطبق عند تعذر إرسال الرسائل: تعذر الوصول إلى kwtSMS أو إيقافه، أو رصيد أقل من رصيد واحد، أو وضع أرقام المدير فقط، أو اسم المرسل KWT-SMS مع تعطيل الإرسال التجريبي. الإيقاف يخبر العميل أن رموز التحقق غير متاحة ويطلب منه المحاولة بعد دقائق. المتابعة تسمح بإتمام النموذج بلا توثيق الجوال. كلاهما ينشئ تنبيها. ولا تتم المتابعة أبدا بسبب مشكلة في رقم واحد."
 
 # Reason of the otp_unavailable alert: sending OFF while a code feature is ON.
 msgctxt "Languages::kwtsms.alert.otp_unavailable.reason.sending_off"
@@ -6657,7 +6657,7 @@ msgstr "عندما يتعذر على المتجر إرسال الرسائل"
 # Reworded after review (accuracy of the text).
 msgctxt "Languages::kwtsms.help.unreachable.p1"
 msgid "A code can't leave when sending is off, kwtSMS is unreachable or suspended, the balance is under 1 credit, pilot mode is on, the store daily cap is reached, or the Sender ID is KWT-SMS and test mode is off. The setting When codes cannot be sent decides what customers see."
-msgstr "لا يمكن إرسال الرمز عندما يكون الإرسال متوقفا، أو يتعذر الوصول إلى kwtSMS أو يكون موقوفا، أو يقل الرصيد عن رصيد واحد، أو يكون الوضع التجريبي مفعلا، أو بلغ السقف اليومي للمتجر، أو يكون اسم المرسل KWT-SMS والإرسال التجريبي معطلا. يحدد خيار «عند تعذر إرسال الرموز» ما يراه العملاء."
+msgstr "لا يمكن إرسال الرمز عندما يكون الإرسال متوقفا، أو يتعذر الوصول إلى kwtSMS أو يكون موقوفا، أو يقل الرصيد عن رصيد واحد، أو يكون وضع أرقام المدير فقط مفعلا، أو بلغ السقف اليومي للمتجر، أو يكون اسم المرسل KWT-SMS والإرسال التجريبي معطلا. يحدد خيار «عند تعذر إرسال الرموز» ما يراه العملاء."
 
 # Help page, 1.2.0 sections and carry-forward lines.
 msgctxt "Languages::kwtsms.help.unreachable.p2"
