@@ -307,7 +307,7 @@ msgstr "فتح إعدادات kwtSMS"
 # kwtsms.err.<code>, one reason per kwtSMS or LOCAL_* error code (Sms\ApiErrors::describe, PRD Appendix A)
 msgctxt "Languages::kwtsms.err.ERR001"
 msgid "The API is turned off for this kwtSMS account. Enable it at kwtsms.com > Account > API, then try again."
-msgstr "واجهة API معطلة لهذا الحساب في kwtSMS. فعّلها من kwtsms.com > الحساب > API ثم حاول مجددا."
+msgstr "واجهة API معطلة لهذا الحساب في kwtSMS. فعّلها من kwtsms.com > ربط بوابة الإرسال > تفاصيل البوابة ثم حاول مجددا."
 
 msgctxt "Languages::kwtsms.err.ERR002"
 msgid "kwtSMS reported a missing parameter. This is an add-on bug. Check the debug log and contact kwtSMS support."
@@ -315,7 +315,7 @@ msgstr "أبلغت kwtSMS عن معامل مفقود. هذا خطأ في الإ�
 
 msgctxt "Languages::kwtsms.err.ERR003"
 msgid "Wrong API username or password. Use the API user from kwtsms.com > Account > API, not your account mobile number or website login."
-msgstr "اسم المستخدم أو كلمة السر لبوابة الإرسال غير صحيحة. استخدم اسم المستخدم لبوابة الإرسال من kwtsms.com > الحساب > API، وليس رقم جوال الحساب أو بيانات دخول الموقع."
+msgstr "اسم المستخدم أو كلمة السر لبوابة الإرسال غير صحيحة. استخدم اسم المستخدم لبوابة الإرسال من kwtsms.com > ربط بوابة الإرسال > تفاصيل البوابة، وليس رقم جوال الحساب أو بيانات دخول الموقع."
 
 msgctxt "Languages::kwtsms.err.ERR004"
 msgid "This kwtSMS account has no API access. Contact kwtSMS support to enable it."
@@ -359,7 +359,7 @@ msgstr "قائمة انتظار الإرسال في kwtSMS ممتلئة (1000 ر
 
 msgctxt "Languages::kwtsms.err.ERR024"
 msgid "This server's IP address isn't on the kwtSMS API allow list. Add it at kwtsms.com > Account > API > IP Lockdown, or turn the lockdown off."
-msgstr "عنوان IP لهذا الخادم غير مدرج في القائمة المسموح بها في kwtSMS. أضفه من kwtsms.com > الحساب > API > تقييد IP، أو أوقف التقييد."
+msgstr "عنوان IP لهذا الخادم غير مدرج في القائمة المسموح بها في kwtSMS. أضفه من kwtsms.com > ربط بوابة الإرسال > نظام الحماية بالأي بي، أو أوقف التقييد."
 
 msgctxt "Languages::kwtsms.err.ERR025"
 msgid "A phone number isn't valid. Use digits only, with the country code, for example 96550000000."
@@ -831,7 +831,7 @@ msgstr "كلمة السر لبوابة الإرسال أطول من 30 حرفا.
 
 msgctxt "Languages::kwtsms.login.warn_username_digits"
 msgid "The API username is all digits. It is usually not your mobile number. Use the API user from kwtsms.com > Account > API."
-msgstr "اسم المستخدم لبوابة الإرسال كله أرقام. غالبا لا يكون رقم جوالك. استخدم اسم المستخدم لبوابة الإرسال من kwtsms.com > الحساب > API."
+msgstr "اسم المستخدم لبوابة الإرسال كله أرقام. غالبا لا يكون رقم جوالك. استخدم اسم المستخدم لبوابة الإرسال من kwtsms.com > ربط بوابة الإرسال > تفاصيل البوابة."
 
 msgctxt "Languages::kwtsms.cron.failed"
 msgid "kwtSMS cron run failed: [details]"
@@ -862,7 +862,7 @@ msgstr "وضع اختبار الرسائل مفعل"
 # M3.17. Wording only: credits stay held until the merchant deletes the test message or kwtSMS purges it automatically once a month; no day or age named.
 msgctxt "Languages::kwtsms.alert.test_mode.text"
 msgid "Customers are not receiving SMS because test mode is on. [count] test message may still hold about [credits] in your kwtSMS queue. Delete it at kwtsms.com > Account > Queue, then turn test mode off in the kwtSMS settings.|Customers are not receiving SMS because test mode is on. [count] test messages may still hold about [credits] in your kwtSMS queue. Delete them at kwtsms.com > Account > Queue, then turn test mode off in the kwtSMS settings."
-msgstr "لا يستقبل العملاء الرسائل لأن الإرسال التجريبي مفعل. قد تحتجز [count] رسالة اختبار نحو [credits] في طابور الإرسال في kwtSMS. احذفها من kwtsms.com > الحساب > طابور الإرسال، ثم أوقف الإرسال التجريبي من إعدادات kwtSMS.|لا يستقبل العملاء الرسائل لأن الإرسال التجريبي مفعل. قد تحتجز رسالة اختبار واحدة نحو [credits] في طابور الإرسال في kwtSMS. احذفها من kwtsms.com > الحساب > طابور الإرسال، ثم أوقف الإرسال التجريبي من إعدادات kwtSMS.|لا يستقبل العملاء الرسائل لأن الإرسال التجريبي مفعل. قد تحتجز رسالتا اختبار نحو [credits] في طابور الإرسال في kwtSMS. احذفهما من kwtsms.com > الحساب > طابور الإرسال، ثم أوقف الإرسال التجريبي من إعدادات kwtSMS.|لا يستقبل العملاء الرسائل لأن الإرسال التجريبي مفعل. قد تحتجز [count] رسائل اختبار نحو [credits] في طابور الإرسال في kwtSMS. احذفها من kwtsms.com > الحساب > طابور الإرسال، ثم أوقف الإرسال التجريبي من إعدادات kwtSMS.|لا يستقبل العملاء الرسائل لأن الإرسال التجريبي مفعل. قد تحتجز [count] رسالة اختبار نحو [credits] في طابور الإرسال في kwtSMS. احذفها من kwtsms.com > الحساب > طابور الإرسال، ثم أوقف الإرسال التجريبي من إعدادات kwtSMS.|لا يستقبل العملاء الرسائل لأن الإرسال التجريبي مفعل. قد تحتجز [count] رسالة اختبار نحو [credits] في طابور الإرسال في kwtSMS. احذفها من kwtsms.com > الحساب > طابور الإرسال، ثم أوقف الإرسال التجريبي من إعدادات kwtSMS."
+msgstr "لا يستقبل العملاء الرسائل لأن الإرسال التجريبي مفعل. قد تحتجز [count] رسالة اختبار نحو [credits] في طابور الإرسال في kwtSMS. احذفها من kwtsms.com > إدارة الرسائل > طابور الإرسال، ثم أوقف الإرسال التجريبي من إعدادات kwtSMS.|لا يستقبل العملاء الرسائل لأن الإرسال التجريبي مفعل. قد تحتجز رسالة اختبار واحدة نحو [credits] في طابور الإرسال في kwtSMS. احذفها من kwtsms.com > إدارة الرسائل > طابور الإرسال، ثم أوقف الإرسال التجريبي من إعدادات kwtSMS.|لا يستقبل العملاء الرسائل لأن الإرسال التجريبي مفعل. قد تحتجز رسالتا اختبار نحو [credits] في طابور الإرسال في kwtSMS. احذفهما من kwtsms.com > إدارة الرسائل > طابور الإرسال، ثم أوقف الإرسال التجريبي من إعدادات kwtSMS.|لا يستقبل العملاء الرسائل لأن الإرسال التجريبي مفعل. قد تحتجز [count] رسائل اختبار نحو [credits] في طابور الإرسال في kwtSMS. احذفها من kwtsms.com > إدارة الرسائل > طابور الإرسال، ثم أوقف الإرسال التجريبي من إعدادات kwtSMS.|لا يستقبل العملاء الرسائل لأن الإرسال التجريبي مفعل. قد تحتجز [count] رسالة اختبار نحو [credits] في طابور الإرسال في kwtSMS. احذفها من kwtsms.com > إدارة الرسائل > طابور الإرسال، ثم أوقف الإرسال التجريبي من إعدادات kwtSMS.|لا يستقبل العملاء الرسائل لأن الإرسال التجريبي مفعل. قد تحتجز [count] رسالة اختبار نحو [credits] في طابور الإرسال في kwtSMS. احذفها من kwtsms.com > إدارة الرسائل > طابور الإرسال، ثم أوقف الإرسال التجريبي من إعدادات kwtSMS."
 
 # text_none is the test-mode notice when no test message holds credits.
 msgctxt "Languages::kwtsms.alert.test_mode.text_none"
@@ -1479,7 +1479,7 @@ msgstr "أعد المحاولة الآن"
 
 msgctxt "Languages::kwtsms.settings.relogin"
 msgid "The saved API password can't be read, so sending is paused. Log in again."
-msgstr "تعذرت قراءة كلمة السر لبوابة الإرسال المحفوظة، لذلك توقف الإرسال. سجل الدخول مرة أخرى."
+msgstr "تعذرت قراءة كلمة السر المحفوظة لبوابة الإرسال، لذلك توقف الإرسال. سجل الدخول مرة أخرى."
 
 msgctxt "Languages::kwtsms.settings.daily_cap_tripped"
 msgid "The daily SMS limit stopped sending today."
@@ -1555,7 +1555,7 @@ msgstr "كلمة السر لبوابة الإرسال"
 
 msgctxt "Languages::kwtsms.settings.api_user_help"
 msgid "Use the API user from kwtsms.com > Account > API, not your account mobile number or website login."
-msgstr "استخدم اسم المستخدم لبوابة الإرسال من kwtsms.com > الحساب > API، وليس رقم جوال الحساب أو بيانات دخول الموقع."
+msgstr "استخدم اسم المستخدم لبوابة الإرسال من kwtsms.com > ربط بوابة الإرسال > تفاصيل البوابة، وليس رقم جوال الحساب أو بيانات دخول الموقع."
 
 msgctxt "Languages::kwtsms.settings.login"
 msgid "Log in"
@@ -2284,8 +2284,8 @@ msgid "Check these before customers get real SMS."
 msgstr "تحقق من هذه البنود قبل أن يتلقى العملاء رسائل حقيقية."
 
 msgctxt "Languages::kwtsms.dash.golive.sender_ordered"
-msgid "Order a transactional Sender ID (about 5 working days)"
-msgstr "اطلب اسم مرسل (إشعارات)، خلال نحو 5 أيام عمل"
+msgid "Order a transactional Sender ID (5 working days or more)"
+msgstr "اطلب اسم مرسل (إشعارات)، خلال 5 أيام عمل أو أكثر"
 
 msgctxt "Languages::kwtsms.dash.golive.sender_ordered.link"
 msgid "How to order"
@@ -2589,7 +2589,7 @@ msgstr "الإرسال متوقف مؤقتا. [reason]"
 
 msgctxt "Languages::kwtsms.dash.warn.relogin"
 msgid "The saved API password can't be read, so sending is paused. Log in again."
-msgstr "تعذرت قراءة كلمة السر لبوابة الإرسال المحفوظة، لذلك توقف الإرسال. سجل الدخول مرة أخرى."
+msgstr "تعذرت قراءة كلمة السر المحفوظة لبوابة الإرسال، لذلك توقف الإرسال. سجل الدخول مرة أخرى."
 
 msgctxt "Languages::kwtsms.dash.warn.balance_zero"
 msgid "Customer SMS have stopped. Your kwtSMS balance is zero."
@@ -2623,7 +2623,7 @@ msgstr "فشلت آخر مزامنة مع kwtSMS. تستمر الرسائل با
 
 msgctxt "Languages::kwtsms.dash.warn.weak_crypt_key"
 msgid "The store's encryption key is short or still the default, so the saved API password is weakly protected. Set a long random crypt_key in config.local.php. Changing crypt_key makes every encrypted value unreadable, including the saved API password, so log in to kwtSMS again afterwards."
-msgstr "مفتاح التشفير في المتجر قصير أو ما زال الافتراضي، لذلك كلمة السر لبوابة الإرسال المحفوظة محمية بضعف. عيّن crypt_key عشوائيا وطويلا في config.local.php. تغيير crypt_key يجعل كل القيم المشفرة غير قابلة للقراءة، ومنها كلمة السر لبوابة الإرسال المحفوظة، لذلك سجل الدخول إلى kwtSMS مرة أخرى بعد ذلك."
+msgstr "مفتاح التشفير في المتجر قصير أو ما زال الافتراضي، لذلك كلمة السر المحفوظة لبوابة الإرسال محمية بضعف. عيّن crypt_key عشوائيا وطويلا في config.local.php. تغيير crypt_key يجعل كل القيم المشفرة غير قابلة للقراءة، ومنها كلمة السر المحفوظة لبوابة الإرسال، لذلك سجل الدخول إلى kwtSMS مرة أخرى بعد ذلك."
 
 msgctxt "Languages::kwtsms.dash.action.retry_gateway"
 msgid "Retry now"
@@ -3312,8 +3312,8 @@ msgid "Promotional: for offers sent to many people. Messages to DND numbers are 
 msgstr "إعلاني: للعروض التي تُرسل إلى عدد كبير من الناس. تُحجب الرسائل الموجهة إلى أرقام DND وتُخصم النقاط مع ذلك. رسم لمرة واحدة: 10 دنانير."
 
 msgctxt "Languages::kwtsms.help.account.sender_p2"
-msgid "Use a transactional Sender ID for order SMS. kwtSMS registers a Sender ID in about 5 working days. The fees above were right when this page was written. The Sender ID help page has the current ones."
-msgstr "استخدم اسم مرسل (إشعارات) لرسائل الطلبات. يستغرق تسجيل اسم المرسل في kwtSMS نحو 5 أيام عمل. الرسوم أعلاه صحيحة وقت كتابة هذه الصفحة، وتجد الرسوم الحالية في صفحة مساعدة اسم المرسل."
+msgid "Use a transactional Sender ID for order SMS. kwtSMS registers a Sender ID in 5 working days or more. The fees above were right when this page was written. The Sender ID help page has the current ones."
+msgstr "استخدم اسم مرسل (إشعارات) لرسائل الطلبات. يستغرق تسجيل اسم المرسل في kwtSMS 5 أيام عمل أو أكثر. الرسوم أعلاه صحيحة وقت كتابة هذه الصفحة، وتجد الرسوم الحالية في صفحة مساعدة اسم المرسل."
 
 msgctxt "Languages::kwtsms.help.account.intl_title"
 msgid "Sending outside Kuwait"
@@ -3380,8 +3380,8 @@ msgid "Check these before customers get real SMS."
 msgstr "راجع ما يلي قبل أن يتلقى العملاء رسائل فعلية."
 
 msgctxt "Languages::kwtsms.help.golive.g1"
-msgid "A transactional Sender ID is registered. It takes about 5 working days."
-msgstr "اسم مرسل (إشعارات) مسجّل. يستغرق ذلك نحو 5 أيام عمل."
+msgid "A transactional Sender ID is registered. It takes 5 working days or more."
+msgstr "اسم مرسل (إشعارات) مسجّل. يستغرق ذلك 5 أيام عمل أو أكثر."
 
 msgctxt "Languages::kwtsms.help.golive.g2"
 msgid "The English and Arabic templates are reviewed."
@@ -3603,7 +3603,7 @@ msgstr "الإرسال التجريبي مفعّل بعد التثبيت. عند
 # M3.17. Wording only: credits stay held until the merchant deletes the test message or kwtSMS purges it automatically once a month; no day or age named.
 msgctxt "Languages::kwtsms.help.test.p2"
 msgid "Each test message still holds credits in your kwtSMS queue until you delete it or it's purged automatically once a month. Delete them at kwtsms.com > Account > Queue to get the credits back now. The Dashboard shows how many credits are held."
-msgstr "تحتجز كل رسالة اختبار نقاطا في طابور الإرسال في kwtSMS إلى أن تحذفها أو تُحذف تلقائيا مرة في الشهر. احذفها من kwtsms.com > الحساب > طابور الإرسال لاسترداد النقاط الآن. تعرض لوحة المعلومات عدد النقاط المحجوزة."
+msgstr "تحتجز كل رسالة اختبار نقاطا في طابور الإرسال في kwtSMS إلى أن تحذفها أو تُحذف تلقائيا مرة في الشهر. احذفها من kwtsms.com > إدارة الرسائل > طابور الإرسال لاسترداد النقاط الآن. تعرض لوحة المعلومات عدد النقاط المحجوزة."
 
 msgctxt "Languages::kwtsms.help.test.p3"
 msgid "Turn test mode off on Settings when you are ready for real messages. If the Sender ID is still KWT-SMS, you must confirm first."
@@ -3635,7 +3635,7 @@ msgstr "اتبع هذه الخطوات بالترتيب قبل أن تتواصل
 
 msgctxt "Languages::kwtsms.help.missing.s1"
 msgid "Check the queue at kwtsms.com > Account > Queue. A message here was accepted but not sent on. Delete it to get its credits back. Bad language, spam filters, and wrong formats are common causes."
-msgstr "راجع طابور الإرسال في kwtsms.com > الحساب > طابور الإرسال. الرسالة الموجودة هناك قُبلت ولم تُرسل. احذفها لاسترداد نقاطها. من الأسباب الشائعة الألفاظ السيئة ومرشحات الرسائل المزعجة والصيغ الخاطئة."
+msgstr "راجع طابور الإرسال في kwtsms.com > إدارة الرسائل > طابور الإرسال. الرسالة الموجودة هناك قُبلت ولم تُرسل. احذفها لاسترداد نقاطها. من الأسباب الشائعة الألفاظ السيئة ومرشحات الرسائل المزعجة والصيغ الخاطئة."
 
 msgctxt "Languages::kwtsms.help.missing.s2"
 msgid "Check that test mode is off. Test messages are never delivered. In the add-on log they carry a TEST badge."
@@ -3643,7 +3643,7 @@ msgstr "تأكد أن الإرسال التجريبي متوقف. رسائل ا�
 
 msgctxt "Languages::kwtsms.help.missing.s3"
 msgid "Check the archive at kwtsms.com > Account > Archive. A message in the archive left kwtSMS for the mobile network. A message that is not there was never sent, so look for its error in the add-on log. Kuwait networks send no delivery reports, so the archive is the last proof kwtSMS can give you."
-msgstr "راجع الأرشيف في kwtsms.com > الحساب > الأرشيف. الرسالة الموجودة في الأرشيف غادرت kwtSMS إلى شبكة الجوال. والرسالة غير الموجودة فيه لم تُرسل أصلا، فابحث عن خطئها في سجل الإضافة. شبكات الكويت لا ترسل تقارير تسليم، لذلك يكون الأرشيف آخر دليل يقدمه لك kwtSMS."
+msgstr "راجع الأرشيف في kwtsms.com > إدارة الرسائل > أرشيف الرسائل. الرسالة الموجودة في الأرشيف غادرت kwtSMS إلى شبكة الجوال. والرسالة غير الموجودة فيه لم تُرسل أصلا، فابحث عن خطئها في سجل الإضافة. شبكات الكويت لا ترسل تقارير تسليم، لذلك يكون الأرشيف آخر دليل يقدمه لك kwtSMS."
 
 msgctxt "Languages::kwtsms.help.missing.s4"
 msgid "Check the number. Open the message in the archive. The number must be a mobile number in international format, for example 96550000000."
@@ -6152,7 +6152,7 @@ msgstr "الإرسال التجريبي: لا يتلقى العملاء أي ر�
 # Warning: a storefront uses KWT-SMS with a code feature on. [names] = storefront names.
 msgctxt "Languages::kwtsms.settings.warn_kwt_sender"
 msgid "Sender ID KWT-SMS is used by: [names]. Codes are refused there outside test mode. Choose a private transactional Sender ID."
-msgstr "اسم المرسل KWT-SMS مستخدم في: [names]. تُرفض الرموز هناك خارج الإرسال التجريبي. اختر اسم مرسل (إشعارات) خاصا بك."
+msgstr "اسم المرسل العام (KWT-SMS) مستخدم في: [names]. تُرفض الرموز هناك خارج الإرسال التجريبي. اختر اسم مرسل (إشعارات) خاصا بك."
 
 # Name used for the whole store when it has no storefront list.
 msgctxt "Languages::kwtsms.settings.warn_main_sender"
@@ -6198,7 +6198,7 @@ msgstr "حد CAPTCHA حسب طلبات IP ([after]) ليس أقل من الحد 
 # Always-visible notice on the section.
 msgctxt "Languages::kwtsms.settings.notice_transactional"
 msgid "Codes need a private transactional Sender ID. Promotional Sender IDs are filtered for numbers on DND and are still charged. KWT-SMS is refused outside test mode."
-msgstr "تحتاج الرموز إلى اسم مرسل (إشعارات) خاص بك. تُصفّى أسماء المرسل الإعلانية للأرقام المسجلة في خدمة عدم الإزعاج (DND) وتُحتسب رسومها مع ذلك. يُرفض KWT-SMS خارج الإرسال التجريبي."
+msgstr "تحتاج الرموز إلى اسم مرسل (إشعارات) خاص بك. تُصفّى أسماء المرسل الإعلانية للأرقام المسجلة في قائمة عدم الإزعاج (DND) وتُحتسب رسومها مع ذلك. يُرفض اسم المرسل العام (KWT-SMS) خارج الإرسال التجريبي."
 
 # Link text.
 msgctxt "Languages::kwtsms.settings.link_appearance"
