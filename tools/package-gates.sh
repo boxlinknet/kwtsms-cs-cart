@@ -332,7 +332,7 @@ kwt_sms_check() {
   files="$(find "$A" "$T" "$J" -type f | wc -l)" || return 3
   # 2026-11-17 14:57 +03: M3.15 (task 596): Upgrade/Shipped130Terms.php holds the shipped 1.3.0 help and language
   # texts verbatim (to tell an unedited text from an edited one at upgrade), and they name the KWT-SMS test sender.
-  res="$( (grep -rn 'KWT-SMS' "$A" "$T" --exclude=Shipped130Terms.php; grep -rnE "['\"]KWT-SMS['\"]" "$J") )"; rc=$?
+  res="$( (grep -rn 'KWT-SMS' "$A" "$T" --exclude=Shipped130Terms.php --exclude=Shipped143Terms.php; grep -rnE "['\"]KWT-SMS['\"]" "$J") )"; rc=$?
   [ "$rc" -le 1 ] || return "$rc"
   res="$(printf '%s\n' "$res" | grep -vP ':\d+:\s*(\*|//|/\*|\{\*|#)' | grep -v "TEST_SENDER = 'KWT-SMS'")"
   [ -z "$res" ] || printf '%s\n' "$res"

@@ -36,7 +36,8 @@ DEPENDS:   func.php (fn_kwtsms_install, fn_kwtsms_uninstall, fn_kwtsms_settings_
     <!-- 1.4.1 (CS-Cart and Multi-Vendor 4.22.1 support; core_version max is 4.22.1; no schema change) -->
     <!-- 1.4.2 (admin layout fixes at phone width; no schema change) -->
     <!-- 1.4.3 (FAQ link on the Help page; no schema change) -->
-    <version>1.4.3</version>
+    <!-- 1.4.4 (texts only; no schema change) -->
+    <version>1.4.4</version>
     <priority>4000</priority>
     <status>active</status>
     <default_language>en</default_language>

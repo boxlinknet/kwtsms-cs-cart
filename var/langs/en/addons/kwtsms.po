@@ -2281,8 +2281,8 @@ msgid "Check these before customers get real SMS."
 msgstr "Check these before customers get real SMS."
 
 msgctxt "Languages::kwtsms.dash.golive.sender_ordered"
-msgid "Order a transactional Sender ID (about 5 working days)"
-msgstr "Order a transactional Sender ID (about 5 working days)"
+msgid "Order a transactional Sender ID (5 working days or more)"
+msgstr "Order a transactional Sender ID (5 working days or more)"
 
 msgctxt "Languages::kwtsms.dash.golive.sender_ordered.link"
 msgid "How to order"
@@ -3309,8 +3309,8 @@ msgid "Promotional: for offers sent to many people. Messages to DND numbers are 
 msgstr "Promotional: for offers sent to many people. Messages to DND numbers are blocked, and the credits are still spent. One-time fee: 10 KD."
 
 msgctxt "Languages::kwtsms.help.account.sender_p2"
-msgid "Use a transactional Sender ID for order SMS. kwtSMS registers a Sender ID in about 5 working days. The fees above were right when this page was written. The Sender ID help page has the current ones."
-msgstr "Use a transactional Sender ID for order SMS. kwtSMS registers a Sender ID in about 5 working days. The fees above were right when this page was written. The Sender ID help page has the current ones."
+msgid "Use a transactional Sender ID for order SMS. kwtSMS registers a Sender ID in 5 working days or more. The fees above were right when this page was written. The Sender ID help page has the current ones."
+msgstr "Use a transactional Sender ID for order SMS. kwtSMS registers a Sender ID in 5 working days or more. The fees above were right when this page was written. The Sender ID help page has the current ones."
 
 msgctxt "Languages::kwtsms.help.account.intl_title"
 msgid "Sending outside Kuwait"
@@ -3377,8 +3377,8 @@ msgid "Check these before customers get real SMS."
 msgstr "Check these before customers get real SMS."
 
 msgctxt "Languages::kwtsms.help.golive.g1"
-msgid "A transactional Sender ID is registered. It takes about 5 working days."
-msgstr "A transactional Sender ID is registered. It takes about 5 working days."
+msgid "A transactional Sender ID is registered. It takes 5 working days or more."
+msgstr "A transactional Sender ID is registered. It takes 5 working days or more."
 
 msgctxt "Languages::kwtsms.help.golive.g2"
 msgid "The English and Arabic templates are reviewed."
