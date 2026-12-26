@@ -3,7 +3,8 @@
 /*
  * FILE:      app/addons/kwtsms/Tygh/Addons/Kwtsms/Upgrade/Shipped143Terms.php
  * AUTHOR:    kwtSMS
- * WHAT:      The 1.4.3 text (EN and AR) of every language variable whose value 1.4.4 changed, keyed name => lang => text.
+ * WHAT:      The 1.4.3 text (EN and AR) of every language variable whose value 1.4.4 changed
+ *            (name => lang => text).
  * WHY:       INSERT IGNORE keeps the stored value of an upgraded store. PostUpgrade144 gives this list to
  *            PostRefresh::refreshUneditedValues(): a text the merchant edited stays, an unedited one is replaced.
  * USAGE:     PostUpgrade144::run(); generated from git show v1.4.3:var/langs/{en,ar}/addons/kwtsms.po.

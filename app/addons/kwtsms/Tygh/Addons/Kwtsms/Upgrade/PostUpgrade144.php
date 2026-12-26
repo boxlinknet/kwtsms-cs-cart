@@ -58,8 +58,8 @@ class PostUpgrade144
         } catch (\Throwable $e) {
             error_log('kwtsms: upgrade.content_failed: ' . get_class($e) . ': ' . $e->getMessage());
             fn_set_notification('E', __('error'), fn_html_escape(
-                'kwtsms ' . self::VERSION . ': the post-upgrade step failed (' . get_class($e) . '). Upload the upgrade '
-                . 'package again; the step is safe to repeat. Details are in the PHP error log.'
+                'kwtsms ' . self::VERSION . ': the post-upgrade step failed (' . get_class($e) . '). Upload the '
+                . 'upgrade package again; the step is safe to repeat. Details are in the PHP error log.'
             ));
 
             return false;
